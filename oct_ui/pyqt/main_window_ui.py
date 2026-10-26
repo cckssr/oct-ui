@@ -1,0 +1,179 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'main_window.ui'
+##
+## Created by: Qt User Interface Compiler version 6.12.0
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
+from PySide6.QtWidgets import (QApplication, QDockWidget, QFrame, QMainWindow,
+    QScrollArea, QSizePolicy, QSpacerItem, QStatusBar,
+    QTabWidget, QToolBar, QVBoxLayout, QWidget)
+
+from oct_ui.ui.widgets.camera_panel import CameraPanel
+from oct_ui.ui.widgets.devices_panel import DevicesPanel
+from oct_ui.ui.widgets.scan_panel import ScanPanel
+from oct_ui.ui.widgets.stage_panel import StagePanel
+
+class Ui_MainWindow(object):
+    def setupUi(self, MainWindow):
+        if not MainWindow.objectName():
+            MainWindow.setObjectName(u"MainWindow")
+        MainWindow.resize(1400, 900)
+        self.actionConnect = QAction(MainWindow)
+        self.actionConnect.setObjectName(u"actionConnect")
+        self.actionConnect.setCheckable(False)
+        self.actionDisconnect = QAction(MainWindow)
+        self.actionDisconnect.setObjectName(u"actionDisconnect")
+        self.actionDisconnect.setCheckable(False)
+        self.actionSimulation = QAction(MainWindow)
+        self.actionSimulation.setObjectName(u"actionSimulation")
+        self.actionSimulation.setCheckable(True)
+        self.actionDataFolder = QAction(MainWindow)
+        self.actionDataFolder.setObjectName(u"actionDataFolder")
+        self.actionDataFolder.setCheckable(False)
+        self.actionPresetLoad = QAction(MainWindow)
+        self.actionPresetLoad.setObjectName(u"actionPresetLoad")
+        self.actionPresetLoad.setCheckable(False)
+        self.actionToggleControls = QAction(MainWindow)
+        self.actionToggleControls.setObjectName(u"actionToggleControls")
+        self.actionToggleControls.setCheckable(True)
+        self.actionToggleControls.setChecked(True)
+        self.actionToggleScan = QAction(MainWindow)
+        self.actionToggleScan.setObjectName(u"actionToggleScan")
+        self.actionToggleScan.setCheckable(True)
+        self.actionToggleScan.setChecked(True)
+        self.actionPresetSave = QAction(MainWindow)
+        self.actionPresetSave.setObjectName(u"actionPresetSave")
+        self.actionPresetSave.setCheckable(False)
+        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget.setObjectName(u"centralwidget")
+        self.centralLayout = QVBoxLayout(self.centralwidget)
+        self.centralLayout.setObjectName(u"centralLayout")
+        self.centralLayout.setContentsMargins(0, 0, 0, 0)
+        self.tabWidget = QTabWidget(self.centralwidget)
+        self.tabWidget.setObjectName(u"tabWidget")
+
+        self.centralLayout.addWidget(self.tabWidget)
+
+        MainWindow.setCentralWidget(self.centralwidget)
+        self.toolBar = QToolBar(MainWindow)
+        self.toolBar.setObjectName(u"toolBar")
+        self.toolBar.setMovable(False)
+        MainWindow.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.toolBar)
+        self.dockControls = QDockWidget(MainWindow)
+        self.dockControls.setObjectName(u"dockControls")
+        self.dockControls.setFeatures(QDockWidget.DockWidgetMovable|QDockWidget.DockWidgetFloatable|QDockWidget.DockWidgetClosable)
+        self.dockControls.setAllowedAreas(Qt.LeftDockWidgetArea|Qt.RightDockWidgetArea)
+        self.dockContents = QWidget()
+        self.dockContents.setObjectName(u"dockContents")
+        self.dockLayout = QVBoxLayout(self.dockContents)
+        self.dockLayout.setObjectName(u"dockLayout")
+        self.dockLayout.setContentsMargins(0, 0, 0, 0)
+        self.scrollControls = QScrollArea(self.dockContents)
+        self.scrollControls.setObjectName(u"scrollControls")
+        self.scrollControls.setWidgetResizable(True)
+        self.scrollControls.setFrameShape(QFrame.NoFrame)
+        self.contentControls = QWidget()
+        self.contentControls.setObjectName(u"contentControls")
+        self.contentControls.setMinimumSize(QSize(340, 0))
+        self.controlsLayout = QVBoxLayout(self.contentControls)
+        self.controlsLayout.setSpacing(6)
+        self.controlsLayout.setObjectName(u"controlsLayout")
+        self.controlsLayout.setContentsMargins(4, 4, 4, 4)
+        self.devicesPanel = DevicesPanel(self.contentControls)
+        self.devicesPanel.setObjectName(u"devicesPanel")
+
+        self.controlsLayout.addWidget(self.devicesPanel)
+
+        self.cameraPanel = CameraPanel(self.contentControls)
+        self.cameraPanel.setObjectName(u"cameraPanel")
+
+        self.controlsLayout.addWidget(self.cameraPanel)
+
+        self.stagePanel = StagePanel(self.contentControls)
+        self.stagePanel.setObjectName(u"stagePanel")
+
+        self.controlsLayout.addWidget(self.stagePanel)
+
+        self.spacerControls = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.controlsLayout.addItem(self.spacerControls)
+
+        self.scrollControls.setWidget(self.contentControls)
+
+        self.dockLayout.addWidget(self.scrollControls)
+
+        self.dockControls.setWidget(self.dockContents)
+        MainWindow.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.dockControls)
+        self.dockScan = QDockWidget(MainWindow)
+        self.dockScan.setObjectName(u"dockScan")
+        self.dockScan.setFeatures(QDockWidget.DockWidgetMovable|QDockWidget.DockWidgetFloatable|QDockWidget.DockWidgetClosable)
+        self.dockScan.setAllowedAreas(Qt.LeftDockWidgetArea|Qt.RightDockWidgetArea)
+        self.dockScanContents = QWidget()
+        self.dockScanContents.setObjectName(u"dockScanContents")
+        self.dockScanLayout = QVBoxLayout(self.dockScanContents)
+        self.dockScanLayout.setObjectName(u"dockScanLayout")
+        self.dockScanLayout.setContentsMargins(0, 0, 0, 0)
+        self.scrollScan = QScrollArea(self.dockScanContents)
+        self.scrollScan.setObjectName(u"scrollScan")
+        self.scrollScan.setWidgetResizable(True)
+        self.scrollScan.setFrameShape(QFrame.NoFrame)
+        self.contentScan = QWidget()
+        self.contentScan.setObjectName(u"contentScan")
+        self.contentScan.setMinimumSize(QSize(330, 0))
+        self.scanLayout = QVBoxLayout(self.contentScan)
+        self.scanLayout.setSpacing(6)
+        self.scanLayout.setObjectName(u"scanLayout")
+        self.scanLayout.setContentsMargins(4, 4, 4, 4)
+        self.scanPanel = ScanPanel(self.contentScan)
+        self.scanPanel.setObjectName(u"scanPanel")
+
+        self.scanLayout.addWidget(self.scanPanel)
+
+        self.spacerScan = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.scanLayout.addItem(self.spacerScan)
+
+        self.scrollScan.setWidget(self.contentScan)
+
+        self.dockScanLayout.addWidget(self.scrollScan)
+
+        self.dockScan.setWidget(self.dockScanContents)
+        MainWindow.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dockScan)
+        self.statusbar = QStatusBar(MainWindow)
+        self.statusbar.setObjectName(u"statusbar")
+        MainWindow.setStatusBar(self.statusbar)
+
+        self.toolBar.addAction(self.actionConnect)
+        self.toolBar.addAction(self.actionDisconnect)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionSimulation)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionDataFolder)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionPresetLoad)
+        self.toolBar.addAction(self.actionPresetSave)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionToggleControls)
+        self.toolBar.addAction(self.actionToggleScan)
+
+        self.retranslateUi(MainWindow)
+
+        QMetaObject.connectSlotsByName(MainWindow)
+    # setupUi
+
+    def retranslateUi(self, MainWindow):
+        pass
+    # retranslateUi
+

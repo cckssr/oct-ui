@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LiveTab</class>
+ <widget class="QWidget" name="LiveTab">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>900</width><height>700</height></rect></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin"><number>4</number></property>
+   <property name="topMargin"><number>4</number></property>
+   <property name="rightMargin"><number>4</number></property>
+   <property name="bottomMargin"><number>4</number></property>
+   <property name="spacing"><number>4</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="stripLayout">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <property name="spacing"><number>8</number></property>
+     <item>
+      <widget class="QLabel" name="labelStrip"/>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="radioStripHorizontal">
+       <property name="checked"><bool>true</bool></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="radioStripVertical"/>
+     </item>
+     <item>
+      <widget class="QLabel" name="labelStripWidth"/>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="spinStripWidth">
+       <property name="minimum"><number>1</number></property>
+       <property name="maximum"><number>512</number></property>
+       <property name="value"><number>8</number></property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacerStrip">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="viewLayout">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <property name="spacing"><number>8</number></property>
+     <item>
+      <widget class="QCheckBox" name="checkAutoLevels"/>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkSelectRoi"/>
+     </item>
+     <item>
+      <spacer name="spacerView">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="valuePicked">
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupFringe">
+     <layout class="QVBoxLayout" name="fringeLayout">
+      <property name="leftMargin"><number>4</number></property>
+      <property name="topMargin"><number>4</number></property>
+      <property name="rightMargin"><number>4</number></property>
+      <property name="bottomMargin"><number>4</number></property>
+      <property name="spacing"><number>4</number></property>
+      <item>
+       <layout class="QHBoxLayout" name="searchLayout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <property name="spacing"><number>6</number></property>
+        <item>
+         <widget class="QLabel" name="labelSearchRange"/>
+        </item>
+        <item>
+         <widget class="QDoubleSpinBox" name="spinSearchRange">
+          <property name="minimum"><double>10.0</double></property>
+          <property name="maximum"><double>5000.0</double></property>
+          <property name="value"><double>500.0</double></property>
+          <property name="decimals"><number>0</number></property>
+          <property name="singleStep"><double>50.0</double></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="buttonFringeSearch"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="buttonFringeAbort">
+          <property name="enabled"><bool>false</bool></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacerSearch">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="resultLayout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <property name="spacing"><number>6</number></property>
+        <item>
+         <widget class="QProgressBar" name="progressSearch">
+          <property name="value"><number>0</number></property>
+          <property name="textVisible"><bool>true</bool></property>
+          <property name="minimum"><number>0</number></property>
+          <property name="maximum"><number>100</number></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="buttonStoreZero">
+          <property name="enabled"><bool>false</bool></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="valueSearch">
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QSplitter" name="splitterMain">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <widget class="CameraView" name="cameraView"/>
+     <widget class="QSplitter" name="splitterPlots">
+      <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      <widget class="ProfilePlot" name="profilePlot"/>
+      <widget class="FringePlot" name="fringePlot"/>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CameraView</class>
+   <extends>QWidget</extends>
+   <header>oct_ui.ui.widgets.camera_view</header>
+  </customwidget>
+  <customwidget>
+   <class>ProfilePlot</class>
+   <extends>QWidget</extends>
+   <header>oct_ui.ui.widgets.profile_plot</header>
+  </customwidget>
+  <customwidget>
+   <class>FringePlot</class>
+   <extends>QWidget</extends>
+   <header>oct_ui.ui.widgets.fringe_plot</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

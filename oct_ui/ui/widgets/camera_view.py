@@ -1,0 +1,190 @@
+"""Camera image view: zoom/pan, histogram/levels, pixel picker, strip line and ROI rectangle."""
+
+from __future__ import annotations
+
+import numpy as np
+import pyqtgraph as pg
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtWidgets import QWidget
+
+from oct_ui.core.models import CAMERA_MAX_GRAY, Roi, StripOrientation
+from oct_ui.ui.session_state import strip_bounds
+
+_PEN_STRIP = pg.mkPen(255, 170, 0, width=2)
+_BRUSH_STRIP = pg.mkBrush(255, 170, 0, 50)
+
+
+class CameraView(pg.GraphicsLayoutWidget):
+    """Displays the current frame in sensor coordinates.
+
+    Pixel ``(x, y)`` occupies the area ``[x, x+1) x [y, y+1)``.
+
+    Signals:
+      pixel_clicked(x, y): left click on the image
+      strip_center_changed(center): the strip line was dragged (row or column index)
+      roi_selected(Roi): the ROI rectangle was edited
+    """
+
+    pixel_clicked = Signal(int, int)
+    strip_center_changed = Signal(int)
+    roi_selected = Signal(object)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._sensor = (1280, 1024)
+        self._roi_shown: Roi | None = None
+        self._auto_levels = False
+        self._orientation = StripOrientation.HORIZONTAL
+
+        self._vb = self.addViewBox(row=0, col=0, lockAspect=True, invertY=True, enableMenu=False)
+        self._vb.setBackgroundColor((20, 20, 20))
+        self._img = pg.ImageItem(axisOrder="row-major")
+        self._vb.addItem(self._img)
+        self._hist = pg.HistogramLUTItem()
+        self._hist.setImageItem(self._img)
+        self._hist.gradient.loadPreset("grey")
+        self._hist.setLevels(0, CAMERA_MAX_GRAY)
+        self._hist.setHistogramRange(0, CAMERA_MAX_GRAY, padding=0)
+        self.addItem(self._hist, row=0, col=1)
+        self.ci.layout.setColumnStretchFactor(0, 10)
+        self.ci.layout.setColumnStretchFactor(1, 1)
+
+        # picked pixel marker
+        self._marker = pg.ScatterPlotItem(
+            symbol="+", size=22, pen=pg.mkPen(255, 255, 0, width=2), brush=None, pxMode=True
+        )
+        self._marker.setVisible(False)
+        self._vb.addItem(self._marker)
+
+        # strip: band + draggable centre line, one pair per orientation
+        self._lines: dict[StripOrientation, pg.InfiniteLine] = {}
+        self._bands: dict[StripOrientation, pg.LinearRegionItem] = {}
+        for ori, angle, band_orientation in (
+            (StripOrientation.HORIZONTAL, 0, "horizontal"),
+            (StripOrientation.VERTICAL, 90, "vertical"),
+        ):
+            band = pg.LinearRegionItem(
+                values=(0, 1), orientation=band_orientation, movable=False, brush=_BRUSH_STRIP
+            )
+            band.setZValue(5)
+            for line in band.lines:
+                line.setPen(pg.mkPen(None))
+                line.setHoverPen(pg.mkPen(None))
+            line = pg.InfiniteLine(angle=angle, movable=True, pen=_PEN_STRIP)
+            line.setZValue(6)
+            line.sigPositionChangeFinished.connect(self._on_line_moved)
+            self._vb.addItem(band)
+            self._vb.addItem(line)
+            self._lines[ori], self._bands[ori] = line, band
+        self._apply_orientation_visibility()
+
+        # ROI selection rectangle
+        self._roi_item = pg.RectROI(
+            (0, 0),
+            (100, 100),
+            pen=pg.mkPen(0, 220, 255, width=2),
+            snapSize=1.0,
+            scaleSnap=True,
+            translateSnap=True,
+            rotatable=False,
+        )
+        self._roi_item.addScaleHandle((1, 1), (0, 0))
+        self._roi_item.addScaleHandle((0, 0), (1, 1))
+        self._roi_item.setZValue(7)
+        self._roi_item.setVisible(False)
+        self._roi_item.sigRegionChangeFinished.connect(self._on_roi_edited)
+        self._vb.addItem(self._roi_item)
+
+        self.scene().sigMouseClicked.connect(self._on_mouse_clicked)
+
+    # ---- image ---------------------------------------------------------------------------
+    def set_sensor_size(self, width: int, height: int) -> None:
+        self._sensor = (width, height)
+
+    def set_auto_levels(self, on: bool) -> None:
+        self._auto_levels = on
+
+    def set_image(self, image: np.ndarray, roi: Roi) -> None:
+        """Show ``image`` (rows, cols) located at ``roi`` on the sensor."""
+        if roi != self._roi_shown:
+            self._roi_shown = roi
+            self._img.setImage(image, autoLevels=self._auto_levels)
+            self._img.setRect(QRectF(roi.x0, roi.y0, roi.width, roi.height))
+            self.reset_view()  # a new ROI (e.g. after a scan) must not stay zoomed on the old one
+            return
+        self._img.setImage(image, autoLevels=self._auto_levels)
+
+    def reset_view(self) -> None:
+        roi = self._roi_shown
+        if roi is None:
+            self._vb.setRange(QRectF(0, 0, *self._sensor), padding=0.02)
+        else:
+            self._vb.setRange(QRectF(roi.x0, roi.y0, roi.width, roi.height), padding=0.02)
+
+    @property
+    def image_item(self) -> pg.ImageItem:
+        return self._img
+
+    # ---- pixel marker --------------------------------------------------------------------
+    def set_pixel(self, pixel: tuple[int, int] | None) -> None:
+        if pixel is None:
+            self._marker.setVisible(False)
+            return
+        self._marker.setData([pixel[0] + 0.5], [pixel[1] + 0.5])
+        self._marker.setVisible(True)
+
+    def _on_mouse_clicked(self, ev) -> None:
+        if ev.button() != Qt.MouseButton.LeftButton or ev.double():
+            return
+        if not self._vb.sceneBoundingRect().contains(ev.scenePos()):
+            return
+        pos: QPointF = self._vb.mapSceneToView(ev.scenePos())
+        roi = self._roi_shown
+        x, y = int(np.floor(pos.x())), int(np.floor(pos.y()))
+        if roi is not None and roi.contains(x, y):
+            self.pixel_clicked.emit(x, y)
+
+    # ---- strip ---------------------------------------------------------------------------
+    def _apply_orientation_visibility(self) -> None:
+        for ori in StripOrientation:
+            on = ori == self._orientation
+            self._lines[ori].setVisible(on)
+            self._bands[ori].setVisible(on)
+
+    def set_strip(self, orientation: StripOrientation, center: int | None, width: int) -> None:
+        self._orientation = orientation
+        self._apply_orientation_visibility()
+        if center is None:
+            return
+        lo, hi = strip_bounds(center, width)
+        line, band = self._lines[orientation], self._bands[orientation]
+        line.blockSignals(True)
+        line.setPos(center + 0.5)
+        line.blockSignals(False)
+        band.setRegion((lo, hi))
+
+    def _on_line_moved(self) -> None:
+        line = self._lines[self._orientation]
+        limit = (
+            self._sensor[1] if self._orientation == StripOrientation.HORIZONTAL else self._sensor[0]
+        )
+        center = min(max(int(np.floor(line.value())), 0), limit - 1)
+        self.strip_center_changed.emit(center)
+
+    # ---- ROI selection -------------------------------------------------------------------
+    def show_roi_selection(self, on: bool, roi: Roi | None = None) -> None:
+        if on and roi is not None:
+            self._roi_item.blockSignals(True)
+            self._roi_item.setPos((roi.x0, roi.y0))
+            self._roi_item.setSize((roi.width, roi.height))
+            self._roi_item.blockSignals(False)
+        self._roi_item.setVisible(on)
+
+    def _on_roi_edited(self) -> None:
+        pos, size = self._roi_item.pos(), self._roi_item.size()
+        w, h = self._sensor
+        x0 = min(max(int(round(pos.x())), 0), w - 1)
+        y0 = min(max(int(round(pos.y())), 0), h - 1)
+        x1 = min(max(x0 + int(round(size.x())) - 1, x0), w - 1)
+        y1 = min(max(y0 + int(round(size.y())) - 1, y0), h - 1)
+        self.roi_selected.emit(Roi(x0, y0, x1, y1))

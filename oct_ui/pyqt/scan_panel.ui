@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ScanPanel</class>
+ <widget class="QGroupBox" name="ScanPanel">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>320</width>
+    <height>760</height>
+   </rect>
+  </property>
+  <layout class="QGridLayout" name="gridLayout">
+   <property name="leftMargin">
+    <number>6</number>
+   </property>
+   <property name="topMargin">
+    <number>6</number>
+   </property>
+   <property name="rightMargin">
+    <number>6</number>
+   </property>
+   <property name="bottomMargin">
+    <number>6</number>
+   </property>
+   <property name="spacing">
+    <number>4</number>
+   </property>
+   <item row="0" column="0">
+    <widget class="QLabel" name="labelMode"/>
+   </item>
+   <item row="0" column="1" colspan="3">
+    <widget class="QComboBox" name="comboMode"/>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="labelMethod"/>
+   </item>
+   <item row="1" column="1" colspan="3">
+    <widget class="QComboBox" name="comboMethod"/>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="labelStart"/>
+   </item>
+   <item row="2" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinStart">
+     <property name="minimum">
+      <double>0</double>
+     </property>
+     <property name="maximum">
+      <double>25000</double>
+     </property>
+     <property name="value">
+      <double>1000</double>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="singleStep">
+      <double>1.0</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0" colspan="4">
+    <widget class="QPushButton" name="buttonStartFromStage"/>
+   </item>
+   <item row="4" column="0">
+    <widget class="QComboBox" name="comboEndMode"/>
+   </item>
+   <item row="4" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinEnd">
+     <property name="minimum">
+      <double>0</double>
+     </property>
+     <property name="maximum">
+      <double>25000</double>
+     </property>
+     <property name="value">
+      <double>1020</double>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="singleStep">
+      <double>1.0</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="0">
+    <widget class="QLabel" name="labelDirection"/>
+   </item>
+   <item row="5" column="1" colspan="3">
+    <widget class="QComboBox" name="comboDirection"/>
+   </item>
+   <item row="6" column="0">
+    <widget class="QLabel" name="labelStep"/>
+   </item>
+   <item row="6" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinStep">
+     <property name="minimum">
+      <double>29.15</double>
+     </property>
+     <property name="maximum">
+      <double>5000</double>
+     </property>
+     <property name="value">
+      <double>87.45</double>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="singleStep">
+      <double>29.15</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="7" column="0" colspan="4">
+    <widget class="QLabel" name="valueStepInfo">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="8" column="0">
+    <widget class="QLabel" name="labelExposure"/>
+   </item>
+   <item row="8" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinExposure">
+     <property name="minimum">
+      <double>0.03</double>
+     </property>
+     <property name="maximum">
+      <double>1000</double>
+     </property>
+     <property name="value">
+      <double>0.5</double>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="singleStep">
+      <double>0.1</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="9" column="0">
+    <widget class="QLabel" name="labelWavelength"/>
+   </item>
+   <item row="9" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinWavelength">
+     <property name="minimum">
+      <double>400</double>
+     </property>
+     <property name="maximum">
+      <double>900</double>
+     </property>
+     <property name="value">
+      <double>600</double>
+     </property>
+     <property name="decimals">
+      <number>0</number>
+     </property>
+     <property name="singleStep">
+      <double>10</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="10" column="0">
+    <widget class="QLabel" name="labelPrerun"/>
+   </item>
+   <item row="10" column="1" colspan="3">
+    <widget class="QDoubleSpinBox" name="spinPrerun">
+     <property name="minimum">
+      <double>0</double>
+     </property>
+     <property name="maximum">
+      <double>500</double>
+     </property>
+     <property name="value">
+      <double>5</double>
+     </property>
+     <property name="decimals">
+      <number>1</number>
+     </property>
+     <property name="singleStep">
+      <double>1.0</double>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="11" column="0">
+    <widget class="QLabel" name="labelEnvelope"/>
+   </item>
+   <item row="11" column="1" colspan="3">
+    <widget class="QComboBox" name="comboEnvelope"/>
+   </item>
+   <item row="12" column="0" colspan="4">
+    <widget class="QCheckBox" name="checkSaveRaw"/>
+   </item>
+   <item row="13" column="0" colspan="4">
+    <widget class="QLabel" name="valueSource">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="14" column="0" colspan="4">
+    <widget class="QFrame" name="lineSummary">
+     <property name="frameShape">
+      <enum>QFrame::HLine</enum>
+     </property>
+    </widget>
+   </item>
+   <item row="15" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanVelocity"/>
+   </item>
+   <item row="15" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanVelocity">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="16" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanFps"/>
+   </item>
+   <item row="16" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanFps">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="17" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanFrames"/>
+   </item>
+   <item row="17" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanFrames">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="18" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanDuration"/>
+   </item>
+   <item row="18" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanDuration">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="19" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanSize"/>
+   </item>
+   <item row="19" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanSize">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="20" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanPhase"/>
+   </item>
+   <item row="20" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanPhase">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="21" column="0" colspan="2">
+    <widget class="QLabel" name="labelPlanContrast"/>
+   </item>
+   <item row="21" column="2" colspan="2">
+    <widget class="QLabel" name="valuePlanContrast">
+     <property name="alignment">
+      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="22" column="0" colspan="4">
+    <widget class="QLabel" name="valueMessages">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="textFormat">
+      <enum>Qt::RichText</enum>
+     </property>
+    </widget>
+   </item>
+   <item row="23" column="0" colspan="2">
+    <widget class="QPushButton" name="buttonStart"/>
+   </item>
+   <item row="23" column="2" colspan="2">
+    <widget class="QPushButton" name="buttonAbort"/>
+   </item>
+   <item row="24" column="0" colspan="4">
+    <widget class="QProgressBar" name="progressScan">
+     <property name="value">
+      <number>0</number>
+     </property>
+     <property name="textVisible">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="25" column="0" colspan="4">
+    <widget class="QLabel" name="valueStatus">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="26" column="0" colspan="4">
+    <widget class="QPushButton" name="buttonTriggerTest"/>
+   </item>
+   <item row="27" column="0" colspan="4">
+    <widget class="QLabel" name="valueTriggerTest">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets/>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CalibrationTab</class>
+ <widget class="QWidget" name="CalibrationTab">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>600</width><height>700</height></rect></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin"><number>4</number></property>
+   <property name="topMargin"><number>4</number></property>
+   <property name="rightMargin"><number>4</number></property>
+   <property name="bottomMargin"><number>4</number></property>
+   <property name="spacing"><number>4</number></property>
+   <item>
+    <widget class="QScrollArea" name="scrollCalibration">
+     <property name="widgetResizable"><bool>true</bool></property>
+     <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+     <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+     <widget class="QWidget" name="contentCalibration">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="leftMargin"><number>4</number></property>
+       <property name="topMargin"><number>4</number></property>
+       <property name="rightMargin"><number>4</number></property>
+       <property name="bottomMargin"><number>4</number></property>
+       <property name="spacing"><number>6</number></property>
+       <item>
+        <widget class="QGroupBox" name="groupActive">
+         <layout class="QGridLayout" name="activeLayout">
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <property name="spacing"><number>4</number></property>
+          <item row="0" column="0">
+           <widget class="QLabel" name="labelActiveSync"/>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLabel" name="valueActiveSync">
+            <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+            <property name="wordWrap"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="labelActiveScale"/>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLabel" name="valueActiveScale">
+            <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+            <property name="wordWrap"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="labelActiveDate"/>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLabel" name="valueActiveDate">
+            <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+            <property name="wordWrap"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QPushButton" name="buttonReset"/>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupSync">
+         <layout class="QVBoxLayout" name="syncLayout">
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <property name="spacing"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="valueSyncHint">
+            <property name="wordWrap"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="syncButtons">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <property name="spacing"><number>6</number></property>
+            <item>
+             <widget class="QPushButton" name="buttonSyncStart"/>
+            </item>
+            <item>
+             <widget class="QPushButton" name="buttonSyncApply">
+              <property name="enabled"><bool>false</bool></property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="spacerSyncButtons">
+              <property name="orientation"><enum>Qt::Horizontal</enum></property>
+              <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QGridLayout" name="syncResultLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <property name="spacing"><number>4</number></property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="labelSyncFwd"/>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLabel" name="valueSyncFwd">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="labelSyncBwd"/>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLabel" name="valueSyncBwd">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="labelSyncOffset"/>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLabel" name="valueSyncOffset">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="CalibrationPlot" name="syncPlot">
+            <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupLength">
+         <layout class="QVBoxLayout" name="lengthLayout">
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <property name="spacing"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="valueLengthHint">
+            <property name="wordWrap"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QGridLayout" name="lengthInputLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <property name="spacing"><number>4</number></property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="labelLengthStart"/>
+            </item>
+            <item row="0" column="1">
+             <widget class="QDoubleSpinBox" name="spinLengthStart">
+              <property name="minimum"><double>0.0</double></property>
+              <property name="maximum"><double>25000.0</double></property>
+              <property name="value"><double>11950.0</double></property>
+              <property name="decimals"><number>1</number></property>
+              <property name="singleStep"><double>10.0</double></property>
+              <property name="keyboardTracking"><bool>false</bool></property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="labelLengthEnd"/>
+            </item>
+            <item row="1" column="1">
+             <widget class="QDoubleSpinBox" name="spinLengthEnd">
+              <property name="minimum"><double>0.0</double></property>
+              <property name="maximum"><double>25000.0</double></property>
+              <property name="value"><double>12050.0</double></property>
+              <property name="decimals"><number>1</number></property>
+              <property name="singleStep"><double>10.0</double></property>
+              <property name="keyboardTracking"><bool>false</bool></property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="labelLengthStep"/>
+            </item>
+            <item row="2" column="1">
+             <widget class="QDoubleSpinBox" name="spinLengthStep">
+              <property name="minimum"><double>29.2</double></property>
+              <property name="maximum"><double>200.0</double></property>
+              <property name="value"><double>60.0</double></property>
+              <property name="decimals"><number>1</number></property>
+              <property name="singleStep"><double>5.0</double></property>
+              <property name="keyboardTracking"><bool>false</bool></property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="labelWorld"/>
+            </item>
+            <item row="3" column="1">
+             <widget class="QComboBox" name="comboWorld"/>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="lengthButtons">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <property name="spacing"><number>6</number></property>
+            <item>
+             <widget class="QPushButton" name="buttonLengthStart"/>
+            </item>
+            <item>
+             <widget class="QPushButton" name="buttonLengthApply">
+              <property name="enabled"><bool>false</bool></property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="spacerLengthButtons">
+              <property name="orientation"><enum>Qt::Horizontal</enum></property>
+              <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QGridLayout" name="lengthResultLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <property name="spacing"><number>4</number></property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="labelPeriod"/>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLabel" name="valuePeriod">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="labelScale"/>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLabel" name="valueScale">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="labelFringes"/>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLabel" name="valueFringes">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="labelUniformity"/>
+            </item>
+            <item row="3" column="1">
+             <widget class="QLabel" name="valueUniformity">
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="CalibrationPlot" name="lengthPlot">
+            <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerContent">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="runLayout">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <property name="spacing"><number>6</number></property>
+     <item>
+      <widget class="QProgressBar" name="progressCalibration">
+       <property name="minimum"><number>0</number></property>
+       <property name="maximum"><number>100</number></property>
+       <property name="value"><number>0</number></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="buttonCalibrationAbort">
+       <property name="enabled"><bool>false</bool></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="valueCalibrationStatus">
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CalibrationPlot</class>
+   <extends>QWidget</extends>
+   <header>oct_ui.ui.widgets.calibration_plot</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

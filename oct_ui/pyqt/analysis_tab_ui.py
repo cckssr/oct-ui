@@ -1,0 +1,221 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'analysis_tab.ui'
+##
+## Created by: Qt User Interface Compiler version 6.12.0
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QPlainTextEdit,
+    QPushButton, QSizePolicy, QSpacerItem, QSplitter,
+    QStackedWidget, QVBoxLayout, QWidget)
+
+from oct_ui.ui.widgets.ascan_plot import AScanPlot
+from oct_ui.ui.widgets.bscan_view import BScanView
+
+class Ui_AnalysisTab(object):
+    def setupUi(self, AnalysisTab):
+        if not AnalysisTab.objectName():
+            AnalysisTab.setObjectName(u"AnalysisTab")
+        AnalysisTab.resize(1000, 700)
+        self.verticalLayout = QVBoxLayout(AnalysisTab)
+        self.verticalLayout.setSpacing(4)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(4, 4, 4, 4)
+        self.topLayout = QHBoxLayout()
+        self.topLayout.setSpacing(8)
+        self.topLayout.setObjectName(u"topLayout")
+        self.topLayout.setContentsMargins(0, 0, 0, 0)
+        self.buttonOpen = QPushButton(AnalysisTab)
+        self.buttonOpen.setObjectName(u"buttonOpen")
+
+        self.topLayout.addWidget(self.buttonOpen)
+
+        self.valueFile = QLabel(AnalysisTab)
+        self.valueFile.setObjectName(u"valueFile")
+
+        self.topLayout.addWidget(self.valueFile)
+
+        self.spacerTop = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.topLayout.addItem(self.spacerTop)
+
+
+        self.verticalLayout.addLayout(self.topLayout)
+
+        self.splitterMain = QSplitter(AnalysisTab)
+        self.splitterMain.setObjectName(u"splitterMain")
+        self.splitterMain.setOrientation(Qt.Horizontal)
+        self.stackedResult = QStackedWidget(self.splitterMain)
+        self.stackedResult.setObjectName(u"stackedResult")
+        self.pageEmpty = QWidget()
+        self.pageEmpty.setObjectName(u"pageEmpty")
+        self.emptyLayout = QVBoxLayout(self.pageEmpty)
+        self.emptyLayout.setSpacing(4)
+        self.emptyLayout.setObjectName(u"emptyLayout")
+        self.emptyLayout.setContentsMargins(4, 4, 4, 4)
+        self.labelEmpty = QLabel(self.pageEmpty)
+        self.labelEmpty.setObjectName(u"labelEmpty")
+        self.labelEmpty.setAlignment(Qt.AlignCenter)
+
+        self.emptyLayout.addWidget(self.labelEmpty)
+
+        self.stackedResult.addWidget(self.pageEmpty)
+        self.pageAScan = QWidget()
+        self.pageAScan.setObjectName(u"pageAScan")
+        self.ascanLayout = QVBoxLayout(self.pageAScan)
+        self.ascanLayout.setSpacing(4)
+        self.ascanLayout.setObjectName(u"ascanLayout")
+        self.ascanLayout.setContentsMargins(0, 0, 0, 0)
+        self.ascanPlot = AScanPlot(self.pageAScan)
+        self.ascanPlot.setObjectName(u"ascanPlot")
+
+        self.ascanLayout.addWidget(self.ascanPlot)
+
+        self.stackedResult.addWidget(self.pageAScan)
+        self.pageBScan = QWidget()
+        self.pageBScan.setObjectName(u"pageBScan")
+        self.bscanLayout = QVBoxLayout(self.pageBScan)
+        self.bscanLayout.setSpacing(4)
+        self.bscanLayout.setObjectName(u"bscanLayout")
+        self.bscanLayout.setContentsMargins(0, 0, 0, 0)
+        self.bscanView = BScanView(self.pageBScan)
+        self.bscanView.setObjectName(u"bscanView")
+
+        self.bscanLayout.addWidget(self.bscanView)
+
+        self.stackedResult.addWidget(self.pageBScan)
+        self.splitterMain.addWidget(self.stackedResult)
+        self.contentSide = QWidget(self.splitterMain)
+        self.contentSide.setObjectName(u"contentSide")
+        self.sideLayout = QVBoxLayout(self.contentSide)
+        self.sideLayout.setSpacing(4)
+        self.sideLayout.setObjectName(u"sideLayout")
+        self.sideLayout.setContentsMargins(2, 2, 2, 2)
+        self.groupInfo = QGroupBox(self.contentSide)
+        self.groupInfo.setObjectName(u"groupInfo")
+        self.infoLayout = QVBoxLayout(self.groupInfo)
+        self.infoLayout.setSpacing(4)
+        self.infoLayout.setObjectName(u"infoLayout")
+        self.infoLayout.setContentsMargins(4, 4, 4, 4)
+        self.textInfo = QPlainTextEdit(self.groupInfo)
+        self.textInfo.setObjectName(u"textInfo")
+        self.textInfo.setReadOnly(True)
+
+        self.infoLayout.addWidget(self.textInfo)
+
+
+        self.sideLayout.addWidget(self.groupInfo)
+
+        self.groupReprocess = QGroupBox(self.contentSide)
+        self.groupReprocess.setObjectName(u"groupReprocess")
+        self.reprocessLayout = QGridLayout(self.groupReprocess)
+        self.reprocessLayout.setSpacing(4)
+        self.reprocessLayout.setObjectName(u"reprocessLayout")
+        self.reprocessLayout.setContentsMargins(4, 4, 4, 4)
+        self.labelCorrelation = QLabel(self.groupReprocess)
+        self.labelCorrelation.setObjectName(u"labelCorrelation")
+
+        self.reprocessLayout.addWidget(self.labelCorrelation, 0, 0, 1, 1)
+
+        self.comboCorrelation = QComboBox(self.groupReprocess)
+        self.comboCorrelation.setObjectName(u"comboCorrelation")
+
+        self.reprocessLayout.addWidget(self.comboCorrelation, 0, 1, 1, 1)
+
+        self.labelEnvelope = QLabel(self.groupReprocess)
+        self.labelEnvelope.setObjectName(u"labelEnvelope")
+
+        self.reprocessLayout.addWidget(self.labelEnvelope, 1, 0, 1, 1)
+
+        self.comboEnvelope = QComboBox(self.groupReprocess)
+        self.comboEnvelope.setObjectName(u"comboEnvelope")
+
+        self.reprocessLayout.addWidget(self.comboEnvelope, 1, 1, 1, 1)
+
+        self.labelSyncOffset = QLabel(self.groupReprocess)
+        self.labelSyncOffset.setObjectName(u"labelSyncOffset")
+
+        self.reprocessLayout.addWidget(self.labelSyncOffset, 2, 0, 1, 1)
+
+        self.spinSyncOffset = QDoubleSpinBox(self.groupReprocess)
+        self.spinSyncOffset.setObjectName(u"spinSyncOffset")
+        self.spinSyncOffset.setMinimum(-50000.000000000000000)
+        self.spinSyncOffset.setMaximum(50000.000000000000000)
+        self.spinSyncOffset.setValue(0.000000000000000)
+        self.spinSyncOffset.setDecimals(1)
+        self.spinSyncOffset.setSingleStep(10.000000000000000)
+        self.spinSyncOffset.setKeyboardTracking(False)
+
+        self.reprocessLayout.addWidget(self.spinSyncOffset, 2, 1, 1, 1)
+
+        self.buttonRecompute = QPushButton(self.groupReprocess)
+        self.buttonRecompute.setObjectName(u"buttonRecompute")
+
+        self.reprocessLayout.addWidget(self.buttonRecompute, 3, 0, 1, 2)
+
+        self.buttonSaveResult = QPushButton(self.groupReprocess)
+        self.buttonSaveResult.setObjectName(u"buttonSaveResult")
+
+        self.reprocessLayout.addWidget(self.buttonSaveResult, 4, 0, 1, 2)
+
+
+        self.sideLayout.addWidget(self.groupReprocess)
+
+        self.groupExport = QGroupBox(self.contentSide)
+        self.groupExport.setObjectName(u"groupExport")
+        self.exportLayout = QGridLayout(self.groupExport)
+        self.exportLayout.setSpacing(4)
+        self.exportLayout.setObjectName(u"exportLayout")
+        self.exportLayout.setContentsMargins(4, 4, 4, 4)
+        self.buttonExportCsv = QPushButton(self.groupExport)
+        self.buttonExportCsv.setObjectName(u"buttonExportCsv")
+
+        self.exportLayout.addWidget(self.buttonExportCsv, 0, 0, 1, 1)
+
+        self.buttonExportPng = QPushButton(self.groupExport)
+        self.buttonExportPng.setObjectName(u"buttonExportPng")
+
+        self.exportLayout.addWidget(self.buttonExportPng, 0, 1, 1, 1)
+
+        self.buttonExportTiff = QPushButton(self.groupExport)
+        self.buttonExportTiff.setObjectName(u"buttonExportTiff")
+
+        self.exportLayout.addWidget(self.buttonExportTiff, 1, 0, 1, 1)
+
+        self.buttonExportOme = QPushButton(self.groupExport)
+        self.buttonExportOme.setObjectName(u"buttonExportOme")
+
+        self.exportLayout.addWidget(self.buttonExportOme, 1, 1, 1, 1)
+
+
+        self.sideLayout.addWidget(self.groupExport)
+
+        self.spacerSide = QSpacerItem(20, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.sideLayout.addItem(self.spacerSide)
+
+        self.splitterMain.addWidget(self.contentSide)
+
+        self.verticalLayout.addWidget(self.splitterMain)
+
+
+        self.retranslateUi(AnalysisTab)
+
+        QMetaObject.connectSlotsByName(AnalysisTab)
+    # setupUi
+
+    def retranslateUi(self, AnalysisTab):
+        pass
+    # retranslateUi
+

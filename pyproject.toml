@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oct-ui"
+version = "0.1.0"
+description = "PySide6 control and analysis software for the Thorlabs EDU-OCT1 time-domain OCT kit"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.5",
+    "pyqtgraph>=0.13",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "h5py>=3.9",
+    "tifffile>=2023.7",
+    # lightweight variant: no PyQt5 dependency (would clash with PySide6)
+    "pylablib-lightweight>=1.4.3",
+    # pylablib imports numba via its Thorlabs package
+    "numba>=0.60",
+    # KDC101 transport: pyftdi (libusb, macOS/Linux), pyft232 + FTDI D2XX driver (Windows)
+    "pyftdi>=0.55",
+    "pyft232>=0.12; sys_platform == 'win32'",
+    # own camera driver, installed from a local checkout:
+    # pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
+    "tsi-camera>=0.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-qt>=4.4", "ruff>=0.5"]
+
+[project.scripts]
+oct-ui = "oct_ui.main:main"
+
+[tool.setuptools.packages.find]
+include = ["oct_ui*"]
+
+[tool.setuptools.package-data]
+oct_ui = ["config.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyside6"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["EDU-OCT", "oct_ui/pyqt/*_ui.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
