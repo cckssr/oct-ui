@@ -94,6 +94,7 @@ class CameraController(QObject):
             read_timeout_s=cam_cfg.get("read_timeout_s", 0.2),
             parent=self,
         )
+        worker.enable_frame_ack(True)  # at most one display frame queued towards the GUI
         worker.frame_ready.connect(self._on_frame)
         worker.stats_updated.connect(self._on_stats)
         worker.settings_applied.connect(self._on_settings_applied)
@@ -122,6 +123,15 @@ class CameraController(QObject):
     def set_exposure_ms(self, exposure_ms: float) -> None:
         self._ae_active = False
         self.apply(dataclasses.replace(self._settings, exposure_ms=exposure_ms))
+
+    def scale_exposure(self, factor: float) -> None:
+        """Exposure x ``factor`` (keyboard shortcuts), coalesced through the camera panel."""
+        if self._worker is None or self._locked:
+            return
+        if self._panel is not None:
+            self._panel.scale_exposure(factor)
+        else:
+            self.set_exposure_ms(self._settings.exposure_ms * factor)
 
     def set_gain_db(self, gain_db: float) -> None:
         self.apply(dataclasses.replace(self._settings, gain_db=gain_db))
@@ -165,9 +175,13 @@ class CameraController(QObject):
 
     # ---- worker signals (main thread) ----------------------------------------------------
     def _on_frame(self, frame: CameraFrame) -> None:
-        if self._ae_active:
-            self._auto_exposure_on_frame(frame)
-        self.frame_ready.emit(frame)
+        try:
+            if self._ae_active:
+                self._auto_exposure_on_frame(frame)
+            self.frame_ready.emit(frame)
+        finally:
+            if self._worker is not None:
+                self._worker.frame_handled()
 
     def _on_stats(self, stats: dict) -> None:
         self.stats_updated.emit(stats)

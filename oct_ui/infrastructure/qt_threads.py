@@ -2,10 +2,11 @@
 
 * ``CameraWorker``: reads frames, emits them decimated for display and passes every frame
   to an optional consumer callback (acquisition) and an optional monitor callback (live
-  helpers such as the fringe tracker, independent of the acquisition's consumer).
+  helpers such as the fringe tracker, independent of the acquisition's consumer). With
+  frame acknowledgement enabled at most one display frame is queued towards the GUI thread.
 * ``StageWorker``: owns all stage I/O through a command queue, polls the status when idle and
   records fast ``StageSample`` streams during scans; ``position_at`` interpolates the recent
-  polled positions for any host time.
+  polled positions for any host time. ``stop`` bypasses the queue and the polling loop.
 * ``ConnectWorker``: opens devices off the GUI thread.
 * ``ScanWorker``: runs a blocking job (scan, trigger test) of ``infrastructure.acquisition``
   against the two workers above, off the GUI thread.
@@ -52,6 +53,7 @@ class _WorkerThread(QThread):
 
 
 _RECENT_POSITIONS = 64
+_ACK_TIMEOUT_S = 2.0
 
 
 class _CommandQueue:
@@ -119,10 +121,43 @@ class CameraWorker(_WorkerThread):
         self._consumer_lock = threading.Lock()
         self._monitor: Callable[[CameraFrame], None] | None = None
         self._streaming = True
+        self._ack_frames = False
+        self._in_flight = 0
+        self._in_flight_since = 0.0
+        self._flight_lock = threading.Lock()
 
     # ---- thread-safe API ----------------------------------------------------------------
     def abort(self) -> None:
         self._abort.set()
+
+    def enable_frame_ack(self, on: bool = True) -> None:
+        """Back-pressure for ``frame_ready``: while a frame emitted earlier has not been
+        acknowledged with :meth:`frame_handled`, no further frame is emitted (the camera thread
+        keeps running; stale display frames are dropped instead of piling up in the GUI
+        thread's event queue). A frame unacknowledged for ``_ACK_TIMEOUT_S`` is given up."""
+        with self._flight_lock:
+            self._ack_frames = on
+            self._in_flight = 0
+
+    def frame_handled(self) -> None:
+        """Call (GUI thread) when a ``frame_ready`` frame has been processed."""
+        with self._flight_lock:
+            self._in_flight = max(0, self._in_flight - 1)
+
+    @property
+    def frames_in_flight(self) -> int:
+        """``frame_ready`` frames emitted but not yet acknowledged (0 or 1 with ack enabled)."""
+        return self._in_flight
+
+    def _may_emit_frame(self, now: float) -> bool:
+        with self._flight_lock:
+            if not self._ack_frames:
+                return True
+            if self._in_flight and now - self._in_flight_since < _ACK_TIMEOUT_S:
+                return False
+            self._in_flight = 1
+            self._in_flight_since = now
+            return True
 
     def set_consumer(self, consumer: Callable[[CameraFrame], None] | None) -> None:
         """Every frame is passed to ``consumer`` on the worker thread (must not block)."""
@@ -196,7 +231,7 @@ class CameraWorker(_WorkerThread):
                         consumer(frame)
                     if monitor is not None:
                         monitor(frame)
-                    if now - last_emit >= self._display_period_s:
+                    if now - last_emit >= self._display_period_s and self._may_emit_frame(now):
                         last_emit = now
                         img = frame.image
                         max_gray = int(img.max())
@@ -252,6 +287,10 @@ class StageWorker(_WorkerThread):
         self._poll_moving_s = poll_moving_s
         self._abort = threading.Event()
         self._commands = _CommandQueue()
+        # Motion commands run under ``_motion_lock``; ``stop`` takes it too and bumps the epoch,
+        # so a motion command queued before a stop can never start the stage afterwards.
+        self._motion_lock = threading.Lock()
+        self._epoch = 0
         self._sampling = threading.Event()
         self._samples: deque[StageSample] = deque()
         self._last_status: StageStatus | None = None
@@ -288,10 +327,18 @@ class StageWorker(_WorkerThread):
     def abort(self) -> None:
         self._abort.set()
 
-    def _submit(self, fn: Callable[[], Any]) -> Future:
+    def _submit(self, fn: Callable[[], Any], motion: bool = False) -> Future:
+        epoch = self._epoch
+
         def _guarded() -> Any:
             try:
-                return fn()
+                if not motion:
+                    return fn()
+                with self._motion_lock:
+                    if epoch != self._epoch:
+                        _log.info("queued motion command dropped: a stop came first")
+                        return None
+                    return fn()
             except Exception as exc:
                 self.command_failed.emit(str(exc))
                 raise
@@ -299,20 +346,32 @@ class StageWorker(_WorkerThread):
         return self._commands.submit(_guarded)
 
     def home(self) -> Future:
-        return self._submit(self._stage.home)
+        return self._submit(self._stage.home, motion=True)
 
     def move_to(self, position_um: float) -> Future:
-        return self._submit(lambda: self._stage.move_to(position_um))
+        return self._submit(lambda: self._stage.move_to(position_um), motion=True)
 
     def move_by(self, distance_um: float) -> Future:
-        return self._submit(lambda: self._stage.move_by(distance_um))
+        return self._submit(lambda: self._stage.move_by(distance_um), motion=True)
 
     def jog(self, direction: int) -> Future:
-        return self._submit(lambda: self._stage.jog(direction))
+        return self._submit(lambda: self._stage.jog(direction), motion=True)
 
     def stop(self) -> Future:
-        """Stop is executed ahead of the polling loop's sleep; call it freely."""
-        return self._submit(self._stage.stop)
+        """Priority stop: runs in the calling thread right away, never behind queued commands
+        or the status poll's sleep (it only waits for the single device call in progress).
+        Motion commands queued before it are dropped; the returned future is already done."""
+        future: Future = Future()
+        try:
+            with self._motion_lock:
+                self._epoch += 1
+                self._stage.stop()
+        except Exception as exc:
+            self.command_failed.emit(str(exc))
+            future.set_exception(exc)
+        else:
+            future.set_result(None)
+        return future
 
     def set_velocity(self, velocity_um_s: float, accel_um_s2: float | None = None) -> Future:
         return self._submit(lambda: self._stage.set_velocity(velocity_um_s, accel_um_s2))

@@ -87,6 +87,12 @@ class Ui_LiveTab(object):
 
         self.viewLayout.addWidget(self.checkSelectRoi)
 
+        self.buttonClearPixel = QPushButton(LiveTab)
+        self.buttonClearPixel.setObjectName(u"buttonClearPixel")
+        self.buttonClearPixel.setEnabled(False)
+
+        self.viewLayout.addWidget(self.buttonClearPixel)
+
         self.spacerView = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.viewLayout.addItem(self.spacerView)
@@ -96,7 +102,11 @@ class Ui_LiveTab(object):
 
         self.valuePicked = QLabel(LiveTab)
         self.valuePicked.setObjectName(u"valuePicked")
-        self.valuePicked.setWordWrap(True)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.valuePicked.sizePolicy().hasHeightForWidth())
+        self.valuePicked.setSizePolicy(sizePolicy)
 
         self.verticalLayout.addWidget(self.valuePicked)
 

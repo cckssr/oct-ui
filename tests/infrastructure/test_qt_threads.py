@@ -195,3 +195,46 @@ def test_position_at_holds_at_rest_and_extrapolates_while_moving(stage):
     worker._recent.clear()
     worker._recent.extend([(10.0, 100.0, True), (10.1, 90.0, True)])
     assert worker.position_at(ns(10.15)) == pytest.approx(85.0)  # still moving: extrapolated
+
+
+def test_frame_ack_bounds_the_frames_queued_towards_a_slow_receiver(qtbot, camera):
+    """Without back-pressure a GUI slower than the display rate gets an ever-growing queue of
+    frames; with the acknowledgement at most one is in flight and stale ones are dropped."""
+    from PySide6.QtCore import QTimer
+
+    worker = CameraWorker(camera, display_rate_hz=500.0)
+    worker.enable_frame_ack(True)
+    handled: list[int] = []
+    worst = [0]
+
+    def slow_slot(frame) -> None:
+        time.sleep(0.05)  # a GUI that needs 50 ms per frame (20 Hz) ...
+        handled.append(frame.frame_count)
+        worker.frame_handled()
+
+    worker.frame_ready.connect(slow_slot)
+    poll = QTimer()
+    poll.timeout.connect(lambda: worst.__setitem__(0, max(worst[0], worker.frames_in_flight)))
+    poll.start(2)
+    worker.start()
+    qtbot.wait(1200)
+    worker.abort()
+    assert worker.wait(3000)
+    qtbot.wait(150)  # whatever is still queued gets delivered
+    poll.stop()
+    assert worst[0] <= 1
+    assert 8 <= len(handled) <= 1.2 / 0.05 + 3  # ~ the receiver's own pace, no backlog
+    assert handled == sorted(handled)
+    assert handled[-1] - handled[0] > 5 * len(handled)  # frames in between were dropped
+
+
+def test_frame_ack_gives_up_on_a_receiver_that_never_acknowledges(qtbot, camera, monkeypatch):
+    monkeypatch.setattr("oct_ui.infrastructure.qt_threads._ACK_TIMEOUT_S", 0.1)
+    worker = CameraWorker(camera, display_rate_hz=500.0)
+    worker.enable_frame_ack(True)
+    shown: list[int] = []
+    worker.frame_ready.connect(lambda f: shown.append(f.frame_count))  # never calls frame_handled
+    worker.start()
+    qtbot.waitUntil(lambda: len(shown) >= 3, timeout=3000)
+    worker.abort()
+    assert worker.wait(3000)

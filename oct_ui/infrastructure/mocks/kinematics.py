@@ -263,14 +263,19 @@ class StageKinematics:
     def jog(self, direction: int) -> None:
         self.move_to(self.max_um if direction > 0 else self.min_um)
 
-    def stop(self) -> None:
+    def stop(self, immediate: bool = False) -> None:
+        """Stop the motion: ``immediate`` halts abruptly at the current position (like the
+        KDC101's immediate stop), otherwise the stage decelerates with the profile."""
         with self._lock:
             now = time.perf_counter()
             self._update_homing(now)
             if self._homing_until is not None:
                 self._homing_until = None  # aborted: stays un-homed
             p, v = self._snapshot(now)
-            self._set(self._build(now, p, v, _decel_phase(v, self.accel_um_s2)))
+            if immediate:
+                self._set(self._build(now, p, 0.0, []))
+            else:
+                self._set(self._build(now, p, v, _decel_phase(v, self.accel_um_s2)))
 
     def set_velocity(self, velocity_um_s: float, accel_um_s2: float | None = None) -> None:
         with self._lock:

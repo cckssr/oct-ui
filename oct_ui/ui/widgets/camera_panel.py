@@ -65,6 +65,18 @@ class CameraPanel(QGroupBox):
         elif self.ui.checkFrameRate.isChecked():
             self.frame_rate_edited.emit(self.ui.spinFrameRate.value())
 
+    def scale_exposure(self, factor: float) -> None:
+        """Multiply the exposure field by ``factor`` (keyboard shortcuts). Repeated calls add
+        up in the field; the debounce timer sends only the final value to the camera."""
+        spin = self.ui.spinExposure
+        if not spin.isEnabled():
+            return
+        old = spin.value()
+        new = round(old * factor, spin.decimals())
+        if new == old:  # factor too small for the displayed precision: move one digit
+            new = old + (1 if factor > 1 else -1) * 10.0 ** -spin.decimals()
+        spin.setValue(new)
+
     def _on_frame_rate_toggled(self, on: bool) -> None:
         self.ui.spinFrameRate.setEnabled(on and self.ui.checkFrameRate.isEnabled())
         self.frame_rate_edited.emit(self.ui.spinFrameRate.value() if on else None)

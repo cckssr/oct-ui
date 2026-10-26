@@ -5,9 +5,9 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QTimer
-from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QFileDialog, QLabel, QMainWindow
+from PySide6.QtCore import QObject, QSettings, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent
+from PySide6.QtWidgets import QAbstractButton, QFileDialog, QLabel, QMainWindow
 
 from oct_ui.core.models import Measurement, ScanMode
 from oct_ui.infrastructure.calibration import load_calibration
@@ -20,14 +20,40 @@ from oct_ui.ui.controllers.camera_controller import CameraController
 from oct_ui.ui.controllers.connection_controller import ConnectionController, DeviceFactory
 from oct_ui.ui.controllers.live_controller import LiveController
 from oct_ui.ui.controllers.scan_controller import ScanController
+from oct_ui.ui.controllers.shortcut_controller import ShortcutController
 from oct_ui.ui.controllers.stage_controller import StageController
 from oct_ui.ui.i18n import apply_strings
 from oct_ui.ui.session_state import SessionState
+from oct_ui.ui.shortcuts import key_hint, native_text, shortcut_rows, with_digit
 from oct_ui.ui.tabs import TabBase, TabRegistry
+from oct_ui.ui.widgets.shortcuts_dialog import ShortcutsDialog
 from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 _log = get_logger("main_window")
 _MESSAGE_MS = 6000
+
+# Tooltips get the key appended: widget / action name -> config entries of the ``shortcuts``
+# section (one hint per entry, joined with " / ") or, for ranges, the id of an overview row.
+_HINT_ENTRIES = {
+    "buttonStop": ("stop",),
+    "buttonAbort": ("stop",),
+    "buttonFringeAbort": ("stop",),
+    "buttonHome": ("home",),
+    "spinTarget": ("goto_target",),
+    "buttonJogMinus": ("jog_minus",),
+    "buttonJogPlus": ("jog_plus",),
+    "buttonJogContMinus": ("move_continuous_minus",),
+    "buttonJogContPlus": ("move_continuous_plus",),
+    "editMarkName": ("set_mark",),
+    "spinExposure": ("exposure_up", "exposure_down", "exposure_double", "exposure_half"),
+    "buttonAutoExposure": ("auto_exposure",),
+    "buttonOpen": ("open_measurement",),
+    "actionPresetSave": ("save_preset",),
+    "actionToggleControls": ("toggle_left_dock",),
+    "actionToggleScan": ("toggle_right_dock",),
+    "actionShortcutHelp": ("help",),
+}
+_HINT_ROWS = {"listMarks": "goto_mark"}
 
 
 class MainWindow(QMainWindow):
@@ -89,12 +115,16 @@ class MainWindow(QMainWindow):
         self._setup_docks()
         self._build_tabs()
         self._build_status_bar()
+        self._shortcut_dialog: ShortcutsDialog | None = None
+        self.shortcuts = ShortcutController(config, self.context, self, parent=self)
+        self._annotate_shortcuts()
         self.ui.actionConnect.triggered.connect(self._on_connect)
         self.ui.actionDisconnect.triggered.connect(connection.disconnect_devices)
         self.ui.actionSimulation.toggled.connect(lambda on: setattr(connection, "simulate", on))
         self.ui.actionDataFolder.triggered.connect(self._choose_data_dir)
         self.ui.actionPresetLoad.triggered.connect(self._load_preset)
         self.ui.actionPresetSave.triggered.connect(self._save_preset)
+        self.ui.actionShortcutHelp.triggered.connect(self.toggle_shortcut_help)
         session.data_dir_changed.connect(self._on_data_dir_changed)
         self.ui.actionSimulation.setChecked(simulate)
         connection.simulate = simulate
@@ -103,6 +133,7 @@ class MainWindow(QMainWindow):
         self._persist = persist
         if persist:
             self._restore_layout()
+        self.shortcuts.install()
 
         self._disk_timer = QTimer(self)
         self._disk_timer.timeout.connect(self._update_disk_label)
@@ -139,6 +170,75 @@ class MainWindow(QMainWindow):
         settings = QSettings("oct-ui", "oct-ui")
         settings.setValue("window/geometry", self.saveGeometry())
         settings.setValue("window/state", self.saveState())
+
+    # ---- keyboard shortcuts (called by the ShortcutController) ----------------------------
+    def _annotate_shortcuts(self) -> None:
+        """Append the shortcut to the tooltips of everything that has one."""
+        cfg = self.config
+        rows = {r.id: r.native() for r in shortcut_rows(cfg, self.ui.tabWidget.count())}
+        hints = {name: key_hint(cfg, *ids) for name, ids in _HINT_ENTRIES.items()}
+        hints.update({name: f" ({rows[row]})" for name, row in _HINT_ROWS.items() if row in rows})
+        hints["buttonStart"] = key_hint(cfg, "start_scan")
+        roots = (
+            self.ui.cameraPanel,
+            self.ui.stagePanel,
+            self.ui.scanPanel,
+            self.tabs["live"],
+            self.tabs["analysis"],
+            self,
+        )  # a name like spinExposure exists in several forms: the first root wins
+        for name, hint in hints.items():
+            if not hint:
+                continue
+            target = next((t for r in roots if (t := r.findChild(QObject, name)) is not None), None)
+            if target is None:
+                continue
+            tip = target.toolTip()  # type: ignore[attr-defined]
+            if not tip and isinstance(target, (QAbstractButton, QAction)):
+                tip = target.text()
+            target.setToolTip(f"{tip}{hint}" if tip else hint.strip(" ()"))  # type: ignore[attr-defined]
+        self.ui.scanPanel.set_key_hint(hints.get("buttonStart", ""))
+        modifier = cfg.get("shortcuts.tab_modifier", "Ctrl")
+        for i in range(self.ui.tabWidget.count()):
+            if i < 9:
+                tab_key = native_text(with_digit(modifier, i + 1))
+                self.ui.tabWidget.setTabToolTip(i, f"{self.ui.tabWidget.tabText(i)} ({tab_key})")
+
+    def select_tab(self, index: int) -> None:
+        if 0 <= index < self.ui.tabWidget.count():
+            self.ui.tabWidget.setCurrentIndex(index)
+
+    def toggle_dock(self, which: str) -> None:
+        action = self.ui.actionToggleControls if which == "left" else self.ui.actionToggleScan
+        action.setChecked(not action.isChecked())
+
+    def open_measurement(self) -> None:
+        tab = self.tabs.get("analysis")
+        if tab is not None:
+            self.ui.tabWidget.setCurrentWidget(tab)
+            tab.prompt_open()  # type: ignore[attr-defined]
+
+    def save_preset_dialog(self) -> None:
+        self._save_preset()
+
+    def focus_stage_target(self) -> None:
+        self.ui.actionToggleControls.setChecked(True)  # the stage panel lives in this dock
+        self.ui.stagePanel.focus_target()
+
+    def focus_mark_name(self) -> None:
+        self.ui.actionToggleControls.setChecked(True)
+        self.ui.stagePanel.focus_mark_name()
+
+    def toggle_shortcut_help(self) -> None:
+        """F1: show the overview of the shortcuts, or hide it again."""
+        if self._shortcut_dialog is None:
+            self._shortcut_dialog = ShortcutsDialog(self.config, self.ui.tabWidget.count(), self)
+        dialog = self._shortcut_dialog
+        if dialog.isVisible():
+            dialog.close()
+        else:
+            dialog.show()
+            dialog.raise_()
 
     # ---- construction --------------------------------------------------------------------
     def _build_tabs(self) -> None:
@@ -305,6 +405,7 @@ class MainWindow(QMainWindow):
 
     # ---- shutdown ------------------------------------------------------------------------
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        self.shortcuts.uninstall()
         self._disk_timer.stop()
         if self._persist:
             self._save_layout()

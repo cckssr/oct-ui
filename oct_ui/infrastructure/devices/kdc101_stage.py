@@ -46,6 +46,7 @@ class Kdc101Stage:
         self._max_um = max_um
         self._default_velocity_um_s = default_velocity_um_s
         self._motor: Any = None
+        self._velocity_um_s: float | None = None  # cached: saves one USB round trip per poll
         self._lock = threading.RLock()
 
     @property
@@ -129,20 +130,28 @@ class Kdc101Stage:
             self.move_to(self._min_um + _LIMIT_MARGIN_UM)
 
     def stop(self) -> None:
-        self._call("stop", immediate=False, sync=False)
+        """Abrupt stop (``immediate=True``: no deceleration ramp), without waiting for rest.
+
+        Only takes the adapter lock for the single write: no other method holds it across a
+        blocking wait, so a stop never queues behind a long operation."""
+        self._call("stop", immediate=True, sync=False)
 
     def set_velocity(self, velocity_um_s: float, accel_um_s2: float | None = None) -> None:
-        self._call(
+        params = self._call(
             "setup_velocity",
             max_velocity=velocity_um_s / _M_TO_UM,
             acceleration=None if accel_um_s2 is None else accel_um_s2 / _M_TO_UM,
         )
+        self._velocity_um_s = float(params.max_velocity) * _M_TO_UM
 
     def status(self) -> StageStatus:
-        with self._lock:
-            flags = self._call("get_status")
-            position_um = self._call("get_position") * _M_TO_UM
-            velocity = self._call("get_velocity_parameters").max_velocity * _M_TO_UM
+        # Every device call takes the lock on its own (no lock across the whole poll), so a
+        # concurrent stop waits for one USB transaction at most.
+        flags = self._call("get_status")
+        position_um = self._call("get_position") * _M_TO_UM
+        if self._velocity_um_s is None:
+            self._velocity_um_s = self._call("get_velocity_parameters").max_velocity * _M_TO_UM
+        velocity = self._velocity_um_s
         moving_flags = ("moving_fw", "moving_bk", "jogging_fw", "jogging_bk", "active")
         return StageStatus(
             position_um=position_um,

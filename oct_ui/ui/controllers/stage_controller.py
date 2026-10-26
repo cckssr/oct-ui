@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 from PySide6.QtCore import QObject, Signal
 
 from oct_ui.core.models import StageStatus
@@ -13,6 +15,7 @@ from oct_ui.ui.session_state import SessionState
 from oct_ui.ui.widgets.stage_panel import StagePanel
 
 _log = get_logger("stage_ctrl")
+_TARGET_GRACE_S = 0.5  # a "not moving" status this soon after a move command may be stale
 
 
 class StageController(QObject):
@@ -30,6 +33,10 @@ class StageController(QObject):
         self._status: StageStatus | None = None
         self._panel: StagePanel | None = None
         self._locked = False
+        # Last commanded target while a move is under way: rapid relative steps (key repeat)
+        # add up on it instead of on the lagging polled position.
+        self._target_um: float | None = None
+        self._target_t = 0.0
 
     # ---- state ---------------------------------------------------------------------------
     @property
@@ -105,22 +112,56 @@ class StageController(QObject):
             return
         assert self._status is not None
         target = min(max(position_um, self._status.min_um), self._status.max_um)
+        self._target_um, self._target_t = target, time.monotonic()
         self._worker.move_to(target)  # type: ignore[union-attr]
 
     def move_by(self, distance_um: float) -> None:
         if not self._guard_move():
             return
         assert self._status is not None
-        self.move_to(self._status.position_um + distance_um)
+        base = self._status.position_um
+        if self._target_um is not None:
+            base = self._target_um
+        self.move_to(base + distance_um)
+
+    def jog_step(self, direction: int, factor: float = 1.0) -> None:
+        """One jog step (the panel's step size times ``factor``) in ``direction`` (+1 / -1)."""
+        if self._panel is None:
+            return
+        st = self._cfg.section("stage")
+        step = min(
+            max(self._panel.jog_step_um() * factor, st.get("jog_step_min_um", 0.03)),
+            st.get("jog_step_max_um", 5000.0),
+        )
+        self.move_by(direction * step)
+
+    def goto_mark(self, number: int) -> bool:
+        """Move to mark ``number`` (1-based, in list order); False if there is no such mark."""
+        marks = self._session.marks
+        if not 1 <= number <= len(marks) or not self._guard_move():
+            return False
+        if self._panel is not None:
+            self._panel.select_mark(number - 1)
+        self.move_to(marks[number - 1].position_um)
+        return True
 
     def jog_start(self, direction: int) -> None:
         if self._guard_move():
+            self._target_um = None
             self._worker.jog(direction)  # type: ignore[union-attr]
 
-    def stop(self) -> None:
-        self.stop_requested.emit()
+    def jog_stop(self) -> None:
+        """End of a continuous move (button or key released): stops the stage at once."""
+        self._target_um = None
         if self._worker is not None and not self._locked:
-            self._worker.stop()  # during a scan the scan engine stops the stage itself
+            self._worker.stop()
+
+    def stop(self) -> None:
+        """Stop the stage immediately and abort a running scan / calibration / search."""
+        self._target_um = None
+        if self._worker is not None and not self._locked:
+            self._worker.stop()  # priority path: never queued behind other commands
+        self.stop_requested.emit()  # a running job stops the stage itself
 
     def set_velocity(self, velocity_um_s: float) -> None:
         if self._worker is not None and not self._locked:
@@ -133,6 +174,8 @@ class StageController(QObject):
     # ---- worker signals (main thread) ----------------------------------------------------
     def _on_status(self, status: StageStatus) -> None:
         self._status = status
+        if not status.is_moving and time.monotonic() - self._target_t > _TARGET_GRACE_S:
+            self._target_um = None
         self.status_updated.emit(status)
 
     def _on_command_failed(self, text: str) -> None:
@@ -150,7 +193,7 @@ class StageController(QObject):
         panel.goto_requested.connect(self.move_to)
         panel.jog_step_requested.connect(self.move_by)
         panel.jog_started.connect(self.jog_start)
-        panel.jog_stopped.connect(self.stop)
+        panel.jog_stopped.connect(self.jog_stop)
         panel.velocity_edited.connect(self.set_velocity)
         panel.mark_add_requested.connect(self.add_mark_here)
         panel.mark_goto_requested.connect(self.move_to)

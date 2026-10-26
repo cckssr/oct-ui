@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QMenu, QWidget
 
 from oct_ui.core.models import CAMERA_MAX_GRAY, Roi, StripOrientation
 from oct_ui.ui.session_state import strip_bounds
@@ -20,12 +20,14 @@ class CameraView(pg.GraphicsLayoutWidget):
     Pixel ``(x, y)`` occupies the area ``[x, x+1) x [y, y+1)``.
 
     Signals:
-      pixel_clicked(x, y): left click on the image
+      pixel_clicked(x, y): left click on the image, or the crosshair was dragged to a pixel
+      pixel_clear_requested(): "clear pixel" chosen in the context menu (right click)
       strip_center_changed(center): the strip line was dragged (row or column index)
       roi_selected(Roi): the ROI rectangle was edited
     """
 
     pixel_clicked = Signal(int, int)
+    pixel_clear_requested = Signal()
     strip_center_changed = Signal(int)
     roi_selected = Signal(object)
 
@@ -35,6 +37,9 @@ class CameraView(pg.GraphicsLayoutWidget):
         self._roi_shown: Roi | None = None
         self._auto_levels = False
         self._orientation = StripOrientation.HORIZONTAL
+        self._pixel: tuple[int, int] | None = None
+        self._clear_text = "Clear pixel"
+        self._menu: QMenu | None = None
 
         self._vb = self.addViewBox(row=0, col=0, lockAspect=True, invertY=True, enableMenu=False)
         self._vb.setBackgroundColor((20, 20, 20))
@@ -49,11 +54,18 @@ class CameraView(pg.GraphicsLayoutWidget):
         self.ci.layout.setColumnStretchFactor(0, 10)
         self.ci.layout.setColumnStretchFactor(1, 1)
 
-        # picked pixel marker
-        self._marker = pg.ScatterPlotItem(
-            symbol="+", size=22, pen=pg.mkPen(255, 255, 0, width=2), brush=None, pxMode=True
+        # picked pixel marker: a crosshair that can be dragged to another pixel
+        self._marker = pg.TargetItem(
+            pos=(0.5, 0.5),
+            size=22,
+            symbol="crosshair",
+            pen=pg.mkPen(255, 255, 0, width=2),
+            hoverPen=pg.mkPen(255, 255, 255, width=2),
+            movable=True,
         )
+        self._marker.setZValue(8)
         self._marker.setVisible(False)
+        self._marker.sigPositionChangeFinished.connect(self._on_marker_dragged)
         self._vb.addItem(self._marker)
 
         # strip: band + draggable centre line, one pair per orientation
@@ -126,17 +138,47 @@ class CameraView(pg.GraphicsLayoutWidget):
         return self._img
 
     # ---- pixel marker --------------------------------------------------------------------
+    def set_texts(self, clear_pixel: str) -> None:
+        """Text of the context-menu entry (German, from config.json)."""
+        self._clear_text = clear_pixel
+
     def set_pixel(self, pixel: tuple[int, int] | None) -> None:
+        self._pixel = pixel
         if pixel is None:
             self._marker.setVisible(False)
             return
-        self._marker.setData([pixel[0] + 0.5], [pixel[1] + 0.5])
+        self._marker.blockSignals(True)
+        self._marker.setPos(pixel[0] + 0.5, pixel[1] + 0.5)
+        self._marker.blockSignals(False)
         self._marker.setVisible(True)
 
+    def _on_marker_dragged(self) -> None:
+        """The crosshair was dropped: snap it to the pixel under it (inside the shown ROI)."""
+        roi, pos = self._roi_shown, self._marker.pos()
+        x, y = int(np.floor(pos.x())), int(np.floor(pos.y()))
+        if roi is not None:
+            x, y = min(max(x, roi.x0), roi.x1), min(max(y, roi.y0), roi.y1)
+        self._marker.blockSignals(True)
+        self._marker.setPos(x + 0.5, y + 0.5)
+        self._marker.blockSignals(False)
+        self.pixel_clicked.emit(x, y)
+
+    def build_context_menu(self) -> QMenu:
+        """Right-click menu of the image; the entries are enabled according to the state."""
+        menu = QMenu(self)
+        clear = menu.addAction(self._clear_text)
+        clear.setObjectName("actionClearPixel")
+        clear.setEnabled(self._pixel is not None)
+        clear.triggered.connect(self.pixel_clear_requested)
+        return menu
+
     def _on_mouse_clicked(self, ev) -> None:
-        if ev.button() != Qt.MouseButton.LeftButton or ev.double():
+        inside = self._vb.sceneBoundingRect().contains(ev.scenePos())
+        if ev.button() == Qt.MouseButton.RightButton and inside:
+            self._menu = self.build_context_menu()
+            self._menu.popup(ev.screenPos().toPoint())
             return
-        if not self._vb.sceneBoundingRect().contains(ev.scenePos()):
+        if ev.button() != Qt.MouseButton.LeftButton or ev.double() or not inside:
             return
         pos: QPointF = self._vb.mapSceneToView(ev.scenePos())
         roi = self._roi_shown

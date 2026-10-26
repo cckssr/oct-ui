@@ -53,6 +53,9 @@ class Ui_MainWindow(object):
         self.actionToggleScan.setObjectName(u"actionToggleScan")
         self.actionToggleScan.setCheckable(True)
         self.actionToggleScan.setChecked(True)
+        self.actionShortcutHelp = QAction(MainWindow)
+        self.actionShortcutHelp.setObjectName(u"actionShortcutHelp")
+        self.actionShortcutHelp.setCheckable(False)
         self.actionPresetSave = QAction(MainWindow)
         self.actionPresetSave.setObjectName(u"actionPresetSave")
         self.actionPresetSave.setCheckable(False)
@@ -167,6 +170,8 @@ class Ui_MainWindow(object):
         self.toolBar.addSeparator()
         self.toolBar.addAction(self.actionToggleControls)
         self.toolBar.addAction(self.actionToggleScan)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionShortcutHelp)
 
         self.retranslateUi(MainWindow)
 

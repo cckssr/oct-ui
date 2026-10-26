@@ -1,8 +1,10 @@
 """Live-view helpers: fringe-contrast tracking of the picked pixel and the automatic fringe search.
 
-With a small camera ROI around the picked pixel the tracker is fed with *every* camera frame
-(through the camera worker's monitor callback, on the camera thread) while the UI updates at
-display rate; with a large ROI it falls back to the 25 Hz display frames.
+While a pixel is picked the tracker is fed with *every* camera frame through the camera worker's
+monitor callback, on the camera thread, where only the few pixels around the pixel are sliced
+(the frame is never copied). The GUI thread only sees coalesced updates of the latest tracker
+values: one timer at ``live.ui_update_hz`` for the readout and a slower one for the plots
+(``live.fringe_plot_hz``), so there is no queue of per-frame signals that could pile up.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ class LiveController(QObject):
     #: gray value of the picked region (float) and fringe contrast (float or None)
     pixel_value_updated = Signal(object, object)
     search_finished = Signal(object)  # FringeSearchResult
-    fast_path_changed = Signal(bool)  # every frame is tracked (small ROI around the pixel)
+    tracking_changed = Signal(bool)  # every camera frame feeds the tracker (pixel picked)
 
     def __init__(
         self,
@@ -50,35 +52,38 @@ class LiveController(QObject):
             window=live.get("fringe_window_frames", 32),
             history_s=live.get("fringe_history_s", 60.0),
             half_size=live.get("fringe_region_half_size_px", 2),
+            min_interval_s=live.get("fringe_trace_interval_s", 0.01),
         )
         self._window_s = live.get("fringe_position_window_s", 15.0)
-        self._fast_max_pixels = live.get("fast_roi_max_pixels", 16_384)
-        self._trace_interval_s = live.get("fringe_trace_interval_s", 0.01)
         self._session = session
         self._camera = camera
         self._stage = stage
         self._scan = scan
         self._z_um: float | None = None
-        self._fast = False
+        self._tracking = False
+        self._seen_version = -1
         self.last_search: FringeSearchResult | None = None
+        ui_hz = live.get("ui_update_hz", 25.0)
+        self._plot_every = max(1, round(ui_hz / live.get("fringe_plot_hz", 8.0)))
+        self._ticks = 0
         self._timer = QTimer(self)
-        self._timer.setInterval(round(1000.0 / live.get("ui_update_hz", 25.0)))
-        self._timer.timeout.connect(self._emit_fast_update)
+        self._timer.setInterval(round(1000.0 / ui_hz))
+        self._timer.timeout.connect(self._emit_update)
         session.pixel_changed.connect(self._on_pixel_changed)
-        camera.frame_ready.connect(self._on_frame)
-        camera.settings_changed.connect(self._update_fast_path)
-        camera.attached_changed.connect(self._update_fast_path)
+        camera.settings_changed.connect(self._update_tracking)
+        camera.attached_changed.connect(self._update_tracking)
         stage.status_updated.connect(self._on_status)
-        scan.state_changed.connect(self._update_fast_path)
-        session.pixel_changed.connect(self._update_fast_path)
+        scan.state_changed.connect(self._update_tracking)
+        session.pixel_changed.connect(self._update_tracking)
 
     # ---- tracking ------------------------------------------------------------------------
     @property
-    def fast_path(self) -> bool:
-        """Whether every camera frame (not only the display frames) feeds the tracker."""
-        return self._fast
+    def tracking(self) -> bool:
+        """Whether every camera frame feeds the tracker (a pixel inside the camera ROI is
+        picked, the devices are idle)."""
+        return self._tracking
 
-    def _fast_path_wanted(self) -> bool:
+    def _tracking_wanted(self) -> bool:
         pixel, roi = self._session.pixel, self._camera.settings.roi
         return (
             self._camera.worker is not None
@@ -86,60 +91,65 @@ class LiveController(QObject):
             and pixel is not None
             and roi is not None
             and roi.contains(*pixel)
-            and roi.width * roi.height <= self._fast_max_pixels
         )
 
-    def _update_fast_path(self, *_args: object) -> None:
-        want = self._fast_path_wanted()
+    def _update_tracking(self, *_args: object) -> None:
+        want = self._tracking_wanted()
         worker = self._camera.worker
-        if want == self._fast:
+        if want == self._tracking:
             return
-        self._fast = want
-        self.tracker.min_interval_s = self._trace_interval_s if want else 0.0
+        self._tracking = want
         if worker is not None:
             worker.set_monitor(self._monitor if want else None)
         if want:
+            self._ticks = 0
             self._timer.start()
         else:
             self._timer.stop()
-        self.fast_path_changed.emit(want)
+        self.tracking_changed.emit(want)
 
     def _monitor(self, frame: CameraFrame) -> None:
-        """Camera thread: feed the tracker with one frame (must stay cheap)."""
+        """Camera thread, every frame: keep this cheap (slice a few pixels, no copies, no
+        signals)."""
+        pixel = self._session.pixel
+        if pixel is None:
+            return
         try:
-            worker = self._stage.worker
-            z = worker.position_at(frame.host_time_ns) if worker is not None else None
-            self.tracker.add_frame(
-                frame.host_time_ns * 1e-9, frame.image, frame.roi, self._session.pixel, z
-            )
+            tracker = self.tracker
+            value = tracker.region_mean(frame.image, frame.roi, pixel)
+            if value is not None:
+                tracker.add_value(frame.host_time_ns * 1e-9, value, self._z_source(frame))
         except Exception:
             _log.exception("fringe tracker failed on a frame")
 
-    def _emit_fast_update(self) -> None:
-        self.pixel_value_updated.emit(self.tracker.last_value, self.tracker.last_contrast)
-        self.trace_updated.emit(*self.tracker.trace(time.perf_counter(), self._window_s))
+    def _z_source(self, frame: CameraFrame):
+        host_ns = frame.host_time_ns
+
+        def z_at() -> float | None:
+            worker = self._stage.worker
+            z = worker.position_at(host_ns) if worker is not None else None
+            return self._z_um if z is None else z
+
+        return z_at
+
+    def _emit_update(self) -> None:
+        """GUI thread, timer: publish the latest readout, the plots at a lower rate."""
+        tracker = self.tracker
+        if tracker.version == self._seen_version:
+            return  # no new frame since the last tick
+        self._seen_version = tracker.version
+        self.pixel_value_updated.emit(tracker.last_value, tracker.last_contrast)
+        self._ticks += 1
+        if self._ticks % self._plot_every == 0:
+            self.trace_updated.emit(*tracker.trace(time.perf_counter(), self._window_s))
 
     def _on_pixel_changed(self, _pixel: object) -> None:
         self.tracker.reset()
+        self._seen_version = -1
         self.trace_updated.emit(*self.tracker.trace(0.0))
 
     def _on_status(self, status: StageStatus) -> None:
         self._z_um = status.position_um
-
-    def _on_frame(self, frame: CameraFrame) -> None:
-        if self._fast:
-            return  # the monitor sees all frames
-        t = frame.host_time_ns * 1e-9
-        worker = self._stage.worker
-        z = worker.position_at(frame.host_time_ns) if worker is not None else None
-        contrast = self.tracker.add_frame(
-            t, frame.image, frame.roi, self._session.pixel, self._z_um if z is None else z
-        )
-        if self._session.pixel is None:
-            return
-        self.pixel_value_updated.emit(self.tracker.last_value, contrast)
-        if contrast is not None:
-            self.trace_updated.emit(*self.tracker.trace(t, self._window_s))
 
     # ---- automatic fringe search ---------------------------------------------------------
     def search_params(self) -> FringeSearchParams:

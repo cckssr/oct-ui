@@ -47,6 +47,9 @@ class LiveTab(TabBase):
 
         # view -> session
         ui.cameraView.pixel_clicked.connect(self._on_pixel_clicked)
+        ui.cameraView.pixel_clear_requested.connect(self.clear_pixel)
+        ui.cameraView.set_texts(clear_pixel=cfg.text("live_tab.menu_clear_pixel"))
+        ui.buttonClearPixel.clicked.connect(self.clear_pixel)
         ui.cameraView.strip_center_changed.connect(self._on_strip_dragged)
         ui.cameraView.roi_selected.connect(session.set_roi)
         ui.radioStripHorizontal.toggled.connect(self._on_orientation_toggled)
@@ -89,6 +92,10 @@ class LiveTab(TabBase):
         self.ui.cameraView.set_strip(s.strip_orientation, s.strip_center, s.strip_width)
 
     # ---- view -> session -----------------------------------------------------------------
+    def clear_pixel(self) -> None:
+        """Forget the picked pixel: marker, fringe tracking and the A-scan source are reset."""
+        self.context.session.set_pixel(None)
+
     def _on_pixel_clicked(self, x: int, y: int) -> None:
         self.context.session.set_pixel((x, y))
 
@@ -125,6 +132,7 @@ class LiveTab(TabBase):
     # ---- session -> view -----------------------------------------------------------------
     def _on_pixel_changed(self, pixel: object) -> None:
         self.ui.cameraView.set_pixel(pixel)  # type: ignore[arg-type]
+        self.ui.buttonClearPixel.setEnabled(pixel is not None)
         if pixel is None:
             self.ui.valuePicked.setText(self._pixel_text)
         self.ui.fringePlot.clear_data()

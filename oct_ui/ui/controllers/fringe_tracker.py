@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import threading
 from collections import deque
+from collections.abc import Callable
 
 import numpy as np
 
 from oct_ui.core.models import Roi
+
+_TRACE_RESOLUTION_S = 1e-3  # capacity of the trace ring buffer: one point per millisecond
+_MAX_POINTS = 200_000
+
+ZSource = float | Callable[[], float | None] | None
 
 
 class FringeTracker:
@@ -16,9 +22,14 @@ class FringeTracker:
     stage position at that time. Independent of the fringe phase, so it also works when the
     display rate undersamples the fringes.
 
-    Thread-safe: with a small ROI the camera thread feeds every frame while the GUI thread
-    reads the trace. ``min_interval_s`` thins the stored trace (and the std computation) to
-    at most one point per interval so that kilohertz frame rates stay cheap.
+    Meant to be fed from the camera thread for *every* frame, so the per-frame work is tiny:
+    only the (2 * half_size + 1)^2 region around the pixel is sliced (the frame is never
+    copied) and appended to a short window. The std, the stage position lookup and the trace
+    point are computed at most once per ``min_interval_s``.
+
+    Thread-safe: the GUI thread reads :attr:`last_value`, :attr:`last_contrast` and
+    :meth:`trace` while the camera thread feeds frames. The trace lives in a preallocated ring
+    buffer, so reading it is a cheap array slice.
     """
 
     def __init__(
@@ -34,15 +45,20 @@ class FringeTracker:
         self.min_interval_s = min_interval_s
         self._lock = threading.Lock()
         self._values: deque[float] = deque(maxlen=window)
-        self._trace: deque[tuple[float, float, float]] = deque()  # (t_s, contrast, z_um)
+        self._capacity = int(min(max(history_s / _TRACE_RESOLUTION_S, 16), _MAX_POINTS))
+        self._buf = np.empty((self._capacity, 3))  # columns: t_s, contrast, z_um
+        self._head = 0  # next write index
+        self._count = 0
         self._last_trace_t = -np.inf
         self.last_value: float | None = None
         self.last_contrast: float | None = None
+        #: counts the frames fed since creation (lets pollers skip unchanged state)
+        self.version = 0
 
     def reset(self) -> None:
         with self._lock:
             self._values.clear()
-            self._trace.clear()
+            self._head = self._count = 0
             self._last_trace_t = -np.inf
             self.last_value = self.last_contrast = None
 
@@ -61,16 +77,24 @@ class FringeTracker:
         image: np.ndarray,
         roi: Roi,
         pixel: tuple[int, int] | None,
-        z_um: float | None,
+        z_um: ZSource,
     ) -> float | None:
-        """Add one frame; returns the current contrast (None while too few samples)."""
+        """Add one frame; returns the current contrast (None while too few samples).
+
+        ``z_um`` is the stage position or a callable returning it; the callable is only
+        invoked when a trace point is stored (not for every frame)."""
         if pixel is None:
             return None
         value = self.region_mean(image, roi, pixel)
         if value is None:
             return None
+        return self.add_value(t_s, value, z_um)
+
+    def add_value(self, t_s: float, value: float, z_um: ZSource = None) -> float | None:
+        """Like :meth:`add_frame` for an already extracted region mean."""
         with self._lock:
             self.last_value = value
+            self.version += 1
             self._values.append(value)
             if len(self._values) < max(4, self.window // 2):
                 return None
@@ -79,21 +103,30 @@ class FringeTracker:
             self._last_trace_t = t_s
             contrast = float(np.std(self._values))
             self.last_contrast = contrast
-            self._trace.append((t_s, contrast, np.nan if z_um is None else z_um))
-            while self._trace and t_s - self._trace[0][0] > self.history_s:
-                self._trace.popleft()
-            return contrast
+        z = z_um() if callable(z_um) else z_um  # outside the lock: may read the stage worker
+        with self._lock:
+            row = self._buf[self._head]
+            row[0], row[1], row[2] = t_s, contrast, np.nan if z is None else z
+            self._head = (self._head + 1) % self._capacity
+            self._count = min(self._count + 1, self._capacity)
+        return contrast
 
     def trace(
         self, now_s: float, window_s: float | None = None
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """``(t_rel_s, contrast, z_um)`` with time relative to ``now_s``; ``window_s`` keeps
         only the last seconds (so the position axis does not span the whole history)."""
+        span = self.history_s if window_s is None else min(window_s, self.history_s)
         with self._lock:
-            arr = np.asarray(self._trace) if self._trace else None
-        if arr is None:
-            empty = np.empty(0)
-            return empty, empty, empty
-        if window_s is not None:
-            arr = arr[arr[:, 0] >= now_s - window_s]
+            n, head = self._count, self._head
+            if n == 0:
+                empty = np.empty(0)
+                return empty, empty, empty
+            if self.min_interval_s > 0:  # points are spaced: only the newest rows can matter
+                n = min(n, int(span / self.min_interval_s) + 2)
+            if head >= n:
+                arr = self._buf[head - n : head].copy()
+            else:
+                arr = np.concatenate((self._buf[self._capacity - (n - head) :], self._buf[:head]))
+        arr = arr[np.searchsorted(arr[:, 0], now_s - span, side="left") :]
         return arr[:, 0] - now_s, arr[:, 1], arr[:, 2]

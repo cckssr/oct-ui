@@ -1,4 +1,4 @@
-"""Live tab fringe finder: every-frame tracking with a small ROI and the automatic search."""
+"""Live tab fringe finder: every-frame tracking and the automatic search."""
 
 from __future__ import annotations
 
@@ -66,14 +66,19 @@ def test_fringe_finder_has_german_strings_and_defaults(window):
     assert not ui.buttonFringeAbort.isEnabled() and not ui.buttonStoreZero.isEnabled()
 
 
-def test_every_frame_is_tracked_with_a_small_roi_around_the_pixel(qtbot, ready):
+def test_every_frame_is_tracked_on_the_camera_thread_for_any_roi(qtbot, ready):
     ctx = ready.context
-    assert not ctx.live.fast_path  # full sensor: only the display frames
+    assert ctx.live.tracking  # full sensor, pixel picked: the monitor sees every frame
     displayed = []
     ctx.camera.frame_ready.connect(displayed.append)
-    with qtbot.waitSignal(ctx.live.fast_path_changed, timeout=5000):
+    with qtbot.waitSignal(ctx.live.tracking_changed, timeout=5000):
         ctx.camera.set_roi(SMALL_ROI)
-    assert ctx.live.fast_path
+        # the pixel stays inside the new ROI: tracking stays on (no signal), so force a check
+        ctx.session.set_pixel((100, 100))  # outside the ROI -> off
+    assert not ctx.live.tracking
+    with qtbot.waitSignal(ctx.live.tracking_changed, timeout=5000):
+        ctx.session.set_pixel((645, 510))
+    assert ctx.live.tracking
     qtbot.waitUntil(lambda: ctx.camera.settings.roi.width <= 32, timeout=3000)
     ctx.live.tracker.reset()
     displayed.clear()
@@ -83,14 +88,9 @@ def test_every_frame_is_tracked_with_a_small_roi_around_the_pixel(qtbot, ready):
     assert len(contrast) > 2 * max(len(displayed), 1) and len(contrast) > 40
     assert (t >= -1.0 - 1e-6).all() and (t <= 0.0).all()
     assert abs(z - ctx.stage.status.position_um).max() < 1.0  # stage position of every frame
-    # the fast path follows the pixel: outside the ROI or none picked -> display frames again
-    ctx.session.set_pixel((100, 100))
-    assert not ctx.live.fast_path
-    ctx.session.set_pixel((645, 510))
-    assert ctx.live.fast_path
-    with qtbot.waitSignal(ctx.live.fast_path_changed, timeout=5000):
-        ctx.camera.reset_roi()  # large ROI: back to the display frames
-    assert not ctx.live.fast_path
+    with qtbot.waitSignal(ctx.live.tracking_changed, timeout=5000):
+        ctx.session.set_pixel(None)  # clearing the pixel stops the tracking
+    assert not ctx.live.tracking
 
 
 def test_search_without_a_pixel_is_refused_with_a_message(qtbot, connected):

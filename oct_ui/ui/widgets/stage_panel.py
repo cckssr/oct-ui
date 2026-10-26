@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtWidgets import QGroupBox, QListWidgetItem, QWidget
 
 from oct_ui.core.models import StageStatus
@@ -38,6 +38,10 @@ class StagePanel(QGroupBox):
         ui.buttonStop.clicked.connect(self.stop_requested)
         ui.buttonGoTo.clicked.connect(self._on_goto)
         ui.spinTarget.editingFinished.connect(self._on_target_enter)
+        ui.spinTarget.installEventFilter(self)  # Enter in the field starts the move
+        ui.editMarkName.returnPressed.connect(
+            lambda: self.mark_add_requested.emit(ui.editMarkName.text())
+        )
         ui.buttonJogMinus.clicked.connect(
             lambda: self.jog_step_requested.emit(-ui.spinJogStep.value())
         )
@@ -80,6 +84,47 @@ class StagePanel(QGroupBox):
         font.setBold(True)
         ui.valuePosition.setFont(font)
         self.show_status(None)
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
+        """Enter / Return in the target field moves there, like the *Fahren* button."""
+        if (
+            obj is self.ui.spinTarget
+            and event.type() == QEvent.Type.KeyPress
+            and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)  # type: ignore[attr-defined]
+            and not (event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier)  # type: ignore[attr-defined]
+        ):
+            self.ui.spinTarget.interpretText()
+            self._on_goto()
+            self.ui.spinTarget.selectAll()
+            return True
+        return super().eventFilter(obj, event)
+
+    # ---- keyboard shortcut support ---------------------------------------------------------
+    def jog_step_um(self) -> float:
+        return self.ui.spinJogStep.value()
+
+    def focus_target(self) -> None:
+        """Put the cursor into the target field with its text selected (type, Enter = go)."""
+        spin = self.ui.spinTarget
+        if spin.isEnabled():
+            spin.setFocus(Qt.FocusReason.ShortcutFocusReason)
+            spin.selectAll()
+            self._user_edited_target = True  # keep the status updates away from the field
+
+    def focus_mark_name(self) -> None:
+        edit = self.ui.editMarkName
+        if edit.isEnabled():
+            edit.setFocus(Qt.FocusReason.ShortcutFocusReason)
+            edit.selectAll()
+
+    def show_continuous_key(self, direction: int) -> None:
+        """Show the continuous-move button as pressed while its key is held (0: none)."""
+        self.ui.buttonJogContPlus.setDown(direction > 0)
+        self.ui.buttonJogContMinus.setDown(direction < 0)
+
+    def select_mark(self, index: int) -> None:
+        if 0 <= index < self.ui.listMarks.count():
+            self.ui.listMarks.setCurrentRow(index)
 
     def _on_goto(self) -> None:
         self._user_edited_target = False

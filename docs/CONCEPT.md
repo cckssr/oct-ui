@@ -224,6 +224,7 @@ UI rules:
 - During a scan, manual stage/camera controls are locked; Abort always works and leaves a readable file.
 - After a scan: quality summary (missed frames, velocity ripple, position residuals, method used).
 - Colour/LED status per device; reconnect without restart.
+- Keyboard shortcuts for stage, exposure, scan and windows (Esc always stops the stage and aborts a running job); see `docs/SHORTCUTS.md`, configurable in `config.json`.
 
 ---
 

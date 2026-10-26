@@ -12,6 +12,7 @@ from ui_helpers import home
 from oct_ui.core.models import CorrelationMethod, EnvelopeMethod, ScanMode
 from oct_ui.infrastructure.config import load_config
 from oct_ui.infrastructure.storage import read_measurement
+from oct_ui.ui.shortcuts import native_text
 
 SURFACE_UM = 12_000.0
 SCAN_SIM = {
@@ -83,7 +84,8 @@ def test_start_is_disabled_with_a_reason_at_every_stage(qtbot, window, tmp_path)
     assert "Pixel" in ui.buttonStart.toolTip()  # A-scan without a picked pixel
     ctx.session.set_pixel((640, 512))
     set_range(window.ui.scanPanel, 11_995.0, 12_005.0)
-    assert ui.buttonStart.isEnabled() and ui.buttonStart.toolTip() == ""
+    assert ui.buttonStart.isEnabled()
+    assert ui.buttonStart.toolTip() == f"{ui.buttonStart.text()} ({native_text('Ctrl+Return')})"
     assert ui.valueStatus.text() == "Bereit"
     ui.comboMode.setCurrentIndex(1)  # B-scan: the strip line of the live view is the source
     qtbot.waitUntil(lambda: ctx.session.strip_center is not None, timeout=3000)

@@ -20,6 +20,7 @@ from oct_ui.ui.context import AppContext
 from oct_ui.ui.i18n import apply_strings
 from oct_ui.ui.tabs.bscan_tab import lateral_axis
 from oct_ui.ui.tabs.registry import TabBase, TabRegistry
+from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 _PAGE_EMPTY, _PAGE_ASCAN, _PAGE_BSCAN = 0, 1, 2
 
@@ -61,8 +62,12 @@ class AnalysisTab(TabBase):
         ):
             for item_key, text in self._texts.get(key, {}).items():
                 combo.addItem(text, item_key)
-        ui.splitterMain.setSizes([700, 330])
-        ui.buttonOpen.clicked.connect(self._on_open)
+        lock_vertical_scroll(ui.scrollSide)  # side column: vertical scrolling only
+        ui.splitterMain.setSizes([700, 280])
+        ui.splitterMain.setStretchFactor(0, 1)  # the result gets the extra space
+        ui.splitterMain.setStretchFactor(1, 0)
+        ui.groupInfo.toggled.connect(ui.textInfo.setVisible)  # collapsible
+        ui.buttonOpen.clicked.connect(self.prompt_open)
         ui.buttonRecompute.clicked.connect(self.recompute)
         ui.buttonSaveResult.clicked.connect(self.save_result)
         ui.buttonExportCsv.clicked.connect(lambda: self._ask_export("csv"))
@@ -247,7 +252,8 @@ class AnalysisTab(TabBase):
         )
 
     # ---- dialogs -------------------------------------------------------------------------
-    def _on_open(self) -> None:
+    def prompt_open(self) -> None:
+        """Ask for a measurement file and load it (button and Ctrl+O)."""
         cfg, session = self.context.config, self.context.session
         path, _ = QFileDialog.getOpenFileName(
             self,

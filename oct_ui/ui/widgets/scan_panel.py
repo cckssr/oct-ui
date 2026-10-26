@@ -57,6 +57,8 @@ class ScanPanel(QGroupBox):
         self._busy = False
         self._start_enabled = False
         self._test_enabled = False
+        self._key_hint = ""
+        self._start_reason = ""
         ui = self.ui
         for combo in (
             ui.comboMode,
@@ -280,12 +282,23 @@ class ScanPanel(QGroupBox):
             lines.append(f"<span{style}>{html.escape(text)}</span>")
         ui.valueMessages.setText("<br>".join(lines))
 
+    def set_key_hint(self, hint: str) -> None:
+        """`` (⌘↵)`` style suffix appended to the *Start* tooltip."""
+        self._key_hint = hint
+        self._apply_start_tooltip()
+
+    def _apply_start_tooltip(self) -> None:
+        reason, hint = self._start_reason, self._key_hint
+        tip = reason or (self.ui.buttonStart.text() if hint else "")
+        self.ui.buttonStart.setToolTip(f"{tip}{hint}")
+
     def set_start_state(self, enabled: bool, reason: str = "") -> None:
         """Enable *Start*; a disabled button shows ``reason`` as tooltip and status."""
         self._start_enabled = enabled
         cfg = self._config
         self.ui.buttonStart.setEnabled(enabled and not self._busy)
-        self.ui.buttonStart.setToolTip(reason)
+        self._start_reason = reason
+        self._apply_start_tooltip()
         if not self._busy and cfg is not None:
             self.ui.valueStatus.setText(
                 cfg.text("scan_panel.status_idle")

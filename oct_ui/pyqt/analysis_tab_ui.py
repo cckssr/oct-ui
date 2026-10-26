@@ -15,13 +15,15 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QGridLayout,
-    QGroupBox, QHBoxLayout, QLabel, QPlainTextEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QSplitter,
-    QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QFrame,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel,
+    QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
+    QSpacerItem, QSplitter, QStackedWidget, QVBoxLayout,
+    QWidget)
 
 from oct_ui.ui.widgets.ascan_plot import AScanPlot
 from oct_ui.ui.widgets.bscan_view import BScanView
+from oct_ui.ui.widgets.elided_label import ElidedLabel
 
 class Ui_AnalysisTab(object):
     def setupUi(self, AnalysisTab):
@@ -38,17 +40,23 @@ class Ui_AnalysisTab(object):
         self.topLayout.setContentsMargins(0, 0, 0, 0)
         self.buttonOpen = QPushButton(AnalysisTab)
         self.buttonOpen.setObjectName(u"buttonOpen")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.buttonOpen.sizePolicy().hasHeightForWidth())
+        self.buttonOpen.setSizePolicy(sizePolicy)
 
         self.topLayout.addWidget(self.buttonOpen)
 
-        self.valueFile = QLabel(AnalysisTab)
+        self.valueFile = ElidedLabel(AnalysisTab)
         self.valueFile.setObjectName(u"valueFile")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(1)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.valueFile.sizePolicy().hasHeightForWidth())
+        self.valueFile.setSizePolicy(sizePolicy1)
 
         self.topLayout.addWidget(self.valueFile)
-
-        self.spacerTop = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.topLayout.addItem(self.spacerTop)
 
 
         self.verticalLayout.addLayout(self.topLayout)
@@ -96,7 +104,11 @@ class Ui_AnalysisTab(object):
 
         self.stackedResult.addWidget(self.pageBScan)
         self.splitterMain.addWidget(self.stackedResult)
-        self.contentSide = QWidget(self.splitterMain)
+        self.scrollSide = QScrollArea(self.splitterMain)
+        self.scrollSide.setObjectName(u"scrollSide")
+        self.scrollSide.setWidgetResizable(True)
+        self.scrollSide.setFrameShape(QFrame.NoFrame)
+        self.contentSide = QWidget()
         self.contentSide.setObjectName(u"contentSide")
         self.sideLayout = QVBoxLayout(self.contentSide)
         self.sideLayout.setSpacing(4)
@@ -104,12 +116,15 @@ class Ui_AnalysisTab(object):
         self.sideLayout.setContentsMargins(2, 2, 2, 2)
         self.groupInfo = QGroupBox(self.contentSide)
         self.groupInfo.setObjectName(u"groupInfo")
+        self.groupInfo.setCheckable(True)
+        self.groupInfo.setChecked(True)
         self.infoLayout = QVBoxLayout(self.groupInfo)
         self.infoLayout.setSpacing(4)
         self.infoLayout.setObjectName(u"infoLayout")
         self.infoLayout.setContentsMargins(4, 4, 4, 4)
         self.textInfo = QPlainTextEdit(self.groupInfo)
         self.textInfo.setObjectName(u"textInfo")
+        self.textInfo.setMinimumSize(QSize(0, 150))
         self.textInfo.setReadOnly(True)
 
         self.infoLayout.addWidget(self.textInfo)
@@ -205,10 +220,12 @@ class Ui_AnalysisTab(object):
 
         self.sideLayout.addItem(self.spacerSide)
 
-        self.splitterMain.addWidget(self.contentSide)
+        self.scrollSide.setWidget(self.contentSide)
+        self.splitterMain.addWidget(self.scrollSide)
 
         self.verticalLayout.addWidget(self.splitterMain)
 
+        self.verticalLayout.setStretch(1, 1)
 
         self.retranslateUi(AnalysisTab)
 

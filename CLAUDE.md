@@ -24,6 +24,7 @@ ui/ → infrastructure/ → core/        (ui/ may also import core/ directly)
 ## Conventions
 
 - User-visible UI strings are **German** and live in `oct_ui/config.json`; code, comments, docstrings, logs, tests and docs are English.
+- Keyboard shortcuts live in `config.json` (`shortcuts`, Qt key strings) and are handled by one application event filter (`ui/controllers/shortcut_controller.py`), so they work while a spin box or line edit has the focus. `docs/SHORTCUTS.md` is generated: `.venv/bin/python -m oct_ui.ui.shortcuts > docs/SHORTCUTS.md`, then `prettier --write`; a test keeps it in sync.
 - Units in names: `_um`, `_nm`, `_ms`, `_us`, `_ns`, `_fps`, `_um_s`.
 - Type hints everywhere, `from __future__ import annotations`, ruff clean (`.venv/bin/ruff check .`).
 - Tests: `.venv/bin/pytest` (core → unit tests, infrastructure → against mocks, ui → pytest-qt). Hardware is never required for tests.

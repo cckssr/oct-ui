@@ -15,7 +15,9 @@
     "stats_rate_hz": 2.0,
     "read_timeout_s": 0.2,
     "buffer_frames": 16,
-    "auto_exposure_target": 0.7
+    "auto_exposure_target": 0.7,
+    "exposure_fine_factor": 1.1,
+    "exposure_coarse_factor": 2.0
   },
   "stage": {
     "backend": "auto",
@@ -42,11 +44,36 @@
     "fringe_window_frames": 32,
     "fringe_history_s": 60.0,
     "fringe_region_half_size_px": 2,
-    "fast_roi_max_pixels": 16384,
     "fringe_trace_interval_s": 0.01,
     "fringe_position_window_s": 15.0,
     "ui_update_hz": 25.0,
-    "search_range_um": 500.0
+    "search_range_um": 500.0,
+    "fringe_plot_hz": 8.0
+  },
+  "shortcuts": {
+    "stop": "Esc",
+    "jog_minus": "Alt+Left",
+    "jog_plus": "Alt+Right",
+    "jog_fast_modifier": "Shift",
+    "jog_fine_modifier": "Ctrl",
+    "move_continuous_plus": "Alt+Shift+Up",
+    "move_continuous_minus": "Alt+Shift+Down",
+    "home": "Alt+H",
+    "goto_target": "Alt+G",
+    "set_mark": "Alt+M",
+    "goto_mark_modifier": "Alt",
+    "exposure_up": "Alt+Up",
+    "exposure_down": "Alt+Down",
+    "exposure_double": "Alt+Shift+=",
+    "exposure_half": "Alt+Shift+-",
+    "auto_exposure": "Alt+A",
+    "start_scan": "Ctrl+Return",
+    "tab_modifier": "Ctrl",
+    "toggle_left_dock": "Ctrl+Shift+[",
+    "toggle_right_dock": "Ctrl+Shift+]",
+    "open_measurement": "Ctrl+O",
+    "save_preset": "Ctrl+S",
+    "help": "F1"
   },
   "ui": {
     "main_window": {
@@ -81,7 +108,9 @@
       "actionToggleControls": "Steuerung",
       "actionToggleControls@tooltip": "Seitenleiste mit Geräten, Kamera und Stage ein- oder ausblenden",
       "actionToggleScan": "Scan-Panel",
-      "actionToggleScan@tooltip": "Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben"
+      "actionToggleScan@tooltip": "Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben",
+      "actionShortcutHelp": "Tastenkürzel",
+      "actionShortcutHelp@tooltip": "Übersicht aller Tastenkürzel anzeigen"
     },
     "states": {
       "disconnected": "Getrennt",
@@ -127,6 +156,7 @@
       "self": "Stage",
       "labelTarget": "Ziel",
       "spinTarget@suffix": " µm",
+      "spinTarget@tooltip": "Zielposition; Enter fährt dorthin",
       "buttonGoTo": "Fahren",
       "buttonGoTo@tooltip": "Zur Zielposition fahren",
       "labelJogStep": "Schritt",
@@ -148,6 +178,8 @@
       "buttonStop@tooltip": "Bewegung stoppen",
       "labelMarks": "Marken",
       "editMarkName@placeholder": "Name der Marke",
+      "editMarkName@tooltip": "Name der neuen Marke; Enter speichert die aktuelle Position als Marke",
+      "listMarks@tooltip": "Gespeicherte Positionen; Doppelklick fährt zur Marke",
       "buttonMarkAdd": "Marke setzen",
       "buttonMarkAdd@tooltip": "Aktuelle Position als Marke speichern",
       "buttonMarkGoto": "Anfahren",
@@ -178,6 +210,9 @@
       "checkAutoLevels@tooltip": "Helligkeitsbereich der Anzeige automatisch anpassen",
       "checkSelectRoi": "ROI wählen",
       "checkSelectRoi@tooltip": "Rechteck für den Kamera-ROI einblenden und verschieben",
+      "buttonClearPixel": "Pixel löschen",
+      "buttonClearPixel@tooltip": "Gewähltes Pixel entfernen: stoppt die Fringe-Verfolgung (ein A-Scan braucht dann wieder ein Pixel)",
+      "menu_clear_pixel": "Pixel löschen",
       "profile_title": "Linienprofil",
       "profile_x": "Position (px)",
       "profile_y": "Grauwert",
@@ -483,6 +518,44 @@
       "name_forward": "Vorwärts",
       "name_backward": "Rückwärts",
       "status_aborted": "Kalibrierung abgebrochen."
+    },
+    "shortcuts_dialog": {
+      "self@title": "Tastenkürzel",
+      "labelIntro": "Die Tastenkürzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Eingabefeld den Fokus hat. Esc stoppt die Stage immer sofort.",
+      "buttonClose": "Schließen",
+      "table_columns": ["Funktion", "Tastenkürzel"],
+      "group_names": {
+        "stage": "Stage",
+        "camera": "Kamera",
+        "scan": "Scan",
+        "window": "Fenster und Dateien"
+      },
+      "row_labels": {
+        "stop": "Stage stoppen; Scan, Kalibrierung oder Fringe-Suche abbrechen",
+        "jog_step": "Ein Schritt zurück / vor",
+        "jog_step_fast": "Ein Schritt zurück / vor, Schrittweite × 10",
+        "jog_step_fine": "Ein Schritt zurück / vor, Schrittweite ÷ 10",
+        "move_continuous": "Dauerlauf vor / zurück (solange die Taste gehalten wird)",
+        "home": "Referenzfahrt",
+        "goto_target": "Zielfeld fokussieren (Enter fährt dorthin)",
+        "set_mark": "Marke setzen (Namensfeld fokussieren, Enter speichert)",
+        "goto_mark": "Marke 1 … 9 anfahren",
+        "exposure_fine": "Belichtung × 1,1 / ÷ 1,1 (fein)",
+        "exposure_coarse": "Belichtung × 2 / ÷ 2 (grob)",
+        "auto_exposure": "Automatische Belichtung",
+        "start_scan": "Scan starten",
+        "switch_tab": "Zu Reiter 1 … n wechseln",
+        "toggle_docks": "Linke / rechte Seitenleiste ein- oder ausblenden",
+        "open_measurement": "Messung öffnen (Auswertung)",
+        "save_preset": "Preset speichern",
+        "help": "Diese Übersicht anzeigen"
+      }
+    },
+    "shortcuts_doc": {
+      "title": "Tastenkürzel",
+      "intro": "Die Tastenkürzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Eingabefeld (Zahlenfeld, Textfeld, Liste) den Fokus hat. Mit F1 zeigt die Anwendung dieselbe Übersicht an. Die Belegung steht in `oct_ui/config.json` (Abschnitt `shortcuts`) und kann dort geändert werden; diese Tabelle wird aus der Konfiguration erzeugt (`python -m oct_ui.ui.shortcuts`).",
+      "columns": ["Funktion", "macOS", "Windows/Linux"],
+      "notes": "## Hinweise\n\n- **Esc** stoppt die Stage sofort und bricht einen laufenden Scan, eine Kalibrierung oder die Fringe-Suche ab. Esc wirkt immer.\n- Solange ein Scan, eine Kalibrierung oder die Fringe-Suche läuft, sind alle Stage- und Belichtungstasten gesperrt (nur Esc wirkt). Die Stage-Tasten außer der Referenzfahrt wirken erst nach der Referenzfahrt.\n- Dauerlauf: Die Stage fährt nur, solange die Tasten gehalten werden, und stoppt beim Loslassen sofort. Das Gleiche gilt, wenn das Fenster den Fokus verliert.\n- Beim Halten einer Schritt-Taste wird nur ein Schritt ausgeführt (kein Dauerfeuer).\n- Auf dem Mac entspricht „Ctrl“ in der Konfiguration der Befehlstaste (⌘), „Alt“ der Wahltaste (⌥) und „Meta“ der Control-Taste (⌃).\n- Die Tastenkürzel stehen auch in den Tooltips der Bedienelemente."
     }
   },
   "messages": {

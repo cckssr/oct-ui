@@ -7,6 +7,13 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+_MAX_POINTS = 400  # more points than pixels are never visible but cost paint time
+
+
+def _decimate(*arrays: np.ndarray) -> tuple[np.ndarray, ...]:
+    step = -(-len(arrays[0]) // _MAX_POINTS) if len(arrays[0]) else 1
+    return tuple(a[::step] for a in arrays) if step > 1 else arrays
+
 
 class FringePlot(QWidget):
     """Left: contrast (temporal std of the picked pixel) vs. time. Right: vs. stage position.
@@ -46,10 +53,11 @@ class FringePlot(QWidget):
         self._pos_plot.setLabel("left", contrast_label)
 
     def set_data(self, t_s: np.ndarray, contrast: np.ndarray, z_um: np.ndarray) -> None:
-        """``t_s`` is relative to now (<= 0)."""
-        self._time_curve.setData(t_s, contrast)
+        """``t_s`` is relative to now (<= 0). Called at plot rate (a few Hz), not per frame."""
+        t_s, contrast, z_um = _decimate(t_s, contrast, z_um)
+        self._time_curve.setData(t_s, contrast, skipFiniteCheck=True)
         ok = np.isfinite(z_um)
-        self._pos_curve.setData(z_um[ok], contrast[ok])
+        self._pos_curve.setData(z_um[ok], contrast[ok], skipFiniteCheck=True)
 
     def set_overlay(self, z_um: np.ndarray, modulation: np.ndarray, best_um: float | None) -> None:
         """Result of an automatic search: modulation profile over position (orange) and a

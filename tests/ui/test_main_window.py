@@ -123,8 +123,8 @@ def test_pixel_pick_updates_state_and_marker(qtbot, connected):
         view.pixel_clicked.emit(300, 400)
     assert ctx.session.pixel == (300, 400)
     assert view._marker.isVisible()
-    xs, ys = view._marker.getData()
-    assert (xs[0], ys[0]) == (300.5, 400.5)
+    pos = view._marker.pos()
+    assert (pos.x(), pos.y()) == (300.5, 400.5)
     qtbot.waitUntil(lambda: "(300, 400)" in live.ui.valuePicked.text(), timeout=4000)
 
 

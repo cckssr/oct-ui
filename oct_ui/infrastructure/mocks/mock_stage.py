@@ -63,8 +63,9 @@ class MockStage:
             raise DeviceError(str(exc)) from exc
 
     def stop(self) -> None:
+        """Abrupt stop, like the real adapter (no deceleration ramp)."""
         self._require_open()
-        self._kin.stop()
+        self._kin.stop(immediate=True)
 
     def set_velocity(self, velocity_um_s: float, accel_um_s2: float | None = None) -> None:
         self._require_open()
