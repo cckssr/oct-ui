@@ -115,7 +115,7 @@
          <number>4</number>
         </property>
         <item>
-         <widget class="AScanPlot" name="ascanPlot"/>
+         <widget class="AScanAnalysisView" name="ascanView"/>
         </item>
        </layout>
       </widget>
@@ -142,6 +142,34 @@
        </layout>
       </widget>
      </widget>
+     <widget class="QTabWidget" name="tabsSide">
+      <property name="documentMode">
+       <bool>true</bool>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QTabWidget::pane { border: 0; margin: 0; padding: 0; top: 0; }</string>
+      </property>
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="pageReview">
+       <attribute name="title">
+        <string>Messung</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="reviewLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+        <item>
      <widget class="QScrollArea" name="scrollSide">
       <property name="widgetResizable">
        <bool>true</bool>
@@ -319,6 +347,29 @@
       </layout>
       </widget>
      </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="pageTools">
+       <attribute name="title">
+        <string>Werkzeuge</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="toolsLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       </layout>
+      </widget>
+     </widget>
     </widget>
    </item>
   </layout>
@@ -330,9 +381,9 @@
    <header>oct_ui.ui.widgets.elided_label</header>
   </customwidget>
   <customwidget>
-   <class>AScanPlot</class>
+   <class>AScanAnalysisView</class>
    <extends>QWidget</extends>
-   <header>oct_ui.ui.widgets.ascan_plot</header>
+   <header>oct_ui.ui.widgets.ascan_analysis_view</header>
   </customwidget>
   <customwidget>
    <class>BScanView</class>

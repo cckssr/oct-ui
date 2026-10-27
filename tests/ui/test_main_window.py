@@ -38,6 +38,7 @@ def test_every_string_key_resolves_to_a_widget(window, config):
         "live_tab": window.tabs["live"],
         "scan_panel": window.ui.scanPanel,
         "a_scan_tab": window.tabs["a_scan"],
+        "a_scan_actions": window.tabs["a_scan"],
         "b_scan_tab": window.tabs["b_scan"],
         "analysis_tab": window.tabs["analysis"],
         "main_window": window,

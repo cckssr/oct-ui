@@ -13,7 +13,7 @@ from oct_ui.core.models import (
     Measurement,
     ScanMode,
 )
-from oct_ui.core.pipeline import available_methods, bscan_image, evaluate, sorted_valid
+from oct_ui.core.pipeline import available_methods, bscan_image, evaluate
 from oct_ui.infrastructure import export, storage
 from oct_ui.pyqt.analysis_tab_ui import Ui_AnalysisTab
 from oct_ui.ui.context import AppContext
@@ -23,6 +23,7 @@ from oct_ui.ui.tabs.registry import TabBase, TabRegistry
 from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 _PAGE_EMPTY, _PAGE_ASCAN, _PAGE_BSCAN = 0, 1, 2
+_TAB_FILE, _TAB_TOOLS = 0, 1
 
 
 @TabRegistry.register
@@ -41,13 +42,11 @@ class AnalysisTab(TabBase):
         self._measurement: Measurement | None = None
         ui = self.ui
         ui.labelEmpty.setText(cfg.text("analysis_tab.empty_text"))
-        ui.ascanPlot.set_labels(
-            cfg.text("a_scan_tab.plot_title"),
-            cfg.text("a_scan_tab.plot_x_format", zero=cfg.text("a_scan_tab.zero_label_absolute")),
-            cfg.text("a_scan_tab.plot_y"),
-            cfg.text("a_scan_tab.signal_name"),
-            cfg.text("a_scan_tab.envelope_name"),
-        )
+        ui.ascanView.bind(context)  # the A-scan measurement tools of the A-scan tab
+        ui.toolsLayout.addWidget(ui.ascanView.take_side_column())  # next to the file controls
+        ui.tabsSide.setTabText(_TAB_FILE, cfg.text("analysis_tab.tab_file"))
+        ui.tabsSide.setTabText(_TAB_TOOLS, cfg.text("analysis_tab.tab_tools"))
+        self._show_tools(False)
         ui.bscanView.set_labels(
             cfg.text("b_scan_tab.plot_title"),
             cfg.text("b_scan_tab.x_label_px"),
@@ -131,7 +130,7 @@ class AnalysisTab(TabBase):
             session.message.emit("error", cfg.message("analysis_recompute_failed", detail=str(exc)))
             return None
         self._measurement = new
-        self._show(new)
+        self._show(new, keep_markers=True)
         session.message.emit(
             "info",
             cfg.message(
@@ -197,19 +196,26 @@ class AnalysisTab(TabBase):
         ):
             w.setEnabled(on)
 
-    def _show(self, m: Measurement) -> None:
+    def _show_tools(self, on: bool) -> None:
+        """The A-scan measurement tools only exist while an A-scan is shown."""
+        tabs = self.ui.tabsSide
+        if not on and tabs.currentIndex() == _TAB_TOOLS:
+            tabs.setCurrentIndex(_TAB_FILE)
+        tabs.setTabVisible(_TAB_TOOLS, on)
+
+    def _show(self, m: Measurement, keep_markers: bool = False) -> None:
         ui = self.ui
         ui.valueFile.setText(m.path or "")
         ui.textInfo.setPlainText(self._info_text(m))
+        self._show_tools(False)
         if m.z_um is None or "envelope" not in m.processed:
             ui.stackedResult.setCurrentIndex(_PAGE_EMPTY)
             return
         try:
             if m.settings.mode is ScanMode.A_SCAN:
-                z_sig, sig = sorted_valid(m, "signal")
-                z_env, env = sorted_valid(m, "envelope")
-                ui.ascanPlot.set_data(z_sig, sig, z_env, env)
+                ui.ascanView.set_measurement(m, keep_markers=keep_markers)
                 ui.stackedResult.setCurrentIndex(_PAGE_ASCAN)
+                self._show_tools(True)
             else:
                 z, image = bscan_image(m)
                 x0, dx, in_um = lateral_axis(m, self.context.config.get("optics.lateral_um_per_px"))

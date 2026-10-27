@@ -184,6 +184,9 @@ same object from a file and can re-evaluate it with other methods.
   `@TabRegistry.register`; the main window builds whatever is registered:
   `live` (10), `a_scan` (20), `b_scan` (30), `analysis` (40, "Auswertung"/Review), `calibration` (50).
   A new tab needs no change in the main window. Tabs receive the `AppContext`.
+- **Shared A-scan analysis.** `ui/widgets/ascan_analysis_view.py` (`AScanAnalysisView`, form
+  `ascan_analysis_view.ui`) holds the A-scan plot, spectrum and the marker / peak / group-index
+  column. The A-scan tab and the Review tab each embed one instance and call `bind(context)`.
 - **Locking.** While a job runs, `ScanController` locks camera and stage panels; the stop key and
   button always work and abort the job.
 - **Responsiveness.** No per-frame signals reach the GUI thread except the decimated display frame;

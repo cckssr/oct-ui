@@ -18,10 +18,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QFrame,
     QGridLayout, QGroupBox, QHBoxLayout, QLabel,
     QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
-    QSpacerItem, QSplitter, QStackedWidget, QVBoxLayout,
-    QWidget)
+    QSpacerItem, QSplitter, QStackedWidget, QTabWidget,
+    QVBoxLayout, QWidget)
 
-from oct_ui.ui.widgets.ascan_plot import AScanPlot
+from oct_ui.ui.widgets.ascan_analysis_view import AScanAnalysisView
 from oct_ui.ui.widgets.bscan_view import BScanView
 from oct_ui.ui.widgets.elided_label import ElidedLabel
 
@@ -85,10 +85,10 @@ class Ui_AnalysisTab(object):
         self.ascanLayout.setSpacing(4)
         self.ascanLayout.setObjectName(u"ascanLayout")
         self.ascanLayout.setContentsMargins(0, 0, 0, 0)
-        self.ascanPlot = AScanPlot(self.pageAScan)
-        self.ascanPlot.setObjectName(u"ascanPlot")
+        self.ascanView = AScanAnalysisView(self.pageAScan)
+        self.ascanView.setObjectName(u"ascanView")
 
-        self.ascanLayout.addWidget(self.ascanPlot)
+        self.ascanLayout.addWidget(self.ascanView)
 
         self.stackedResult.addWidget(self.pageAScan)
         self.pageBScan = QWidget()
@@ -104,7 +104,16 @@ class Ui_AnalysisTab(object):
 
         self.stackedResult.addWidget(self.pageBScan)
         self.splitterMain.addWidget(self.stackedResult)
-        self.scrollSide = QScrollArea(self.splitterMain)
+        self.tabsSide = QTabWidget(self.splitterMain)
+        self.tabsSide.setObjectName(u"tabsSide")
+        self.tabsSide.setDocumentMode(True)
+        self.tabsSide.setStyleSheet(u"QTabWidget::pane { border: 0; margin: 0; padding: 0; top: 0; }")
+        self.pageReview = QWidget()
+        self.pageReview.setObjectName(u"pageReview")
+        self.reviewLayout = QVBoxLayout(self.pageReview)
+        self.reviewLayout.setObjectName(u"reviewLayout")
+        self.reviewLayout.setContentsMargins(0, 0, 0, 0)
+        self.scrollSide = QScrollArea(self.pageReview)
         self.scrollSide.setObjectName(u"scrollSide")
         self.scrollSide.setWidgetResizable(True)
         self.scrollSide.setFrameShape(QFrame.NoFrame)
@@ -221,7 +230,17 @@ class Ui_AnalysisTab(object):
         self.sideLayout.addItem(self.spacerSide)
 
         self.scrollSide.setWidget(self.contentSide)
-        self.splitterMain.addWidget(self.scrollSide)
+
+        self.reviewLayout.addWidget(self.scrollSide)
+
+        self.tabsSide.addTab(self.pageReview, "")
+        self.pageTools = QWidget()
+        self.pageTools.setObjectName(u"pageTools")
+        self.toolsLayout = QVBoxLayout(self.pageTools)
+        self.toolsLayout.setObjectName(u"toolsLayout")
+        self.toolsLayout.setContentsMargins(0, 0, 0, 0)
+        self.tabsSide.addTab(self.pageTools, "")
+        self.splitterMain.addWidget(self.tabsSide)
 
         self.verticalLayout.addWidget(self.splitterMain)
 
@@ -229,10 +248,15 @@ class Ui_AnalysisTab(object):
 
         self.retranslateUi(AnalysisTab)
 
+        self.tabsSide.setCurrentIndex(0)
+
+
         QMetaObject.connectSlotsByName(AnalysisTab)
     # setupUi
 
     def retranslateUi(self, AnalysisTab):
+        self.tabsSide.setTabText(self.tabsSide.indexOf(self.pageReview), QCoreApplication.translate("AnalysisTab", u"Messung", None))
+        self.tabsSide.setTabText(self.tabsSide.indexOf(self.pageTools), QCoreApplication.translate("AnalysisTab", u"Werkzeuge", None))
         pass
     # retranslateUi
 

@@ -166,17 +166,17 @@ def test_a_scan_in_simulation_appears_in_the_a_scan_tab(qtbot, ready, tmp_path):
     tab = win.tabs["a_scan"]
     assert win.ui.tabWidget.currentWidget() is tab
     assert tab.measurement is m
-    env_curve = tab.ui.ascanPlot.curves[1]
+    env_curve = tab.view.ui.ascanPlot.curves[1]
     xs, ys = env_curve.getData()
     assert len(xs) > 50 and np.nanmax(ys) > 20
     assert xs[np.argmax(ys)] == pytest.approx(SURFACE_UM - 11_995.0, abs=0.6)  # relative to start
-    assert tab.ui.tablePeaks.rowCount() >= 1
-    assert abs(float(tab.ui.tablePeaks.item(0, 0).text()) - 5.0) < 0.6
-    assert 0.8 < float(tab.ui.tablePeaks.item(0, 2).text()) < 2.5  # FWHM = coherence length
-    assert "Zeitstempel" in tab.ui.valueQualityMethod.text()
-    assert tab.ui.valueQualityMissed.text() == "0"
-    assert "nm" in tab.ui.valueQualityResidual.text()
-    assert tab.ui.valueMarker1.text().endswith("µm")
+    assert tab.view.ui.tablePeaks.rowCount() >= 1
+    assert abs(float(tab.view.ui.tablePeaks.item(0, 0).text()) - 5.0) < 0.6
+    assert 0.8 < float(tab.view.ui.tablePeaks.item(0, 2).text()) < 2.5  # FWHM = coherence length
+    assert "Zeitstempel" in tab.view.ui.valueQualityMethod.text()
+    assert tab.view.ui.valueQualityMissed.text() == "0"
+    assert "nm" in tab.view.ui.valueQualityResidual.text()
+    assert tab.view.ui.valueMarker1.text().endswith("µm")
     # file written and readable
     files = list(tmp_path.glob("*_a_scan_timestamp.h5"))
     assert len(files) == 1 and Path(m.path) == files[0]
@@ -196,7 +196,7 @@ def test_a_scan_tab_calculators_and_zero_selection(qtbot, ready):
     tab = win.tabs["a_scan"]
     m = make_measurement(peaks_um=(12_000.0, 12_263.5), span_um=290.0)
     tab.set_measurement(m)
-    ui = tab.ui
+    ui = tab.view.ui
     assert ui.tablePeaks.rowCount() == 2
     rel = [float(ui.tablePeaks.item(r, 0).text()) for r in range(2)]
     assert rel[1] - rel[0] == pytest.approx(263.5, abs=0.3)
@@ -241,11 +241,11 @@ def test_a_scan_zero_can_be_a_stage_mark(qtbot, ready):
     win = ready
     win.context.session.add_mark("Glas oben", 12_000.0)
     tab = win.tabs["a_scan"]
-    index = tab.ui.comboZero.findText("Marke: Glas oben")
+    index = tab.view.ui.comboZero.findText("Marke: Glas oben")
     assert index >= 0
     tab.set_measurement(make_measurement())
-    tab.ui.comboZero.setCurrentIndex(index)
-    assert float(tab.ui.tablePeaks.item(0, 0).text()) == pytest.approx(0.0, abs=0.4)
+    tab.view.ui.comboZero.setCurrentIndex(index)
+    assert float(tab.view.ui.tablePeaks.item(0, 0).text()) == pytest.approx(0.0, abs=0.4)
 
 
 def test_abort_leaves_aborted_file_and_unlocks_controls(qtbot, ready, tmp_path):
@@ -395,6 +395,38 @@ def test_analysis_tab_opens_file_reprocesses_and_exports(qtbot, window, tmp_path
     assert tab.export("csv", tmp_path / "x.csv").exists()
     with pytest.raises(ValueError, match="Messmodus"):
         tab.export("png", tmp_path / "x.png")
+
+
+def test_analysis_tab_has_the_a_scan_measurement_tools(qtbot, window, tmp_path):
+    from tests.synthetic_measurement import make_measurement, write_measurement_file
+
+    m = make_measurement(peaks_um=(12_000.0, 12_263.5), span_um=290.0)
+    path = tmp_path / "two_peaks.h5"
+    write_measurement_file(path, m)
+    tab = window.tabs["analysis"]
+    view = tab.ui.ascanView
+    assert tab.open_file(path)
+    assert tab.ui.stackedResult.currentWidget() is tab.ui.pageAScan
+    assert tab.ui.tabsSide.isTabVisible(1)  # the tools tab next to the file controls
+    # markers sit on the two peaks and give their distance; peaks and spectrum are filled
+    plot = view.ui.ascanPlot
+    z1, z2 = plot.marker_position(0), plot.marker_position(1)
+    assert z1 is not None and z2 is not None
+    assert abs(abs(z2 - z1) - 263.5) < 0.5
+    assert view.ui.valueDelta12.text() != "–"
+    assert view.ui.tablePeaks.rowCount() >= 2
+    assert view.ui.valueCentroid.text() != "–"
+    # a dragged marker updates the read-out
+    plot.set_marker(1, z1 + 3.0)
+    plot.markers_changed.emit()
+    assert view.ui.valueDelta12.text() == "3.00 µm"
+    # re-evaluating the same file keeps the markers where the user put them
+    tab.ui.comboEnvelope.setCurrentIndex(tab.ui.comboEnvelope.findData("hilbert"))
+    tab.recompute()
+    assert plot.marker_position(0) == pytest.approx(z1)
+    assert plot.marker_position(1) == pytest.approx(z1 + 3.0)
+    # the A-scan tab keeps its own, independent view
+    assert window.tabs["a_scan"].view is not view
 
 
 def test_analysis_tab_shows_b_scan_and_handles_broken_files(qtbot, window, tmp_path):

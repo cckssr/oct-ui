@@ -371,7 +371,8 @@
       "labelOptical": "Optische Dicke z_G",
       "spinOptical@suffix": " µm",
       "buttonFromMarkers": "aus Markern",
-      "labelMechanical": "Mechanische Dicke s_G",
+      "labelMechanical": "Mech. Dicke s_G",
+      "labelMechanical@tooltip": "Mechanische Dicke s_G",
       "spinMechanical@suffix": " µm",
       "labelNg66": "n_G (Gl. 66)",
       "labelOuter": "Abstand z₁",
@@ -396,8 +397,6 @@
       "labelQualityRipple": "Geschwindigkeits-Welligkeit",
       "labelQualityResidual": "Positionsresiduum (RMS)",
       "labelQualityNotes": "Hinweise",
-      "buttonExportCsv": "CSV exportieren …",
-      "buttonOpenAnalysis": "In Auswertung öffnen",
       "plot_title": "A-Scan",
       "plot_x_format": "Stage-Position relativ zu {zero} (µm)",
       "plot_y": "Signal (Grauwerte)",
@@ -418,8 +417,12 @@
       "zero_label_start": "Start",
       "zero_label_first_peak": "erstem Peak",
       "zero_label_absolute": "Null der Stage",
-      "marker_names": ["M1", "M2", "M3"],
-      "buttonExportCsv@tooltip": "Exportiert z, Rohsignal und Envelope der gültigen Bilder"
+      "marker_names": ["M1", "M2", "M3"]
+    },
+    "a_scan_actions": {
+      "buttonExportCsv": "CSV exportieren …",
+      "buttonExportCsv@tooltip": "Exportiert z, Rohsignal und Envelope der gültigen Bilder",
+      "buttonOpenAnalysis": "In Auswertung öffnen"
     },
     "b_scan_tab": {
       "checkLog": "Logarithmisch (dB)",
@@ -457,10 +460,14 @@
       "buttonSaveResult": "Ergebnis in Datei speichern",
       "buttonSaveResult@tooltip": "Überschreibt Positionen und Verarbeitung (/axis, /processed) in der Messdatei; Rohdaten bleiben unverändert",
       "groupExport": "Export",
-      "buttonExportCsv": "CSV (A-Scan) …",
-      "buttonExportPng": "PNG (B-Scan) …",
-      "buttonExportTiff": "TIFF (B-Scan) …",
+      "buttonExportCsv": "CSV …",
+      "buttonExportCsv@tooltip": "A-Scan: z, Rohsignal und Envelope",
+      "buttonExportPng": "PNG …",
+      "buttonExportPng@tooltip": "B-Scan als Bild",
+      "buttonExportTiff": "TIFF …",
+      "buttonExportTiff@tooltip": "B-Scan als TIFF",
       "buttonExportOme": "OME-TIFF …",
+      "buttonExportOme@tooltip": "B-Scan als OME-TIFF mit Kalibrierung",
       "correlation_items": {
         "timestamp": "Zeitstempel",
         "hw_trigger": "Hardware-Trigger",
@@ -471,6 +478,8 @@
         "hilbert": "Hilbert",
         "five_step": "5-Schritt (EDU-OCT)"
       },
+      "tab_file": "Datei",
+      "tab_tools": "Werkzeuge",
       "empty_text": "Keine Messung geladen.",
       "info_format": "Datei: {name}\nErstellt: {created}\nModus: {mode}\nAufgenommen mit: {method}\nBerechnet mit: {used}\nEnvelope: {envelope}\nBereich: {start:.2f} … {end:.2f} µm, Schritt {step:.2f} nm\nBelichtung: {exposure:.2f} ms, λ₀ = {wavelength:.0f} nm\nBilder: {frames} (gültig: {valid}), Stage-Abfragen: {polls}\nVerpasst: {missed}\nGeschwindigkeits-Welligkeit: {ripple}\nPositionsresiduum: {residual}\nRohbilder gespeichert: {raw}\nAbgebrochen: {aborted}\nHinweise: {notes}",
       "mode_names": {

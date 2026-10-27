@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QScrollArea
 
 
 def _side_scrolls(window) -> list[QScrollArea]:
-    ui, a_scan = window.ui, window.tabs["a_scan"].ui
+    ui, a_scan = window.ui, window.tabs["a_scan"].view.ui
     return [
         ui.scrollControls,
         ui.scrollScan,
@@ -61,7 +61,7 @@ def test_every_tab_is_narrow_enough_for_the_small_screen(qtbot, window):
 
 
 def test_a_scan_analysis_column_has_a_sensible_minimum(window):
-    scroll = window.tabs["a_scan"].ui.scrollSide
+    scroll = window.tabs["a_scan"].view.ui.scrollSide
     assert 200 <= scroll.minimumWidth() <= 400
     assert scroll.verticalScrollBarPolicy() != Qt.ScrollBarPolicy.ScrollBarAlwaysOff
 

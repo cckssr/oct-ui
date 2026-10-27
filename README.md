@@ -93,8 +93,9 @@ the level is set by `debug.level` in the configuration.
    For a signal from an area, draw an **ROI** in the Live tab (`ROI zeichnen` or `Ganzes Bild`) and
    choose **Signalquelle** = ROI / Ganzes Bild in the scan panel.
 5. The result appears in the **A-Scan** / **B-Scan** tab: interferogram and envelope, markers,
-   FWHM, group index, spectrum. Previous measurements are opened in the **Auswertung** tab, where
-   correlation and processing can be re-run.
+   FWHM, group index, spectrum. Previous measurements are opened in the **Auswertung** tab, which has the same
+   A-scan measurement tools (markers, peaks, spectrum, group index) and can re-run correlation and
+   processing.
 6. Optional but recommended once per setup: **Kalibrierung** tab – length scale with the 532 nm
    laser and timing offset with a forward/backward scan.
 
