@@ -183,8 +183,10 @@ class _Collector:
         signal_names: Iterable[str],
         writer: AsyncFrameWriter | None,
         save_raw: bool,
+        region: Roi | None = None,
     ):
         self._s = settings
+        self._region = region
         self._writer = writer
         self._save_raw = save_raw
         self.expected_roi: Roi | None = None
@@ -199,8 +201,29 @@ class _Collector:
     def count(self) -> int:
         return len(self.host_time_ns)
 
+    def _region_image(self, frame: CameraFrame) -> np.ndarray:
+        """The part of the frame inside the marked region (the camera ROI may be larger because
+        of its snapping)."""
+        region, roi = self._region, frame.roi
+        assert region is not None
+        x0, x1 = max(region.x0, roi.x0), min(region.x1, roi.x1)
+        y0, y1 = max(region.y0, roi.y0), min(region.y1, roi.y1)
+        return frame.image[y0 - roi.y0 : y1 - roi.y0 + 1, x0 - roi.x0 : x1 - roi.x0 + 1]
+
     def _reduce_a_scan(self, frame: CameraFrame) -> dict[str, np.ndarray | float]:
         s, roi = self._s, frame.roi
+        if self._region is not None:
+            sub = self._region_image(frame)
+            px, py = s.pixel if s.pixel is not None else (None, None)
+            if px is None or py is None or not self._region.contains(px, py):
+                px, py = (
+                    (self._region.x0 + self._region.x1) // 2,
+                    (self._region.y0 + self._region.y1) // 2,
+                )
+            return {
+                "pixel": float(frame.image[py - roi.y0, px - roi.x0]),
+                "region_mean": float(sub.mean(dtype=np.float64)),
+            }
         assert s.pixel is not None
         pix = (s.pixel[0] - roi.x0, s.pixel[1] - roi.y0)
         stack = frame.image[None]
@@ -211,6 +234,9 @@ class _Collector:
 
     def _reduce_b_scan(self, frame: CameraFrame) -> dict[str, np.ndarray | float]:
         s, roi = self._s, frame.roi
+        if self._region is not None:
+            sub = self._region_image(frame)
+            return {"lines": reduce_b_scan(sub[None], s.strip_orientation)[0]}
         assert s.strip_center is not None
         lo = s.strip_center - s.strip_width // 2
         hi = lo + s.strip_width
@@ -256,7 +282,8 @@ def _signal_tails(plan: ScanPlan) -> dict[str, tuple[int, ...]]:
     s, roi = plan.settings, plan.camera_roi
     if s.mode is ScanMode.A_SCAN:
         return {"pixel": (), "region_mean": ()}
-    n = roi.width if s.strip_orientation is StripOrientation.HORIZONTAL else roi.height
+    extent = plan.region or roi
+    n = extent.width if s.strip_orientation is StripOrientation.HORIZONTAL else extent.height
     return {"lines": (n,)}
 
 
@@ -425,7 +452,7 @@ class ScanEngine:
         )
         awriter = AsyncFrameWriter(writer, max_queue=cfg.writer_queue)
         awriter.start()
-        collector = _Collector(s, tails, awriter, s.save_raw)
+        collector = _Collector(s, tails, awriter, s.save_raw, region=plan.region)
         samples: list[StageSample] = []
         camera_stats: dict[str, Any] = {}
         failure: Exception | None = None

@@ -33,15 +33,21 @@
     <widget class="QComboBox" name="comboMode"/>
    </item>
    <item row="1" column="0">
-    <widget class="QLabel" name="labelMethod"/>
+    <widget class="QLabel" name="labelSource"/>
    </item>
    <item row="1" column="1" colspan="3">
-    <widget class="QComboBox" name="comboMethod"/>
+    <widget class="QComboBox" name="comboSource"/>
    </item>
    <item row="2" column="0">
-    <widget class="QLabel" name="labelStart"/>
+    <widget class="QLabel" name="labelMethod"/>
    </item>
    <item row="2" column="1" colspan="3">
+    <widget class="QComboBox" name="comboMethod"/>
+   </item>
+   <item row="3" column="0">
+    <widget class="QLabel" name="labelStart"/>
+   </item>
+   <item row="3" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStart">
      <property name="minimum">
       <double>0</double>
@@ -63,13 +69,13 @@
      </property>
     </widget>
    </item>
-   <item row="3" column="0" colspan="4">
+   <item row="4" column="0" colspan="4">
     <widget class="QPushButton" name="buttonStartFromStage"/>
    </item>
-   <item row="4" column="0">
+   <item row="5" column="0">
     <widget class="QComboBox" name="comboEndMode"/>
    </item>
-   <item row="4" column="1" colspan="3">
+   <item row="5" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinEnd">
      <property name="minimum">
       <double>0</double>
@@ -91,16 +97,16 @@
      </property>
     </widget>
    </item>
-   <item row="5" column="0">
+   <item row="6" column="0">
     <widget class="QLabel" name="labelDirection"/>
    </item>
-   <item row="5" column="1" colspan="3">
+   <item row="6" column="1" colspan="3">
     <widget class="QComboBox" name="comboDirection"/>
    </item>
-   <item row="6" column="0">
+   <item row="7" column="0">
     <widget class="QLabel" name="labelStep"/>
    </item>
-   <item row="6" column="1" colspan="3">
+   <item row="7" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStep">
      <property name="minimum">
       <double>29.15</double>
@@ -122,17 +128,17 @@
      </property>
     </widget>
    </item>
-   <item row="7" column="0" colspan="4">
+   <item row="8" column="0" colspan="4">
     <widget class="QLabel" name="valueStepInfo">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="8" column="0">
+   <item row="9" column="0">
     <widget class="QLabel" name="labelExposure"/>
    </item>
-   <item row="8" column="1" colspan="3">
+   <item row="9" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinExposure">
      <property name="minimum">
       <double>0.03</double>
@@ -154,10 +160,10 @@
      </property>
     </widget>
    </item>
-   <item row="9" column="0">
+   <item row="10" column="0">
     <widget class="QLabel" name="labelWavelength"/>
    </item>
-   <item row="9" column="1" colspan="3">
+   <item row="10" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinWavelength">
      <property name="minimum">
       <double>400</double>
@@ -179,10 +185,10 @@
      </property>
     </widget>
    </item>
-   <item row="10" column="0">
+   <item row="11" column="0">
     <widget class="QLabel" name="labelPrerun"/>
    </item>
-   <item row="10" column="1" colspan="3">
+   <item row="11" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinPrerun">
      <property name="minimum">
       <double>0</double>
@@ -204,100 +210,100 @@
      </property>
     </widget>
    </item>
-   <item row="11" column="0">
+   <item row="12" column="0">
     <widget class="QLabel" name="labelEnvelope"/>
    </item>
-   <item row="11" column="1" colspan="3">
+   <item row="12" column="1" colspan="3">
     <widget class="QComboBox" name="comboEnvelope"/>
    </item>
-   <item row="12" column="0" colspan="4">
+   <item row="13" column="0" colspan="4">
     <widget class="QCheckBox" name="checkSaveRaw"/>
    </item>
-   <item row="13" column="0" colspan="4">
+   <item row="14" column="0" colspan="4">
     <widget class="QLabel" name="valueSource">
      <property name="wordWrap">
       <bool>true</bool>
      </property>
     </widget>
    </item>
-   <item row="14" column="0" colspan="4">
+   <item row="15" column="0" colspan="4">
     <widget class="QFrame" name="lineSummary">
      <property name="frameShape">
       <enum>QFrame::HLine</enum>
      </property>
     </widget>
    </item>
-   <item row="15" column="0" colspan="2">
+   <item row="16" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanVelocity"/>
    </item>
-   <item row="15" column="2" colspan="2">
+   <item row="16" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanVelocity">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="16" column="0" colspan="2">
+   <item row="17" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanFps"/>
    </item>
-   <item row="16" column="2" colspan="2">
+   <item row="17" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFps">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="17" column="0" colspan="2">
+   <item row="18" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanFrames"/>
    </item>
-   <item row="17" column="2" colspan="2">
+   <item row="18" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFrames">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="18" column="0" colspan="2">
+   <item row="19" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanDuration"/>
    </item>
-   <item row="18" column="2" colspan="2">
+   <item row="19" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanDuration">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="19" column="0" colspan="2">
+   <item row="20" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanSize"/>
    </item>
-   <item row="19" column="2" colspan="2">
+   <item row="20" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanSize">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="20" column="0" colspan="2">
+   <item row="21" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanPhase"/>
    </item>
-   <item row="20" column="2" colspan="2">
+   <item row="21" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanPhase">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="21" column="0" colspan="2">
+   <item row="22" column="0" colspan="2">
     <widget class="QLabel" name="labelPlanContrast"/>
    </item>
-   <item row="21" column="2" colspan="2">
+   <item row="22" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanContrast">
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="22" column="0" colspan="4">
+   <item row="23" column="0" colspan="4">
     <widget class="QLabel" name="valueMessages">
      <property name="wordWrap">
       <bool>true</bool>
@@ -307,13 +313,13 @@
      </property>
     </widget>
    </item>
-   <item row="23" column="0" colspan="2">
+   <item row="24" column="0" colspan="2">
     <widget class="QPushButton" name="buttonStart"/>
    </item>
-   <item row="23" column="2" colspan="2">
+   <item row="24" column="2" colspan="2">
     <widget class="QPushButton" name="buttonAbort"/>
    </item>
-   <item row="24" column="0" colspan="4">
+   <item row="25" column="0" colspan="4">
     <widget class="QProgressBar" name="progressScan">
      <property name="value">
       <number>0</number>
@@ -323,17 +329,17 @@
      </property>
     </widget>
    </item>
-   <item row="25" column="0" colspan="4">
+   <item row="26" column="0" colspan="4">
     <widget class="QLabel" name="valueStatus">
      <property name="wordWrap">
       <bool>true</bool>
      </property>
     </widget>
    </item>
-   <item row="26" column="0" colspan="4">
+   <item row="27" column="0" colspan="4">
     <widget class="QPushButton" name="buttonTriggerTest"/>
    </item>
-   <item row="27" column="0" colspan="4">
+   <item row="28" column="0" colspan="4">
     <widget class="QLabel" name="valueTriggerTest">
      <property name="wordWrap">
       <bool>true</bool>

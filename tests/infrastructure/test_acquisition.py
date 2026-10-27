@@ -15,9 +15,12 @@ from oct_ui.core.models import (
     CameraLimits,
     CorrelationMethod,
     ProcessingSettings,
+    Roi,
     ScanDirection,
     ScanMode,
     ScanSettings,
+    ScanSource,
+    StripOrientation,
 )
 from oct_ui.core.pipeline import evaluate, sorted_valid
 from oct_ui.core.scan_planning import plan_scan
@@ -397,3 +400,71 @@ def test_trigger_test_counts_frames_for_pulses(rig):
     assert result.missed == 0 and result.step_nm == pytest.approx(87.45, abs=0.05)
     assert rig.bench.trigger.settings is None
     assert not rig.camera.settings.hw_trigger
+
+
+# ---- signal source: marked ROI / whole image ------------------------------------------------
+def test_b_scan_along_a_roi_covers_only_the_roi_columns(rig, tmp_path):
+    region = Roi(300, 400, 689, 559)  # 390 x 160 px: not on the camera's 16 px grid
+    m = rig.scan(
+        tmp_path,
+        mode=ScanMode.B_SCAN,
+        exposure_ms=1.0,
+        source=ScanSource.ROI,
+        region=region,
+        strip_center=None,
+    )
+    assert m.plan.region == region and m.plan.camera_roi.width % 16 == 0
+    assert m.signals["lines"].shape == (m.n_frames, region.width)
+    assert m.lateral_start_px == region.x0
+    z, env = sorted_valid(m)
+    assert env.shape[1] == region.width
+    # the same tilted surface as in the strip B-scan, seen only inside the ROI columns
+    peak_z = z[np.argmax(env, axis=0)]
+    cols = np.arange(region.x0, region.x1 + 1)
+    good = env.max(axis=0) > 0.3 * env.max()
+    slope, _ = np.polyfit(cols[good], peak_z[good], 1)
+    assert slope == pytest.approx(TILT_UM_PER_PX, abs=0.0015)
+    # the file records the region, so a loaded measurement keeps the lateral origin
+    again = read_measurement(m.path)
+    assert again.plan.region == region and again.lateral_start_px == region.x0
+
+
+def test_vertical_roi_b_scan_runs_along_y(rig, tmp_path):
+    region = Roi(600, 100, 679, 899)
+    m = rig.scan(
+        tmp_path,
+        mode=ScanMode.B_SCAN,
+        exposure_ms=1.0,
+        source=ScanSource.ROI,
+        region=region,
+        strip_orientation=StripOrientation.VERTICAL,
+        strip_center=None,
+    )
+    assert m.signals["lines"].shape == (m.n_frames, region.height)
+    assert m.lateral_start_px == region.y0
+
+
+def test_a_scan_from_a_roi_is_the_mean_over_the_roi(rig, tmp_path):
+    region = Roi(630, 500, 661, 523)
+    m = rig.scan(tmp_path, source=ScanSource.ROI, region=region, pixel=None)
+    assert m.plan.region == region
+    z, env = sorted_valid(m)
+    assert abs(z[np.argmax(env)] - SURFACE_UM) < 0.5
+    # the ROI mean is less noisy than the single pixel of the same scan
+    assert np.std(np.diff(m.signals["region_mean"])) < np.std(np.diff(m.signals["pixel"]))
+
+
+def test_full_image_b_scan_uses_the_whole_sensor(rig, tmp_path):
+    m = rig.scan(
+        tmp_path,
+        mode=ScanMode.B_SCAN,
+        source=ScanSource.FULL,
+        strip_center=None,
+        exposure_ms=2.0,
+        start_um=11_998.0,
+        end_um=12_002.0,
+        prerun_um=2.0,
+    )
+    assert m.plan.region == Roi(0, 0, 1279, 1023)
+    assert m.signals["lines"].shape == (m.n_frames, 1280)
+    assert m.lateral_start_px == 0

@@ -39,6 +39,14 @@ class ScanDirection(StrEnum):
     BACKWARD = "backward"
 
 
+class ScanSource(StrEnum):
+    """Where the A-/B-scan signal comes from on the sensor."""
+
+    DEFAULT = "default"  # A-scan: picked pixel (box mean); B-scan: the strip line
+    ROI = "roi"  # the user-marked ROI rectangle: A-scan mean, B-scan strip along the ROI
+    FULL = "full"  # the whole sensor, same reductions as ROI
+
+
 class StripOrientation(StrEnum):
     HORIZONTAL = "horizontal"  # strip along x, B-scan is x-z
     VERTICAL = "vertical"  # strip along y, B-scan is y-z
@@ -190,6 +198,8 @@ class ScanSettings:
     camera_roi: Roi | None = None  # volume: user ROI
     save_raw: bool = False
     a_scan_region_px: int = 5  # A-scan: edge length of the box averaged around the picked pixel
+    source: ScanSource = ScanSource.DEFAULT
+    region: Roi | None = None  # the marked ROI (sensor coordinates), used with source ROI
 
 
 @dataclass(frozen=True)
@@ -210,6 +220,7 @@ class ScanPlan:
     contrast_factor: float  # fringe-contrast loss from exposure integration (sinc), 1 = none
     warnings: tuple[str, ...] = ()  # message keys (config.json "messages")
     errors: tuple[str, ...] = ()  # message keys that block the scan
+    region: Roi | None = None  # effective signal region (source ROI / full), sensor coordinates
 
     @property
     def ok(self) -> bool:
@@ -351,6 +362,13 @@ class Measurement:
             return self.signals["lines"]
         source = self.processing.a_scan_source
         return self.signals[source if source in self.signals else "region_mean"]
+
+    @property
+    def lateral_start_px(self) -> int:
+        """Sensor pixel of the first B-scan column (x for a horizontal strip, y for vertical)."""
+        roi = self.plan.region or self.roi
+        horizontal = self.settings.strip_orientation is StripOrientation.HORIZONTAL
+        return roi.x0 if horizontal else roi.y0
 
     @property
     def roi(self) -> Roi:

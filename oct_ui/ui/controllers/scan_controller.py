@@ -17,6 +17,7 @@ from oct_ui.core.models import (
     ScanMode,
     ScanPlan,
     ScanSettings,
+    ScanSource,
     StageStatus,
     StripOrientation,
 )
@@ -79,6 +80,7 @@ class ScanController(QObject):
         self.last_measurement: Measurement | None = None
         session.pixel_changed.connect(self._update_plan)
         session.strip_changed.connect(self._update_plan)
+        session.roi_selected.connect(self._update_plan)
         stage.status_updated.connect(self._on_stage_status)
         stage.attached_changed.connect(self._on_attached_changed)
         camera.attached_changed.connect(self._on_attached_changed)
@@ -143,6 +145,8 @@ class ScanController(QObject):
             return
         settings, processing = export.load_preset(path)
         s = self._session
+        if settings.region is not None:
+            s.set_roi(settings.region)
         if settings.pixel is not None:
             s.set_pixel(settings.pixel)
         if settings.strip_center is not None:
@@ -160,6 +164,7 @@ class ScanController(QObject):
                 prerun_um=settings.prerun_um,
                 save_raw=settings.save_raw,
                 envelope=processing.envelope_method,
+                source=settings.source,
             )
         )
 
@@ -185,6 +190,8 @@ class ScanController(QObject):
             strip_width=s.strip_width,
             save_raw=i.save_raw,
             a_scan_region_px=scan.get("a_scan_region_px", 5),
+            source=i.source,
+            region=s.roi,
         )
 
     def camera_limits(self) -> CameraLimits:
@@ -193,7 +200,21 @@ class ScanController(QObject):
 
     def _source_text(self) -> str:
         cfg, s = self._cfg, self._session
-        if self._inputs().mode is ScanMode.A_SCAN:
+        inputs = self._inputs()
+        if inputs.source is not ScanSource.DEFAULT:
+            region = self._plan.region if self._plan is not None else None
+            if inputs.source is ScanSource.FULL:
+                return cfg.text("scan_panel.source_full")
+            if s.roi is None or region is None:
+                return cfg.text("scan_panel.source_no_roi")
+            return cfg.text(
+                "scan_panel.source_roi_format",
+                x0=region.x0,
+                y0=region.y0,
+                w=region.width,
+                h=region.height,
+            )
+        if inputs.mode is ScanMode.A_SCAN:
             if s.pixel is None:
                 return cfg.text("scan_panel.source_no_pixel")
             return cfg.text("scan_panel.source_pixel_format", x=s.pixel[0], y=s.pixel[1])

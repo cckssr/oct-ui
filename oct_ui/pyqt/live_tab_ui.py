@@ -82,11 +82,6 @@ class Ui_LiveTab(object):
 
         self.viewLayout.addWidget(self.checkAutoLevels)
 
-        self.checkSelectRoi = QCheckBox(LiveTab)
-        self.checkSelectRoi.setObjectName(u"checkSelectRoi")
-
-        self.viewLayout.addWidget(self.checkSelectRoi)
-
         self.buttonClearPixel = QPushButton(LiveTab)
         self.buttonClearPixel.setObjectName(u"buttonClearPixel")
         self.buttonClearPixel.setEnabled(False)
@@ -100,11 +95,46 @@ class Ui_LiveTab(object):
 
         self.verticalLayout.addLayout(self.viewLayout)
 
-        self.valuePicked = QLabel(LiveTab)
-        self.valuePicked.setObjectName(u"valuePicked")
+        self.roiLayout = QHBoxLayout()
+        self.roiLayout.setSpacing(8)
+        self.roiLayout.setObjectName(u"roiLayout")
+        self.roiLayout.setContentsMargins(0, 0, 0, 0)
+        self.labelRoi = QLabel(LiveTab)
+        self.labelRoi.setObjectName(u"labelRoi")
+
+        self.roiLayout.addWidget(self.labelRoi)
+
+        self.checkSelectRoi = QCheckBox(LiveTab)
+        self.checkSelectRoi.setObjectName(u"checkSelectRoi")
+
+        self.roiLayout.addWidget(self.checkSelectRoi)
+
+        self.buttonRoiFull = QPushButton(LiveTab)
+        self.buttonRoiFull.setObjectName(u"buttonRoiFull")
+
+        self.roiLayout.addWidget(self.buttonRoiFull)
+
+        self.buttonRoiClear = QPushButton(LiveTab)
+        self.buttonRoiClear.setObjectName(u"buttonRoiClear")
+        self.buttonRoiClear.setEnabled(False)
+
+        self.roiLayout.addWidget(self.buttonRoiClear)
+
+        self.valueRoi = QLabel(LiveTab)
+        self.valueRoi.setObjectName(u"valueRoi")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.valueRoi.sizePolicy().hasHeightForWidth())
+        self.valueRoi.setSizePolicy(sizePolicy)
+
+        self.roiLayout.addWidget(self.valueRoi)
+
+
+        self.verticalLayout.addLayout(self.roiLayout)
+
+        self.valuePicked = QLabel(LiveTab)
+        self.valuePicked.setObjectName(u"valuePicked")
         sizePolicy.setHeightForWidth(self.valuePicked.sizePolicy().hasHeightForWidth())
         self.valuePicked.setSizePolicy(sizePolicy)
 

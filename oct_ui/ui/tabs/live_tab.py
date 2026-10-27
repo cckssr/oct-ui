@@ -6,7 +6,7 @@ import numpy as np
 from PySide6.QtWidgets import QWidget
 
 from oct_ui.core.fringe_search import FringeSearchResult
-from oct_ui.core.models import CameraFrame, StripOrientation
+from oct_ui.core.models import CameraFrame, Roi, StripOrientation
 from oct_ui.pyqt.live_tab_ui import Ui_LiveTab
 from oct_ui.ui.context import AppContext
 from oct_ui.ui.i18n import apply_strings
@@ -42,6 +42,7 @@ class LiveTab(TabBase):
         ui.splitterMain.setSizes([620, 340])
         ui.spinSearchRange.setValue(cfg.get("live.search_range_um", 500.0))
         ui.valueSearch.setText(cfg.text("live_tab.search_idle"))
+        self._on_roi_changed(session.roi)
         self._pixel_text = cfg.text("live_tab.no_pixel")
         ui.valuePicked.setText(self._pixel_text)
 
@@ -56,6 +57,9 @@ class LiveTab(TabBase):
         ui.spinStripWidth.valueChanged.connect(lambda w: session.set_strip(width=w))
         ui.checkAutoLevels.toggled.connect(ui.cameraView.set_auto_levels)
         ui.checkSelectRoi.toggled.connect(self._on_select_roi_toggled)
+        ui.buttonRoiFull.clicked.connect(self._on_roi_full)
+        ui.buttonRoiClear.clicked.connect(self._on_roi_clear)
+        session.roi_selected.connect(self._on_roi_changed)
         # session -> view
         session.pixel_changed.connect(self._on_pixel_changed)
         session.strip_changed.connect(self._sync_strip)
@@ -114,11 +118,8 @@ class LiveTab(TabBase):
         if on and s.roi is None:
             cam_roi = self.context.camera.settings.roi
             w, h = self.context.camera.sensor_size
-            base = cam_roi if cam_roi is not None else None
-            from oct_ui.core.models import Roi
-
-            x0, y0 = (base.x0, base.y0) if base else (0, 0)
-            width, height = (base.width, base.height) if base else (w, h)
+            x0, y0 = (cam_roi.x0, cam_roi.y0) if cam_roi else (0, 0)
+            width, height = (cam_roi.width, cam_roi.height) if cam_roi else (w, h)
             s.set_roi(
                 Roi(
                     x0 + width // 4,
@@ -128,6 +129,32 @@ class LiveTab(TabBase):
                 )
             )
         self.ui.cameraView.show_roi_selection(on, s.roi)
+
+    def _on_roi_full(self) -> None:
+        """Mark the whole sensor as the ROI (and show it for editing)."""
+        w, h = self.context.camera.sensor_size
+        self.context.session.set_roi(Roi(0, 0, w - 1, h - 1))
+        self.ui.checkSelectRoi.setChecked(True)
+        self.ui.cameraView.show_roi_selection(True, self.context.session.roi)
+
+    def _on_roi_clear(self) -> None:
+        self.context.session.set_roi(None)
+        self.ui.checkSelectRoi.setChecked(False)
+        self.ui.cameraView.show_roi_selection(False)
+
+    def _on_roi_changed(self, roi: object) -> None:
+        """Session ROI changed (drawn, set to the full image, loaded from a preset)."""
+        cfg, ui = self.context.config, self.ui
+        ui.buttonRoiClear.setEnabled(roi is not None)
+        if roi is None:
+            ui.valueRoi.setText(cfg.text("live_tab.roi_none"))
+            return
+        assert isinstance(roi, Roi)
+        ui.valueRoi.setText(
+            cfg.text("live_tab.roi_format", x0=roi.x0, y0=roi.y0, w=roi.width, h=roi.height)
+        )
+        if ui.checkSelectRoi.isChecked():
+            ui.cameraView.show_roi_selection(True, roi)
 
     # ---- session -> view -----------------------------------------------------------------
     def _on_pixel_changed(self, pixel: object) -> None:

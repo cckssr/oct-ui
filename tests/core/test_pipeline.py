@@ -217,3 +217,19 @@ def test_velocity_statistics_judge_only_the_scan_range():
     mean, ripple = velocity_statistics(wobble, t_ns, np.ones(len(z_true), bool))
     assert mean == pytest.approx(V_UM_S, rel=0.05) and 0.005 < ripple < 0.03
     assert velocity_statistics(z_true, t_ns, np.zeros(len(z_true), bool)) is None
+
+
+def test_serialization_round_trip_keeps_the_signal_source():
+    from dataclasses import replace
+
+    from oct_ui.core.models import Roi, ScanSource
+
+    m, _ = synthetic_measurement()
+    s = replace(m.settings, source=ScanSource.ROI, region=Roi(10, 20, 109, 59))
+    assert settings_from_dict(settings_to_dict(s)) == s
+    plan = replace(m.plan, settings=s, region=Roi(10, 20, 109, 59))
+    assert plan_from_dict(plan_to_dict(plan), s) == plan
+    # files written before the source existed load with the defaults
+    old = settings_to_dict(m.settings)
+    del old["source"], old["region"]
+    assert settings_from_dict(old).source is ScanSource.DEFAULT

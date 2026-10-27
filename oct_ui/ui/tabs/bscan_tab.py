@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QWidget
 
-from oct_ui.core.models import Measurement, ScanMode, StripOrientation
+from oct_ui.core.models import Measurement, ScanMode
 from oct_ui.core.pipeline import bscan_image
 from oct_ui.infrastructure import export
 from oct_ui.pyqt.b_scan_tab_ui import Ui_BScanTab
@@ -18,8 +18,7 @@ from oct_ui.ui.tabs.registry import TabBase, TabRegistry
 def lateral_axis(m: Measurement, um_per_px: float | None) -> tuple[float, float, bool]:
     """``(x_origin, x_step, in_um)`` of the image columns: sensor pixels, or micrometres if a
     lateral scale is known (stored in the file or configured)."""
-    roi = m.roi
-    start_px = roi.x0 if m.settings.strip_orientation is StripOrientation.HORIZONTAL else roi.y0
+    start_px = m.lateral_start_px
     scale = m.attrs.get("lateral_um_per_px") or um_per_px
     if scale:
         return start_px * scale, float(scale), True
@@ -71,15 +70,27 @@ class BScanTab(TabBase):
         cfg, s = self.context.config, m.settings
         method = (m.method_used or s.method).value
         orientation = cfg.text(f"scan_panel.orientation_{s.strip_orientation.value}")
-        self.ui.valueInfo.setText(
-            cfg.text(
+        method_text = cfg.get(f"ui.analysis_tab.correlation_items.{method}", method)
+        region = m.plan.region
+        if region is not None:
+            info = cfg.text(
+                "b_scan_tab.info_roi_format",
+                method=method_text,
+                orientation=orientation,
+                x0=region.x0,
+                x1=region.x1,
+                y0=region.y0,
+                y1=region.y1,
+            )
+        else:
+            info = cfg.text(
                 "b_scan_tab.info_format",
-                method=cfg.get(f"ui.analysis_tab.correlation_items.{method}", method),
+                method=method_text,
                 orientation=orientation,
                 center=s.strip_center,
                 width=s.strip_width,
             )
-        )
+        self.ui.valueInfo.setText(info)
         self._redraw()
 
     def export_png(self, path: Path) -> Path:

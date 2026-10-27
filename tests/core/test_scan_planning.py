@@ -11,6 +11,7 @@ from oct_ui.core.models import (
     ScanDirection,
     ScanMode,
     ScanSettings,
+    ScanSource,
     StripOrientation,
 )
 from oct_ui.core.scan_planning import MESSAGE_KEYS, plan_scan, snap_roi
@@ -180,3 +181,38 @@ def test_all_emitted_keys_are_documented():
     plans = [plan_scan(_settings(step_nm=s), LIMITS) for s in (5.0, 90.0, 300.0, 40_000.0)]
     for plan in plans:
         assert set(plan.errors + plan.warnings) <= set(MESSAGE_KEYS)
+
+
+# ---- signal source: marked ROI / whole image ------------------------------------------------
+def test_roi_source_uses_the_marked_region_and_snaps_the_camera_roi():
+    region = Roi(300, 200, 449, 263)
+    plan = plan_scan(_settings(source=ScanSource.ROI, region=region, pixel=None), LIMITS)
+    assert plan.ok and plan.region == region
+    assert plan.camera_roi == snap_roi(region, LIMITS)
+    assert plan.camera_roi.x0 <= region.x0 and plan.camera_roi.x1 >= region.x1
+    assert plan.camera_roi.height == 64  # fewer rows than the full sensor: faster than 165 fps
+    assert plan.frame_rate_fps > 165.0
+
+
+def test_roi_source_without_a_marked_region_is_an_error():
+    plan = plan_scan(_settings(source=ScanSource.ROI, region=None, pixel=None), LIMITS)
+    assert "err_missing_roi" in plan.errors and plan.region is None
+    assert "err_missing_roi" in MESSAGE_KEYS
+
+
+def test_roi_is_clamped_to_the_sensor():
+    plan = plan_scan(_settings(source=ScanSource.ROI, region=Roi(-20, -5, 5000, 3000)), LIMITS)
+    assert plan.region == Roi(0, 0, 1279, 1023)
+
+
+def test_full_image_source_scans_slowly_at_the_full_frame_rate():
+    s = _settings(mode=ScanMode.B_SCAN, source=ScanSource.FULL, pixel=None, strip_center=None)
+    plan = plan_scan(s, LIMITS)
+    assert plan.ok and plan.region == Roi(0, 0, 1279, 1023) and plan.camera_roi == plan.region
+    assert plan.frame_rate_fps == pytest.approx(165.0, rel=0.02)
+    assert plan.velocity_um_s == pytest.approx(87.45e-3 * plan.frame_rate_fps, rel=1e-6)
+
+
+def test_default_source_ignores_a_marked_region():
+    plan = plan_scan(_settings(region=Roi(0, 0, 100, 100)), LIMITS)
+    assert plan.region is None and plan.camera_roi.height == 16

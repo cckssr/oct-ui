@@ -120,11 +120,11 @@ Open hardware risks to test: minimum reliable pulse spacing of the KDC101 at 1�
 
 Full-field TD-OCT: the camera sees the sample, the stage moves the sample (z). Each frame is an en-face image at one depth.
 
-| Mode        | Camera ROI                                                         | Signal per frame                                                                                                              | Result                            |
-| ----------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **A-scan**  | small ROI around a picked pixel (e.g. 16×16 → very high fps)       | picked pixel and ROI mean stored; analysis uses one pixel or a mean of a sub-region (full ROI frames only with raw saving on) | interferogram + envelope vs. z    |
-| **B-scan**  | horizontal or vertical _strip_ (e.g. 1280×16) through a drawn line | strip averaged across its short axis → one line per frame                                                                     | x–z image                         |
-| Volume (v2) | user ROI                                                           | full image                                                                                                                    | stack (z, y, x) + envelope volume |
+| Mode        | Camera ROI                                                                                      | Signal per frame                                                                                                              | Result                            |
+| ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **A-scan**  | small ROI around a picked pixel (e.g. 16×16 → very high fps)                                    | picked pixel and ROI mean stored; analysis uses one pixel or a mean of a sub-region (full ROI frames only with raw saving on) | interferogram + envelope vs. z    |
+| **B-scan**  | horizontal or vertical _strip_ (e.g. 1280×16) through a drawn line, or an ROI / the whole image | strip (ROI, whole image) averaged across its short axis → one line per frame                                                  | x–z image                         |
+| Volume (v2) | user ROI                                                                                        | full image                                                                                                                    | stack (z, y, x) + envelope volume |
 
 Scan parameters (per mode): start position, end position _or_ depth, direction, sampling step (nm, or encoder counts for HW trigger), exposure, correlation method. The app derives velocity and frame rate and shows **estimated frames, duration, data size and Nyquist/phase-step check** before starting:
 

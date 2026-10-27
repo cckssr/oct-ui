@@ -15,6 +15,7 @@ from oct_ui.core.models import (
     ScanMode,
     ScanPlan,
     ScanSettings,
+    ScanSource,
     StripOrientation,
     TriggerSettings,
 )
@@ -42,6 +43,7 @@ ERROR_KEYS = (
     "err_missing_pixel",  # A-scan without a picked pixel
     "err_pixel_outside_sensor",  # picked pixel not on the sensor
     "err_missing_strip",  # B-scan without a strip position
+    "err_missing_roi",  # source ROI without a marked ROI
     "err_velocity_too_high",  # stage velocity above 2000 um/s
 )
 WARNING_KEYS = (
@@ -76,8 +78,30 @@ def full_roi(limits: CameraLimits) -> Roi:
     return Roi(0, 0, limits.sensor_width - 1, limits.sensor_height - 1)
 
 
+def effective_region(settings: ScanSettings, limits: CameraLimits) -> tuple[Roi | None, list[str]]:
+    """Sensor region the signal is taken from (source ROI / full image), ``None`` for the
+    default pixel / strip, plus input errors."""
+    if settings.mode is ScanMode.VOLUME or settings.source is ScanSource.DEFAULT:
+        return None, []
+    if settings.source is ScanSource.FULL:
+        return full_roi(limits), []
+    region = settings.region
+    if region is None:
+        return None, ["err_missing_roi"]
+    x0, y0 = max(region.x0, 0), max(region.y0, 0)
+    x1, y1 = min(region.x1, limits.sensor_width - 1), min(region.y1, limits.sensor_height - 1)
+    if x1 < x0 or y1 < y0:
+        return None, ["err_missing_roi"]
+    return Roi(x0, y0, x1, y1), []
+
+
 def camera_roi_for_scan(settings: ScanSettings, limits: CameraLimits) -> tuple[Roi, list[str]]:
     """Camera ROI for the scan mode plus input errors that prevent deriving it."""
+    region, region_errors = effective_region(settings, limits)
+    if region_errors:
+        return full_roi(limits), region_errors
+    if region is not None:
+        return snap_roi(region, limits), []
     if settings.mode is ScanMode.A_SCAN:
         if settings.pixel is None:
             return full_roi(limits), ["err_missing_pixel"]
@@ -157,6 +181,7 @@ def plan_scan(settings: ScanSettings, camera_limits: CameraLimits) -> ScanPlan:
     warnings: list[str] = []
     roi, roi_errors = camera_roi_for_scan(settings, limits)
     errors += roi_errors
+    region, _ = effective_region(settings, limits)
 
     exposure_ms = max(settings.exposure_ms, limits.min_exposure_ms)
     if settings.exposure_ms < limits.min_exposure_ms:
@@ -216,4 +241,5 @@ def plan_scan(settings: ScanSettings, camera_limits: CameraLimits) -> ScanPlan:
         contrast_factor=contrast,
         warnings=tuple(warnings),
         errors=tuple(errors),
+        region=region,
     )

@@ -14,6 +14,7 @@ from oct_ui.core.models import (
     ScanDirection,
     ScanMode,
     ScanPlan,
+    ScanSource,
     StripOrientation,
 )
 from oct_ui.infrastructure.config import AppConfig
@@ -38,6 +39,7 @@ class ScanInputs:
     prerun_um: float
     save_raw: bool
     envelope: EnvelopeMethod
+    source: ScanSource = ScanSource.DEFAULT
 
 
 class ScanPanel(QGroupBox):
@@ -66,8 +68,10 @@ class ScanPanel(QGroupBox):
             ui.comboEndMode,
             ui.comboDirection,
             ui.comboEnvelope,
+            ui.comboSource,
         ):
             combo.currentIndexChanged.connect(self._on_edited)
+        ui.comboMode.currentIndexChanged.connect(self._refill_source)
         for spin in (
             ui.spinStart,
             ui.spinEnd,
@@ -105,6 +109,7 @@ class ScanPanel(QGroupBox):
         self._fill(ui.comboEndMode, texts.get("end_mode_items", {}))
         self._fill(ui.comboDirection, texts.get("direction_items", {}))
         self._fill(ui.comboEnvelope, texts.get("envelope_items", {}))
+        self._fill(ui.comboSource, self._source_items())
         scan = config.section("scan")
         stage = config.section("stage")
         for spin in (ui.spinStart, ui.spinEnd):
@@ -126,6 +131,19 @@ class ScanPanel(QGroupBox):
         self._select(ui.comboEnvelope, scan.get("default_envelope", "lsq"))
         self.show_plan(None, [])
         self.reset_progress()
+
+    def _source_items(self) -> dict[str, str]:
+        """Labels of the signal sources for the current mode (pixel / strip differ)."""
+        texts = self._config.section("ui").get("scan_panel", {}) if self._config else {}
+        mode = self.ui.comboMode.currentData()
+        return texts.get(f"source_items_{mode}", texts.get("source_items_a_scan", {}))
+
+    def _refill_source(self, _index: int = 0) -> None:
+        """Relabel the source choices after a mode change and keep the selected source."""
+        combo = self.ui.comboSource
+        key = combo.currentData() or ScanSource.DEFAULT.value
+        self._fill(combo, self._source_items())
+        self._select(combo, key)
 
     @staticmethod
     def _select(combo: QComboBox, key: str) -> None:
@@ -150,6 +168,7 @@ class ScanPanel(QGroupBox):
             prerun_um=ui.spinPrerun.value(),
             save_raw=ui.checkSaveRaw.isChecked(),
             envelope=EnvelopeMethod(ui.comboEnvelope.currentData()),
+            source=ScanSource(ui.comboSource.currentData() or "default"),
         )
 
     def set_inputs(self, i: ScanInputs) -> None:
@@ -162,6 +181,7 @@ class ScanPanel(QGroupBox):
             ui.comboEndMode,
             ui.comboDirection,
             ui.comboEnvelope,
+            ui.comboSource,
             ui.spinStart,
             ui.spinEnd,
             ui.spinStep,
@@ -172,6 +192,8 @@ class ScanPanel(QGroupBox):
         ):
             w.blockSignals(True)
         self._select(ui.comboMode, i.mode.value)
+        self._fill(ui.comboSource, self._source_items())
+        self._select(ui.comboSource, i.source.value)
         self._select(ui.comboMethod, i.method.value)
         self._select(ui.comboEndMode, "end")
         self._end_mode = "end"
@@ -190,6 +212,7 @@ class ScanPanel(QGroupBox):
             ui.comboEndMode,
             ui.comboDirection,
             ui.comboEnvelope,
+            ui.comboSource,
             ui.spinStart,
             ui.spinEnd,
             ui.spinStep,

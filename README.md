@@ -10,6 +10,7 @@ timing data are stored, so a measurement can be re-evaluated later with another 
 
 ## Features
 
+- **ROI and signal source:** mark a rectangle (ROI) or the whole image in the live view and use it as the source of an A-scan (mean) or B-scan (lateral line), or keep the picked pixel / strip.
 - **Live view** with exposure, gain and ROI control, saturation indicator, pixel picker,
   line profile, B-scan strip, fringe-contrast tracker and an **automatic white-light fringe search**.
 - **Stage control** (MTS25-Z8 on a KDC101): homing, go-to, jog steps, continuous move while a key is
@@ -89,6 +90,8 @@ the level is set by `debug.level` in the configuration.
 4. In the scan panel choose A-scan or B-scan, start/end position, step and exposure. The plan shows
    frames, duration, velocity and warnings; **Start** (`Ctrl+Enter`) is disabled with a reason as long as
    the plan has errors.
+   For a signal from an area, draw an **ROI** in the Live tab (`ROI zeichnen` or `Ganzes Bild`) and
+   choose **Signalquelle** = ROI / Ganzes Bild in the scan panel.
 5. The result appears in the **A-Scan** / **B-Scan** tab: interferogram and envelope, markers,
    FWHM, group index, spectrum. Previous measurements are opened in the **Auswertung** tab, where
    correlation and processing can be re-run.

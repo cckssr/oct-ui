@@ -210,8 +210,8 @@
       "spinStripWidth@tooltip": "Über diese Breite wird quer zum Streifen gemittelt",
       "checkAutoLevels": "Auto-Skalierung",
       "checkAutoLevels@tooltip": "Helligkeitsbereich der Anzeige automatisch anpassen",
-      "checkSelectRoi": "ROI wählen",
-      "checkSelectRoi@tooltip": "Rechteck für den Kamera-ROI einblenden und verschieben",
+      "checkSelectRoi": "ROI zeichnen",
+      "checkSelectRoi@tooltip": "Rechteck für die ROI (Region of Interest) im Livebild einblenden; verschieben und an den Ecken aufziehen. Die ROI dient als Signalquelle für A-/B-Scans (Scan-Panel, „Signalquelle“) und kann mit „Übernehmen“ im Kamera-Panel auf die Kamera angewendet werden",
       "buttonClearPixel": "Pixel löschen",
       "buttonClearPixel@tooltip": "Gewähltes Pixel entfernen: stoppt die Fringe-Verfolgung (ein A-Scan braucht dann wieder ein Pixel)",
       "menu_clear_pixel": "Pixel löschen",
@@ -238,7 +238,14 @@
       "search_idle": "Pixel im Livebild wählen, dann „Interferenz suchen“.",
       "search_found_format": "Interferenz bei {position:.2f} µm gefunden ({delta:+.1f} µm zum Start, Signal/Rauschen {snr:.1f}).",
       "search_not_found_format": "Keine Interferenz im Bereich ±{range:.0f} µm gefunden.",
-      "search_aborted": "Suche abgebrochen."
+      "search_aborted": "Suche abgebrochen.",
+      "labelRoi": "ROI:",
+      "buttonRoiFull": "Ganzes Bild",
+      "buttonRoiFull@tooltip": "Das gesamte Bild als ROI markieren (z. B. für einen B-Scan über das ganze Bild)",
+      "buttonRoiClear": "ROI löschen",
+      "buttonRoiClear@tooltip": "Markierte ROI entfernen",
+      "roi_none": "Keine ROI markiert (Haken bei „ROI zeichnen“ setzen)",
+      "roi_format": "x = {x0}, y = {y0}, {w} × {h} px"
     },
     "scan_panel": {
       "self": "Scan",
@@ -323,7 +330,22 @@
       "phase_aborting": "Breche ab …",
       "phase_search_coarse": "Grobsuche …",
       "phase_search_fine": "Feinsuche …",
-      "phase_returning": "Fahre zum Maximum …"
+      "phase_returning": "Fahre zum Maximum …",
+      "labelSource": "Signalquelle",
+      "comboSource@tooltip": "Woher das Signal kommt: gewähltes Pixel bzw. Streifen (Livebild), die markierte ROI oder das ganze Bild. Bei ROI und ganzem Bild wird über die Fläche gemittelt; beim B-Scan liegt die Streifenrichtung wie im Livebild gewählt",
+      "source_items_a_scan": {
+        "default": "Pixel",
+        "roi": "ROI (Mittelwert)",
+        "full": "Ganzes Bild (Mittelwert)"
+      },
+      "source_items_b_scan": {
+        "default": "Streifen",
+        "roi": "ROI",
+        "full": "Ganzes Bild"
+      },
+      "source_roi_format": "ROI: x = {x0}, y = {y0}, {w} × {h} px",
+      "source_no_roi": "Keine ROI markiert (Livebild: „ROI zeichnen“)",
+      "source_full": "Ganzes Bild (gesamter Sensor, Bildrate niedrig)"
     },
     "a_scan_tab": {
       "labelZero": "Nullpunkt",
@@ -418,7 +440,8 @@
       "marker_format": "Δz = {dz:.2f} µm (z₁ = {z1:.2f}, z₂ = {z2:.2f} µm)",
       "marker_none": "Marker: –",
       "info_format": "{method}, Streifen {orientation} bei {center}, Breite {width} px",
-      "empty_text": "Noch keine Messung: im Scan-Panel einen B-Scan starten."
+      "empty_text": "Noch keine Messung: im Scan-Panel einen B-Scan starten.",
+      "info_roi_format": "{method}, ROI x = {x0}…{x1}, y = {y0}…{y1} px, Richtung {orientation}"
     },
     "analysis_tab": {
       "buttonOpen": "Messung öffnen …",
@@ -628,7 +651,8 @@
     "search_mark_stored": "Marke „{name}“ bei {position:.2f} µm gespeichert",
     "calibration_applied": "Kalibrierung übernommen: Sync-Offset {offset:.1f} µs, Längenskala {scale:.5f}",
     "calibration_no_peak": "Kalibrierung: kein deutlicher Envelope-Peak im Bereich gefunden ({detail})",
-    "calibration_no_fringes": "Kalibrierung: zu wenige Fringes für die Periodenmessung ({detail})"
+    "calibration_no_fringes": "Kalibrierung: zu wenige Fringes für die Periodenmessung ({detail})",
+    "err_missing_roi": "Keine ROI markiert: im Livebild „ROI zeichnen“ oder „Ganzes Bild“ wählen."
   },
   "scan": {
     "default_start_um": 1000.0,

@@ -50,6 +50,16 @@ message keys that the UI translates (`config.json` → `messages`).
   `a_scan_region_px` (5 px).
 - B-scan: a strip `strip_width` (8 px) wide through the whole sensor, horizontal or vertical,
   averaged across its short axis later.
+- **Signal source (`ScanSource`).** Besides the default pixel / strip, the signal can come from
+  the **marked ROI** or from the **whole image**. The camera ROI is then the legal (snapped)
+  rectangle around the region, so the frame rate follows its height; an ROI of 64 rows runs faster
+  than the full frame (165 fps), the whole image runs at 165 fps and therefore with a low velocity
+  for a given step. The collector crops each frame back to the exact region before reducing it
+  (A-scan: mean over the region; B-scan: mean across the short axis of the region, one value per
+  column along the chosen orientation), so the snapped margin never enters the signal. The
+  effective region is stored in the plan (`ScanPlan.region`) and gives the lateral origin of the
+  B-scan columns (`Measurement.lateral_start_px`). Without a marked ROI the planner reports
+  `err_missing_roi`.
 
 **Frame rate.** The camera model is `min(fps_cap, 1 / (row_time · (rows + overhead)))` with
 `row_time = 5.82 µs`, `overhead = 16 rows`, `fps_cap = 2000`: ≈ 165 fps for the full 1024-row

@@ -16,6 +16,7 @@ from oct_ui.core.models import (
     ScanMode,
     ScanPlan,
     ScanSettings,
+    ScanSource,
     StripOrientation,
     TriggerSettings,
 )
@@ -48,6 +49,8 @@ def settings_to_dict(s: ScanSettings) -> dict[str, Any]:
         "camera_roi": _roi_to_list(s.camera_roi),
         "save_raw": s.save_raw,
         "a_scan_region_px": s.a_scan_region_px,
+        "source": s.source.value,
+        "region": _roi_to_list(s.region),
     }
 
 
@@ -71,6 +74,8 @@ def settings_from_dict(d: dict[str, Any]) -> ScanSettings:
         camera_roi=_roi_from_list(d.get("camera_roi")),
         save_raw=bool(d.get("save_raw", False)),
         a_scan_region_px=int(d.get("a_scan_region_px", 5)),
+        source=ScanSource(d.get("source", "default")),
+        region=_roi_from_list(d.get("region")),
     )
 
 
@@ -98,6 +103,7 @@ def plan_to_dict(p: ScanPlan) -> dict[str, Any]:
         "contrast_factor": p.contrast_factor,
         "warnings": list(p.warnings),
         "errors": list(p.errors),
+        "region": _roi_to_list(p.region),
     }
 
 
@@ -119,6 +125,7 @@ def plan_from_dict(d: dict[str, Any], settings: ScanSettings) -> ScanPlan:
         contrast_factor=float(d["contrast_factor"]),
         warnings=tuple(d.get("warnings", ())),
         errors=tuple(d.get("errors", ())),
+        region=_roi_from_list(d.get("region")),
     )
 
 
