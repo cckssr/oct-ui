@@ -65,6 +65,8 @@ class Ui_DevicesPanel(object):
     # setupUi
 
     def retranslateUi(self, DevicesPanel):
-        pass
+        DevicesPanel.setTitle(QCoreApplication.translate("DevicesPanel", u"Ger\u00e4te", None))
+        self.labelCamera.setText(QCoreApplication.translate("DevicesPanel", u"Kamera", None))
+        self.labelStage.setText(QCoreApplication.translate("DevicesPanel", u"Stage", None))
     # retranslateUi
 

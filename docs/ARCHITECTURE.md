@@ -176,6 +176,12 @@ same object from a file and can re-evaluate it with other methods.
 - **Visual structure comes from Qt Designer.** The `.ui` files in `oct_ui/pyqt/` are the source of
   truth; `*_ui.py` are generated with `pyside6-uic` (`oct_ui/pyqt/pyuic.sh`) and never edited. pyqtgraph
   plots are promoted custom widgets. Python code only wires signals and applies state.
+- **German texts in Designer.** At run time `ui/i18n.py` applies the strings of `config.json` to the
+  forms, which therefore carry no text of their own. So that Qt Creator shows labels and buttons,
+  `oct_ui/pyqt/sync_texts.py` copies the same strings into the `.ui` properties (`pyuic.sh` runs it first,
+  a test keeps them in sync); `config.json` stays the source of truth and Designer edits of those
+  texts are overwritten. `python -m oct_ui.pyqt.preview <form> [--watch]` opens a single form without
+  controllers or devices.
 - **Window.** A tab widget in the centre, a left dock ("Steuerung": devices, camera, stage), a right
   dock ("Scan": scan panel), a toolbar and a status bar (camera fps, missed/dropped frames, state).
   Both docks are scrollable and collapsible; their minimum width comes from content so that the

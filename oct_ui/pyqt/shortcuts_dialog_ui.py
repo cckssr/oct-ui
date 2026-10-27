@@ -77,10 +77,12 @@ class Ui_ShortcutsDialog(object):
     # setupUi
 
     def retranslateUi(self, ShortcutsDialog):
+        ShortcutsDialog.setWindowTitle(QCoreApplication.translate("ShortcutsDialog", u"Tastenk\u00fcrzel", None))
+        self.labelIntro.setText(QCoreApplication.translate("ShortcutsDialog", u"Die Tastenk\u00fcrzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Eingabefeld den Fokus hat. Esc stoppt die Stage immer sofort.", None))
         ___qtablewidgetitem = self.tableShortcuts.horizontalHeaderItem(0)
         ___qtablewidgetitem.setText(QCoreApplication.translate("ShortcutsDialog", u"Funktion", None))
         ___qtablewidgetitem1 = self.tableShortcuts.horizontalHeaderItem(1)
         ___qtablewidgetitem1.setText(QCoreApplication.translate("ShortcutsDialog", u"Tastenk\u00fcrzel", None))
-        pass
+        self.buttonClose.setText(QCoreApplication.translate("ShortcutsDialog", u"Schlie\u00dfen", None))
     # retranslateUi
 

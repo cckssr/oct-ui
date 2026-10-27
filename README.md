@@ -128,7 +128,8 @@ kept next to the sources for reference and are not part of the repository.
 .venv/bin/pytest                           # core: unit, infrastructure: against mocks, ui: pytest-qt
 .venv/bin/ruff check . && .venv/bin/ruff format .
 .venv/bin/python -m oct_ui.ui.shortcuts > docs/SHORTCUTS.md && prettier --write docs/SHORTCUTS.md
-oct_ui/pyqt/pyuic.sh                       # regenerate *_ui.py after editing a Designer .ui file
+oct_ui/pyqt/pyuic.sh                       # after editing a Designer .ui file: copy the config texts into it, regenerate *_ui.py
+.venv/bin/python -m oct_ui.pyqt.preview main_window --watch   # show a .ui form alone (no logic, German texts); omit the name to list forms
 ```
 
 Conventions: user-visible texts are German and live in `oct_ui/config.json`; code, comments, docs,

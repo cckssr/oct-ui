@@ -51,6 +51,12 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
+       <property name="text">
+        <string>Messung öffnen …</string>
+       </property>
+       <property name="toolTip">
+        <string>HDF5-Messdatei laden</string>
+       </property>
       </widget>
      </item>
      <item>
@@ -157,196 +163,262 @@
         <string>Messung</string>
        </attribute>
        <layout class="QVBoxLayout" name="reviewLayout">
-       <property name="leftMargin">
-        <number>0</number>
-       </property>
-       <property name="topMargin">
-        <number>0</number>
-       </property>
-       <property name="rightMargin">
-        <number>0</number>
-       </property>
-       <property name="bottomMargin">
-        <number>0</number>
-       </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
         <item>
-     <widget class="QScrollArea" name="scrollSide">
-      <property name="widgetResizable">
-       <bool>true</bool>
-      </property>
-      <property name="frameShape">
-       <enum>QFrame::NoFrame</enum>
-      </property>
-      <widget class="QWidget" name="contentSide">
-      <layout class="QVBoxLayout" name="sideLayout">
-       <property name="leftMargin">
-        <number>2</number>
-       </property>
-       <property name="topMargin">
-        <number>2</number>
-       </property>
-       <property name="rightMargin">
-        <number>2</number>
-       </property>
-       <property name="bottomMargin">
-        <number>2</number>
-       </property>
-       <property name="spacing">
-        <number>4</number>
-       </property>
-       <item>
-        <widget class="QGroupBox" name="groupInfo">
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="checked">
-          <bool>true</bool>
-         </property>
-         <layout class="QVBoxLayout" name="infoLayout">
-          <property name="leftMargin">
-           <number>4</number>
+         <widget class="QScrollArea" name="scrollSide">
+          <property name="widgetResizable">
+           <bool>true</bool>
           </property>
-          <property name="topMargin">
-           <number>4</number>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
           </property>
-          <property name="rightMargin">
-           <number>4</number>
-          </property>
-          <property name="bottomMargin">
-           <number>4</number>
-          </property>
-          <property name="spacing">
-           <number>4</number>
-          </property>
-          <item>
-           <widget class="QPlainTextEdit" name="textInfo">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>150</height>
-             </size>
+          <widget class="QWidget" name="contentSide">
+           <layout class="QVBoxLayout" name="sideLayout">
+            <property name="leftMargin">
+             <number>2</number>
             </property>
-            <property name="readOnly">
-             <bool>true</bool>
+            <property name="topMargin">
+             <number>2</number>
             </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupReprocess">
-         <layout class="QGridLayout" name="reprocessLayout">
-          <property name="leftMargin">
-           <number>4</number>
-          </property>
-          <property name="topMargin">
-           <number>4</number>
-          </property>
-          <property name="rightMargin">
-           <number>4</number>
-          </property>
-          <property name="bottomMargin">
-           <number>4</number>
-          </property>
-          <property name="spacing">
-           <number>4</number>
-          </property>
-          <item row="0" column="0">
-           <widget class="QLabel" name="labelCorrelation"/>
-          </item>
-          <item row="0" column="1">
-           <widget class="QComboBox" name="comboCorrelation"/>
-          </item>
-          <item row="1" column="0">
-           <widget class="QLabel" name="labelEnvelope"/>
-          </item>
-          <item row="1" column="1">
-           <widget class="QComboBox" name="comboEnvelope"/>
-          </item>
-          <item row="2" column="0">
-           <widget class="QLabel" name="labelSyncOffset"/>
-          </item>
-          <item row="2" column="1">
-           <widget class="QDoubleSpinBox" name="spinSyncOffset">
-            <property name="minimum">
-             <double>-50000</double>
+            <property name="rightMargin">
+             <number>2</number>
             </property>
-            <property name="maximum">
-             <double>50000</double>
+            <property name="bottomMargin">
+             <number>2</number>
             </property>
-            <property name="value">
-             <double>0</double>
+            <property name="spacing">
+             <number>4</number>
             </property>
-            <property name="decimals">
-             <number>1</number>
-            </property>
-            <property name="singleStep">
-             <double>10.0</double>
-            </property>
-            <property name="keyboardTracking">
-             <bool>false</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="3" column="0" colspan="2">
-           <widget class="QPushButton" name="buttonRecompute"/>
-          </item>
-          <item row="4" column="0" colspan="2">
-           <widget class="QPushButton" name="buttonSaveResult"/>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupExport">
-         <layout class="QGridLayout" name="exportLayout">
-          <property name="leftMargin">
-           <number>4</number>
-          </property>
-          <property name="topMargin">
-           <number>4</number>
-          </property>
-          <property name="rightMargin">
-           <number>4</number>
-          </property>
-          <property name="bottomMargin">
-           <number>4</number>
-          </property>
-          <property name="spacing">
-           <number>4</number>
-          </property>
-          <item row="0" column="0">
-           <widget class="QPushButton" name="buttonExportCsv"/>
-          </item>
-          <item row="0" column="1">
-           <widget class="QPushButton" name="buttonExportPng"/>
-          </item>
-          <item row="1" column="0">
-           <widget class="QPushButton" name="buttonExportTiff"/>
-          </item>
-          <item row="1" column="1">
-           <widget class="QPushButton" name="buttonExportOme"/>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <spacer name="spacerSide">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-      </layout>
-      </widget>
-     </widget>
+            <item>
+             <widget class="QGroupBox" name="groupInfo">
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+              <property name="title">
+               <string>Messung</string>
+              </property>
+              <layout class="QVBoxLayout" name="infoLayout">
+               <property name="leftMargin">
+                <number>4</number>
+               </property>
+               <property name="topMargin">
+                <number>4</number>
+               </property>
+               <property name="rightMargin">
+                <number>4</number>
+               </property>
+               <property name="bottomMargin">
+                <number>4</number>
+               </property>
+               <property name="spacing">
+                <number>4</number>
+               </property>
+               <item>
+                <widget class="QPlainTextEdit" name="textInfo">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>150</height>
+                  </size>
+                 </property>
+                 <property name="readOnly">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupReprocess">
+              <property name="title">
+               <string>Neu berechnen</string>
+              </property>
+              <layout class="QGridLayout" name="reprocessLayout">
+               <property name="leftMargin">
+                <number>4</number>
+               </property>
+               <property name="topMargin">
+                <number>4</number>
+               </property>
+               <property name="rightMargin">
+                <number>4</number>
+               </property>
+               <property name="bottomMargin">
+                <number>4</number>
+               </property>
+               <property name="spacing">
+                <number>4</number>
+               </property>
+               <item row="0" column="0">
+                <widget class="QLabel" name="labelCorrelation">
+                 <property name="text">
+                  <string>Korrelation</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QComboBox" name="comboCorrelation"/>
+               </item>
+               <item row="1" column="0">
+                <widget class="QLabel" name="labelEnvelope">
+                 <property name="text">
+                  <string>Envelope</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QComboBox" name="comboEnvelope"/>
+               </item>
+               <item row="2" column="0">
+                <widget class="QLabel" name="labelSyncOffset">
+                 <property name="text">
+                  <string>Sync-Offset</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QDoubleSpinBox" name="spinSyncOffset">
+                 <property name="minimum">
+                  <double>-50000</double>
+                 </property>
+                 <property name="maximum">
+                  <double>50000</double>
+                 </property>
+                 <property name="value">
+                  <double>0</double>
+                 </property>
+                 <property name="decimals">
+                  <number>1</number>
+                 </property>
+                 <property name="singleStep">
+                  <double>10.0</double>
+                 </property>
+                 <property name="keyboardTracking">
+                  <bool>false</bool>
+                 </property>
+                 <property name="suffix">
+                  <string> µs</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>Zeitkorrektur der Kamerazeitstempel (nur Zeitstempel-Methode)</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0" colspan="2">
+                <widget class="QPushButton" name="buttonRecompute">
+                 <property name="text">
+                  <string>Neu berechnen</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="0" colspan="2">
+                <widget class="QPushButton" name="buttonSaveResult">
+                 <property name="text">
+                  <string>Ergebnis in Datei speichern</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>Überschreibt Positionen und Verarbeitung (/axis, /processed) in der Messdatei; Rohdaten bleiben unverändert</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupExport">
+              <property name="title">
+               <string>Export</string>
+              </property>
+              <layout class="QGridLayout" name="exportLayout">
+               <property name="leftMargin">
+                <number>4</number>
+               </property>
+               <property name="topMargin">
+                <number>4</number>
+               </property>
+               <property name="rightMargin">
+                <number>4</number>
+               </property>
+               <property name="bottomMargin">
+                <number>4</number>
+               </property>
+               <property name="spacing">
+                <number>4</number>
+               </property>
+               <item row="0" column="0">
+                <widget class="QPushButton" name="buttonExportCsv">
+                 <property name="text">
+                  <string>CSV …</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>A-Scan: z, Rohsignal und Envelope</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QPushButton" name="buttonExportPng">
+                 <property name="text">
+                  <string>PNG …</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>B-Scan als Bild</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QPushButton" name="buttonExportTiff">
+                 <property name="text">
+                  <string>TIFF …</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>B-Scan als TIFF</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QPushButton" name="buttonExportOme">
+                 <property name="text">
+                  <string>OME-TIFF …</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>B-Scan als OME-TIFF mit Kalibrierung</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <spacer name="spacerSide">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+         </widget>
         </item>
        </layout>
       </widget>
@@ -355,18 +427,18 @@
         <string>Werkzeuge</string>
        </attribute>
        <layout class="QVBoxLayout" name="toolsLayout">
-       <property name="leftMargin">
-        <number>0</number>
-       </property>
-       <property name="topMargin">
-        <number>0</number>
-       </property>
-       <property name="rightMargin">
-        <number>0</number>
-       </property>
-       <property name="bottomMargin">
-        <number>0</number>
-       </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
        </layout>
       </widget>
      </widget>

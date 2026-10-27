@@ -44,13 +44,21 @@
       <number>8</number>
      </property>
      <item>
-      <widget class="QLabel" name="labelZero"/>
+      <widget class="QLabel" name="labelZero">
+       <property name="text">
+        <string>Nullpunkt</string>
+       </property>
+      </widget>
      </item>
      <item>
       <widget class="QComboBox" name="comboZero"/>
      </item>
      <item>
-      <widget class="QCheckBox" name="checkLog"/>
+      <widget class="QCheckBox" name="checkLog">
+       <property name="text">
+        <string>Logarithmisch (dB)</string>
+       </property>
+      </widget>
      </item>
      <item>
       <spacer name="spacerTop">
@@ -105,6 +113,9 @@
         </property>
         <item>
          <widget class="QGroupBox" name="groupPeaks">
+          <property name="title">
+           <string>Peaks</string>
+          </property>
           <layout class="QVBoxLayout" name="peaksLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -129,6 +140,9 @@
         </item>
         <item>
          <widget class="QGroupBox" name="groupQuality">
+          <property name="title">
+           <string>Qualität</string>
+          </property>
           <layout class="QGridLayout" name="qualityLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -146,7 +160,11 @@
             <number>4</number>
            </property>
            <item row="0" column="0">
-            <widget class="QLabel" name="labelQualityMethod"/>
+            <widget class="QLabel" name="labelQualityMethod">
+             <property name="text">
+              <string>Methode</string>
+             </property>
+            </widget>
            </item>
            <item row="0" column="1">
             <widget class="QLabel" name="valueQualityMethod">
@@ -159,7 +177,11 @@
             </widget>
            </item>
            <item row="1" column="0">
-            <widget class="QLabel" name="labelQualityMissed"/>
+            <widget class="QLabel" name="labelQualityMissed">
+             <property name="text">
+              <string>Verpasste Bilder</string>
+             </property>
+            </widget>
            </item>
            <item row="1" column="1">
             <widget class="QLabel" name="valueQualityMissed">
@@ -169,7 +191,11 @@
             </widget>
            </item>
            <item row="2" column="0">
-            <widget class="QLabel" name="labelQualityRipple"/>
+            <widget class="QLabel" name="labelQualityRipple">
+             <property name="text">
+              <string>Geschwindigkeits-Welligkeit</string>
+             </property>
+            </widget>
            </item>
            <item row="2" column="1">
             <widget class="QLabel" name="valueQualityRipple">
@@ -179,7 +205,11 @@
             </widget>
            </item>
            <item row="3" column="0">
-            <widget class="QLabel" name="labelQualityResidual"/>
+            <widget class="QLabel" name="labelQualityResidual">
+             <property name="text">
+              <string>Positionsresiduum (RMS)</string>
+             </property>
+            </widget>
            </item>
            <item row="3" column="1">
             <widget class="QLabel" name="valueQualityResidual">
@@ -189,7 +219,11 @@
             </widget>
            </item>
            <item row="4" column="0">
-            <widget class="QLabel" name="labelQualityNotes"/>
+            <widget class="QLabel" name="labelQualityNotes">
+             <property name="text">
+              <string>Hinweise</string>
+             </property>
+            </widget>
            </item>
            <item row="4" column="1">
             <widget class="QLabel" name="valueQualityNotes">
@@ -206,6 +240,9 @@
         </item>
         <item>
          <widget class="QGroupBox" name="groupMarkers">
+          <property name="title">
+           <string>Marker</string>
+          </property>
           <layout class="QGridLayout" name="markersLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -223,7 +260,11 @@
             <number>4</number>
            </property>
            <item row="0" column="0">
-            <widget class="QLabel" name="labelMarker1"/>
+            <widget class="QLabel" name="labelMarker1">
+             <property name="text">
+              <string>Marker 1</string>
+             </property>
+            </widget>
            </item>
            <item row="0" column="1">
             <widget class="QLabel" name="valueMarker1">
@@ -233,7 +274,11 @@
             </widget>
            </item>
            <item row="1" column="0">
-            <widget class="QLabel" name="labelMarker2"/>
+            <widget class="QLabel" name="labelMarker2">
+             <property name="text">
+              <string>Marker 2</string>
+             </property>
+            </widget>
            </item>
            <item row="1" column="1">
             <widget class="QLabel" name="valueMarker2">
@@ -243,7 +288,11 @@
             </widget>
            </item>
            <item row="2" column="0">
-            <widget class="QCheckBox" name="checkMarker3"/>
+            <widget class="QCheckBox" name="checkMarker3">
+             <property name="text">
+              <string>Marker 3</string>
+             </property>
+            </widget>
            </item>
            <item row="2" column="1">
             <widget class="QLabel" name="valueMarker3">
@@ -253,7 +302,11 @@
             </widget>
            </item>
            <item row="3" column="0">
-            <widget class="QLabel" name="labelDelta12"/>
+            <widget class="QLabel" name="labelDelta12">
+             <property name="text">
+              <string>Δz 1–2</string>
+             </property>
+            </widget>
            </item>
            <item row="3" column="1">
             <widget class="QLabel" name="valueDelta12">
@@ -263,7 +316,11 @@
             </widget>
            </item>
            <item row="4" column="0">
-            <widget class="QLabel" name="labelDelta23"/>
+            <widget class="QLabel" name="labelDelta23">
+             <property name="text">
+              <string>Δz 2–3</string>
+             </property>
+            </widget>
            </item>
            <item row="4" column="1">
             <widget class="QLabel" name="valueDelta23">
@@ -273,7 +330,11 @@
             </widget>
            </item>
            <item row="5" column="0">
-            <widget class="QLabel" name="labelGroupIndex"/>
+            <widget class="QLabel" name="labelGroupIndex">
+             <property name="text">
+              <string>Gruppenindex n_G</string>
+             </property>
+            </widget>
            </item>
            <item row="5" column="1">
             <widget class="QDoubleSpinBox" name="spinGroupIndex">
@@ -295,10 +356,17 @@
              <property name="keyboardTracking">
               <bool>false</bool>
              </property>
+             <property name="toolTip">
+              <string>Zur Umrechnung der optischen Dicke (Stage-Weg) in die geometrische Dicke</string>
+             </property>
             </widget>
            </item>
            <item row="6" column="0">
-            <widget class="QLabel" name="labelGeometric"/>
+            <widget class="QLabel" name="labelGeometric">
+             <property name="text">
+              <string>Geometrisch 1–2</string>
+             </property>
+            </widget>
            </item>
            <item row="6" column="1">
             <widget class="QLabel" name="valueGeometric">
@@ -312,6 +380,9 @@
         </item>
         <item>
          <widget class="QGroupBox" name="groupGroupIndex">
+          <property name="title">
+           <string>Gruppenindex-Rechner</string>
+          </property>
           <layout class="QGridLayout" name="indexLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -329,7 +400,11 @@
             <number>4</number>
            </property>
            <item row="0" column="0">
-            <widget class="QLabel" name="labelOptical"/>
+            <widget class="QLabel" name="labelOptical">
+             <property name="text">
+              <string>Optische Dicke z_G</string>
+             </property>
+            </widget>
            </item>
            <item row="0" column="1">
             <widget class="QDoubleSpinBox" name="spinOptical">
@@ -351,13 +426,27 @@
              <property name="keyboardTracking">
               <bool>false</bool>
              </property>
+             <property name="suffix">
+              <string> µm</string>
+             </property>
             </widget>
            </item>
            <item row="1" column="0" colspan="2">
-            <widget class="QPushButton" name="buttonFromMarkers"/>
+            <widget class="QPushButton" name="buttonFromMarkers">
+             <property name="text">
+              <string>aus Markern</string>
+             </property>
+            </widget>
            </item>
            <item row="2" column="0">
-            <widget class="QLabel" name="labelMechanical"/>
+            <widget class="QLabel" name="labelMechanical">
+             <property name="text">
+              <string>Mech. Dicke s_G</string>
+             </property>
+             <property name="toolTip">
+              <string>Mechanische Dicke s_G</string>
+             </property>
+            </widget>
            </item>
            <item row="2" column="1">
             <widget class="QDoubleSpinBox" name="spinMechanical">
@@ -379,10 +468,17 @@
              <property name="keyboardTracking">
               <bool>false</bool>
              </property>
+             <property name="suffix">
+              <string> µm</string>
+             </property>
             </widget>
            </item>
            <item row="3" column="0">
-            <widget class="QLabel" name="labelNg66"/>
+            <widget class="QLabel" name="labelNg66">
+             <property name="text">
+              <string>n_G (Gl. 66)</string>
+             </property>
+            </widget>
            </item>
            <item row="3" column="1">
             <widget class="QLabel" name="valueNg66">
@@ -392,7 +488,11 @@
             </widget>
            </item>
            <item row="4" column="0">
-            <widget class="QLabel" name="labelOuter"/>
+            <widget class="QLabel" name="labelOuter">
+             <property name="text">
+              <string>Abstand z₁</string>
+             </property>
+            </widget>
            </item>
            <item row="4" column="1">
             <widget class="QDoubleSpinBox" name="spinOuter">
@@ -414,10 +514,20 @@
              <property name="keyboardTracking">
               <bool>false</bool>
              </property>
+             <property name="suffix">
+              <string> µm</string>
+             </property>
+             <property name="toolTip">
+              <string>Abstand der äußeren Grenzflächen (Stage-Weg)</string>
+             </property>
             </widget>
            </item>
            <item row="5" column="0">
-            <widget class="QLabel" name="labelAir"/>
+            <widget class="QLabel" name="labelAir">
+             <property name="text">
+              <string>Luftspalt z_A</string>
+             </property>
+            </widget>
            </item>
            <item row="5" column="1">
             <widget class="QDoubleSpinBox" name="spinAir">
@@ -439,10 +549,17 @@
              <property name="keyboardTracking">
               <bool>false</bool>
              </property>
+             <property name="suffix">
+              <string> µm</string>
+             </property>
             </widget>
            </item>
            <item row="6" column="0">
-            <widget class="QLabel" name="labelNg67"/>
+            <widget class="QLabel" name="labelNg67">
+             <property name="text">
+              <string>n_G (Gl. 67)</string>
+             </property>
+            </widget>
            </item>
            <item row="6" column="1">
             <widget class="QLabel" name="valueNg67">
@@ -452,13 +569,23 @@
             </widget>
            </item>
            <item row="7" column="0" colspan="2">
-            <widget class="QPushButton" name="buttonApplyIndex"/>
+            <widget class="QPushButton" name="buttonApplyIndex">
+             <property name="text">
+              <string>Übernehmen</string>
+             </property>
+             <property name="toolTip">
+              <string>Gruppenindex aus Gl. 66 als n_G für die Marker verwenden</string>
+             </property>
+            </widget>
            </item>
           </layout>
          </widget>
         </item>
         <item>
          <widget class="QGroupBox" name="groupFringe">
+          <property name="title">
+           <string>Wellenlänge aus Streifenzahl</string>
+          </property>
           <layout class="QGridLayout" name="fringeLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -476,7 +603,11 @@
             <number>4</number>
            </property>
            <item row="0" column="0">
-            <widget class="QLabel" name="labelFringes"/>
+            <widget class="QLabel" name="labelFringes">
+             <property name="text">
+              <string>Streifen N</string>
+             </property>
+            </widget>
            </item>
            <item row="0" column="1">
             <widget class="QDoubleSpinBox" name="spinFringes">
@@ -501,7 +632,11 @@
             </widget>
            </item>
            <item row="1" column="0">
-            <widget class="QLabel" name="labelWavelength"/>
+            <widget class="QLabel" name="labelWavelength">
+             <property name="text">
+              <string>λ = 2 Δz / N</string>
+             </property>
+            </widget>
            </item>
            <item row="1" column="1">
             <widget class="QLabel" name="valueWavelength">
@@ -515,6 +650,9 @@
         </item>
         <item>
          <widget class="QGroupBox" name="groupSpectrum">
+          <property name="title">
+           <string>Spektrum</string>
+          </property>
           <layout class="QGridLayout" name="spectrumLayout">
            <property name="leftMargin">
             <number>4</number>
@@ -532,7 +670,11 @@
             <number>4</number>
            </property>
            <item row="0" column="0">
-            <widget class="QLabel" name="labelCentroid"/>
+            <widget class="QLabel" name="labelCentroid">
+             <property name="text">
+              <string>Schwerpunkt λ₀</string>
+             </property>
+            </widget>
            </item>
            <item row="0" column="1">
             <widget class="QLabel" name="valueCentroid">
@@ -542,7 +684,11 @@
             </widget>
            </item>
            <item row="1" column="0">
-            <widget class="QLabel" name="labelBandwidth"/>
+            <widget class="QLabel" name="labelBandwidth">
+             <property name="text">
+              <string>Bandbreite Δλ (FWHM)</string>
+             </property>
+            </widget>
            </item>
            <item row="1" column="1">
             <widget class="QLabel" name="valueBandwidth">
@@ -552,7 +698,11 @@
             </widget>
            </item>
            <item row="2" column="0">
-            <widget class="QLabel" name="labelLcTheory"/>
+            <widget class="QLabel" name="labelLcTheory">
+             <property name="text">
+              <string>l_c theoretisch</string>
+             </property>
+            </widget>
            </item>
            <item row="2" column="1">
             <widget class="QLabel" name="valueLcTheory">
@@ -562,7 +712,11 @@
             </widget>
            </item>
            <item row="3" column="0">
-            <widget class="QLabel" name="labelLcMeasured"/>
+            <widget class="QLabel" name="labelLcMeasured">
+             <property name="text">
+              <string>l_c gemessen</string>
+             </property>
+            </widget>
            </item>
            <item row="3" column="1">
             <widget class="QLabel" name="valueLcMeasured">

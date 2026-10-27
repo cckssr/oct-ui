@@ -44,10 +44,21 @@
       <number>8</number>
      </property>
      <item>
-      <widget class="QCheckBox" name="checkLog"/>
+      <widget class="QCheckBox" name="checkLog">
+       <property name="text">
+        <string>Logarithmisch (dB)</string>
+       </property>
+      </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="buttonAutoLevels"/>
+      <widget class="QPushButton" name="buttonAutoLevels">
+       <property name="text">
+        <string>Auto-Skalierung</string>
+       </property>
+       <property name="toolTip">
+        <string>Helligkeitsbereich neu bestimmen (linear: 0 bis 99,5 %-Perzentil, logarithmisch: oberste 60 dB)</string>
+       </property>
+      </widget>
      </item>
      <item>
       <spacer name="spacerTop">
@@ -99,16 +110,32 @@
       <number>4</number>
      </property>
      <item row="0" column="0">
-      <widget class="QPushButton" name="buttonExportPng"/>
+      <widget class="QPushButton" name="buttonExportPng">
+       <property name="text">
+        <string>PNG …</string>
+       </property>
+      </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QPushButton" name="buttonExportTiff"/>
+      <widget class="QPushButton" name="buttonExportTiff">
+       <property name="text">
+        <string>TIFF …</string>
+       </property>
+      </widget>
      </item>
      <item row="1" column="0">
-      <widget class="QPushButton" name="buttonExportOme"/>
+      <widget class="QPushButton" name="buttonExportOme">
+       <property name="text">
+        <string>OME-TIFF …</string>
+       </property>
+      </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QPushButton" name="buttonOpenAnalysis"/>
+      <widget class="QPushButton" name="buttonOpenAnalysis">
+       <property name="text">
+        <string>In Auswertung öffnen</string>
+       </property>
+      </widget>
      </item>
      <item row="0" column="2">
       <spacer name="spacerBottom">

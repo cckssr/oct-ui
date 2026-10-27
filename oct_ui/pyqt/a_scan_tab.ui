@@ -54,10 +54,21 @@
       <number>8</number>
      </property>
      <item>
-      <widget class="QPushButton" name="buttonExportCsv"/>
+      <widget class="QPushButton" name="buttonExportCsv">
+       <property name="text">
+        <string>CSV exportieren …</string>
+       </property>
+       <property name="toolTip">
+        <string>Exportiert z, Rohsignal und Envelope der gültigen Bilder</string>
+       </property>
+      </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="buttonOpenAnalysis"/>
+      <widget class="QPushButton" name="buttonOpenAnalysis">
+       <property name="text">
+        <string>In Auswertung öffnen</string>
+       </property>
+      </widget>
      </item>
      <item>
       <spacer name="spacerBottom">

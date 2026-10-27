@@ -68,6 +68,11 @@ class Ui_AScanTab(object):
     # setupUi
 
     def retranslateUi(self, AScanTab):
+        self.buttonExportCsv.setText(QCoreApplication.translate("AScanTab", u"CSV exportieren \u2026", None))
+#if QT_CONFIG(tooltip)
+        self.buttonExportCsv.setToolTip(QCoreApplication.translate("AScanTab", u"Exportiert z, Rohsignal und Envelope der g\u00fcltigen Bilder", None))
+#endif // QT_CONFIG(tooltip)
+        self.buttonOpenAnalysis.setText(QCoreApplication.translate("AScanTab", u"In Auswertung \u00f6ffnen", None))
         pass
     # retranslateUi
 

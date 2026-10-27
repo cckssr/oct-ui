@@ -106,6 +106,15 @@ class Ui_BScanTab(object):
     # setupUi
 
     def retranslateUi(self, BScanTab):
+        self.checkLog.setText(QCoreApplication.translate("BScanTab", u"Logarithmisch (dB)", None))
+        self.buttonAutoLevels.setText(QCoreApplication.translate("BScanTab", u"Auto-Skalierung", None))
+#if QT_CONFIG(tooltip)
+        self.buttonAutoLevels.setToolTip(QCoreApplication.translate("BScanTab", u"Helligkeitsbereich neu bestimmen (linear: 0 bis 99,5 %-Perzentil, logarithmisch: oberste 60 dB)", None))
+#endif // QT_CONFIG(tooltip)
+        self.buttonExportPng.setText(QCoreApplication.translate("BScanTab", u"PNG \u2026", None))
+        self.buttonExportTiff.setText(QCoreApplication.translate("BScanTab", u"TIFF \u2026", None))
+        self.buttonExportOme.setText(QCoreApplication.translate("BScanTab", u"OME-TIFF \u2026", None))
+        self.buttonOpenAnalysis.setText(QCoreApplication.translate("BScanTab", u"In Auswertung \u00f6ffnen", None))
         pass
     # retranslateUi
 

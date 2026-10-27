@@ -10,6 +10,9 @@
     <height>760</height>
    </rect>
   </property>
+  <property name="title">
+   <string>Scan</string>
+  </property>
   <layout class="QGridLayout" name="gridLayout">
    <property name="leftMargin">
     <number>6</number>
@@ -27,25 +30,49 @@
     <number>4</number>
    </property>
    <item row="0" column="0">
-    <widget class="QLabel" name="labelMode"/>
+    <widget class="QLabel" name="labelMode">
+     <property name="text">
+      <string>Modus</string>
+     </property>
+    </widget>
    </item>
    <item row="0" column="1" colspan="3">
     <widget class="QComboBox" name="comboMode"/>
    </item>
    <item row="1" column="0">
-    <widget class="QLabel" name="labelSource"/>
+    <widget class="QLabel" name="labelSource">
+     <property name="text">
+      <string>Signalquelle</string>
+     </property>
+    </widget>
    </item>
    <item row="1" column="1" colspan="3">
-    <widget class="QComboBox" name="comboSource"/>
+    <widget class="QComboBox" name="comboSource">
+     <property name="toolTip">
+      <string>Woher das Signal kommt: gewähltes Pixel bzw. Streifen (Livebild), die markierte ROI oder das ganze Bild. Bei ROI und ganzem Bild wird über die Fläche gemittelt; beim B-Scan liegt die Streifenrichtung wie im Livebild gewählt</string>
+     </property>
+    </widget>
    </item>
    <item row="2" column="0">
-    <widget class="QLabel" name="labelMethod"/>
+    <widget class="QLabel" name="labelMethod">
+     <property name="text">
+      <string>Korrelation</string>
+     </property>
+    </widget>
    </item>
    <item row="2" column="1" colspan="3">
-    <widget class="QComboBox" name="comboMethod"/>
+    <widget class="QComboBox" name="comboMethod">
+     <property name="toolTip">
+      <string>Zuordnung der Bilder zur Stage-Position: Zeitstempel (Kamera- und Stage-Zeit), Hardware-Trigger (KDC101-Pulse lösen die Kamera aus) oder Nominal (wie die Original-Software)</string>
+     </property>
+    </widget>
    </item>
    <item row="3" column="0">
-    <widget class="QLabel" name="labelStart"/>
+    <widget class="QLabel" name="labelStart">
+     <property name="text">
+      <string>Start</string>
+     </property>
+    </widget>
    </item>
    <item row="3" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStart">
@@ -67,13 +94,30 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> µm</string>
+     </property>
+     <property name="toolTip">
+      <string>Untere Grenze des Scanbereichs (Stage-Position); bei Richtung rückwärts fährt der Scan von Ende nach Start</string>
+     </property>
     </widget>
    </item>
    <item row="4" column="0" colspan="4">
-    <widget class="QPushButton" name="buttonStartFromStage"/>
+    <widget class="QPushButton" name="buttonStartFromStage">
+     <property name="text">
+      <string>Aktuelle Position übernehmen</string>
+     </property>
+     <property name="toolTip">
+      <string>Aktuelle Stage-Position als Start eintragen</string>
+     </property>
+    </widget>
    </item>
    <item row="5" column="0">
-    <widget class="QComboBox" name="comboEndMode"/>
+    <widget class="QComboBox" name="comboEndMode">
+     <property name="toolTip">
+      <string>Obere Grenze direkt angeben oder als Tiefe ab Start</string>
+     </property>
+    </widget>
    </item>
    <item row="5" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinEnd">
@@ -95,16 +139,27 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> µm</string>
+     </property>
     </widget>
    </item>
    <item row="6" column="0">
-    <widget class="QLabel" name="labelDirection"/>
+    <widget class="QLabel" name="labelDirection">
+     <property name="text">
+      <string>Richtung</string>
+     </property>
+    </widget>
    </item>
    <item row="6" column="1" colspan="3">
     <widget class="QComboBox" name="comboDirection"/>
    </item>
    <item row="7" column="0">
-    <widget class="QLabel" name="labelStep"/>
+    <widget class="QLabel" name="labelStep">
+     <property name="text">
+      <string>Schrittweite</string>
+     </property>
+    </widget>
    </item>
    <item row="7" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStep">
@@ -126,6 +181,12 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> nm</string>
+     </property>
+     <property name="toolTip">
+      <string>Abstand der Bilder in Stage-Verschiebung; beim Hardware-Trigger ein ganzzahliges Vielfaches von 29,15 nm</string>
+     </property>
     </widget>
    </item>
    <item row="8" column="0" colspan="4">
@@ -136,7 +197,11 @@
     </widget>
    </item>
    <item row="9" column="0">
-    <widget class="QLabel" name="labelExposure"/>
+    <widget class="QLabel" name="labelExposure">
+     <property name="text">
+      <string>Belichtung</string>
+     </property>
+    </widget>
    </item>
    <item row="9" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinExposure">
@@ -158,10 +223,17 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> ms</string>
+     </property>
     </widget>
    </item>
    <item row="10" column="0">
-    <widget class="QLabel" name="labelWavelength"/>
+    <widget class="QLabel" name="labelWavelength">
+     <property name="text">
+      <string>Mittenwellenlänge</string>
+     </property>
+    </widget>
    </item>
    <item row="10" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinWavelength">
@@ -183,10 +255,17 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> nm</string>
+     </property>
     </widget>
    </item>
    <item row="11" column="0">
-    <widget class="QLabel" name="labelPrerun"/>
+    <widget class="QLabel" name="labelPrerun">
+     <property name="text">
+      <string>Vor-/Nachlauf</string>
+     </property>
+    </widget>
    </item>
    <item row="11" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinPrerun">
@@ -208,16 +287,33 @@
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
+     <property name="suffix">
+      <string> µm</string>
+     </property>
+     <property name="toolTip">
+      <string>Zusätzlicher Verfahrweg vor Start und nach Ende (Beschleunigung, Spiel)</string>
+     </property>
     </widget>
    </item>
    <item row="12" column="0">
-    <widget class="QLabel" name="labelEnvelope"/>
+    <widget class="QLabel" name="labelEnvelope">
+     <property name="text">
+      <string>Envelope</string>
+     </property>
+    </widget>
    </item>
    <item row="12" column="1" colspan="3">
     <widget class="QComboBox" name="comboEnvelope"/>
    </item>
    <item row="13" column="0" colspan="4">
-    <widget class="QCheckBox" name="checkSaveRaw"/>
+    <widget class="QCheckBox" name="checkSaveRaw">
+     <property name="text">
+      <string>Rohbilder speichern</string>
+     </property>
+     <property name="toolTip">
+      <string>Alle Kamerabilder in der Datei speichern (große Dateien); sonst nur das reduzierte Signal</string>
+     </property>
+    </widget>
    </item>
    <item row="14" column="0" colspan="4">
     <widget class="QLabel" name="valueSource">
@@ -234,7 +330,11 @@
     </widget>
    </item>
    <item row="16" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanVelocity"/>
+    <widget class="QLabel" name="labelPlanVelocity">
+     <property name="text">
+      <string>Geschwindigkeit</string>
+     </property>
+    </widget>
    </item>
    <item row="16" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanVelocity">
@@ -244,7 +344,11 @@
     </widget>
    </item>
    <item row="17" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanFps"/>
+    <widget class="QLabel" name="labelPlanFps">
+     <property name="text">
+      <string>Bildrate</string>
+     </property>
+    </widget>
    </item>
    <item row="17" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFps">
@@ -254,7 +358,11 @@
     </widget>
    </item>
    <item row="18" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanFrames"/>
+    <widget class="QLabel" name="labelPlanFrames">
+     <property name="text">
+      <string>Bilder</string>
+     </property>
+    </widget>
    </item>
    <item row="18" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFrames">
@@ -264,7 +372,11 @@
     </widget>
    </item>
    <item row="19" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanDuration"/>
+    <widget class="QLabel" name="labelPlanDuration">
+     <property name="text">
+      <string>Dauer</string>
+     </property>
+    </widget>
    </item>
    <item row="19" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanDuration">
@@ -274,7 +386,11 @@
     </widget>
    </item>
    <item row="20" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanSize"/>
+    <widget class="QLabel" name="labelPlanSize">
+     <property name="text">
+      <string>Datenmenge</string>
+     </property>
+    </widget>
    </item>
    <item row="20" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanSize">
@@ -284,7 +400,11 @@
     </widget>
    </item>
    <item row="21" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanPhase"/>
+    <widget class="QLabel" name="labelPlanPhase">
+     <property name="text">
+      <string>Phasenschritt</string>
+     </property>
+    </widget>
    </item>
    <item row="21" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanPhase">
@@ -294,7 +414,11 @@
     </widget>
    </item>
    <item row="22" column="0" colspan="2">
-    <widget class="QLabel" name="labelPlanContrast"/>
+    <widget class="QLabel" name="labelPlanContrast">
+     <property name="text">
+      <string>Kontrastfaktor</string>
+     </property>
+    </widget>
    </item>
    <item row="22" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanContrast">
@@ -314,10 +438,18 @@
     </widget>
    </item>
    <item row="24" column="0" colspan="2">
-    <widget class="QPushButton" name="buttonStart"/>
+    <widget class="QPushButton" name="buttonStart">
+     <property name="text">
+      <string>Start</string>
+     </property>
+    </widget>
    </item>
    <item row="24" column="2" colspan="2">
-    <widget class="QPushButton" name="buttonAbort"/>
+    <widget class="QPushButton" name="buttonAbort">
+     <property name="text">
+      <string>Abbrechen</string>
+     </property>
+    </widget>
    </item>
    <item row="25" column="0" colspan="4">
     <widget class="QProgressBar" name="progressScan">
@@ -337,7 +469,14 @@
     </widget>
    </item>
    <item row="27" column="0" colspan="4">
-    <widget class="QPushButton" name="buttonTriggerTest"/>
+    <widget class="QPushButton" name="buttonTriggerTest">
+     <property name="text">
+      <string>Trigger-Test</string>
+     </property>
+     <property name="toolTip">
+      <string>Fährt die Stage über eine kurze Strecke und zählt, wie viele Kamerabilder zu den erwarteten Trigger-Pulsen ankommen (prüft das Kabel)</string>
+     </property>
+    </widget>
    </item>
    <item row="28" column="0" colspan="4">
     <widget class="QLabel" name="valueTriggerTest">
