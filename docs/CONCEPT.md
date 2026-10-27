@@ -52,6 +52,7 @@ Goals (v1):
 
 - Live camera with exposure/gain/ROI/frame-rate control, saturation and fringe-contrast indicators.
 - Full stage control (home, jog, go-to, velocity, stop, reference marks).
+- The velocity field sets the continuous-move and scan velocity. Go-to moves (target field, marks, jog steps) run at `stage.positioning_velocity_um_s` instead and put the set velocity back when they are done; the position is reached just as exactly, since the servo does not depend on the travel speed.
 - **A-scan and B-scan acquisition with three correlation methods** (section 4), every frame stored with its own position.
 - Processing and analysis inside the app: DC removal, envelope, log/linear display, markers, FWHM (coherence length), distances, group index.
 - One self-describing data file per measurement (HDF5) + standard exports (CSV, TIFF/OME-TIFF, PNG).

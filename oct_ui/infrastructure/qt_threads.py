@@ -350,8 +350,16 @@ class StageWorker(_WorkerThread):
     def home(self) -> Future:
         return self._submit(self._stage.home, motion=True)
 
-    def move_to(self, position_um: float) -> Future:
-        return self._submit(lambda: self._stage.move_to(position_um), motion=True)
+    def move_to(self, position_um: float, velocity_um_s: float | None = None) -> Future:
+        """Absolute move; with ``velocity_um_s`` the velocity is set right before it (one
+        command, so a stop can never separate the two)."""
+
+        def _move() -> None:
+            if velocity_um_s is not None:
+                self._stage.set_velocity(velocity_um_s)
+            self._stage.move_to(position_um)
+
+        return self._submit(_move, motion=True)
 
     def move_by(self, distance_um: float) -> Future:
         return self._submit(lambda: self._stage.move_by(distance_um), motion=True)

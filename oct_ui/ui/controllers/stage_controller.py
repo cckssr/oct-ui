@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import time
 
 from PySide6.QtCore import QObject, Signal
@@ -37,6 +38,12 @@ class StageController(QObject):
         # add up on it instead of on the lagging polled position.
         self._target_um: float | None = None
         self._target_t = 0.0
+        # The velocity field of the panel is the scan / continuous-move velocity. Plain
+        # positioning moves (go-to, marks, steps) run faster; the device velocity is put back
+        # once such a move is over, and until then the status reports the user's velocity.
+        self._user_velocity_um_s = float(self._cfg.get("stage.default_velocity_um_s", 1000.0))
+        self._fast_active = False
+        self._velocity_pending = False  # status velocity may still be the fast one (not yet reset)
 
     # ---- state ---------------------------------------------------------------------------
     @property
@@ -63,6 +70,8 @@ class StageController(QObject):
     def set_locked(self, locked: bool) -> None:
         """Manual moves, homing and velocity changes are ignored while a scan owns the stage."""
         self._locked = locked
+        if locked:
+            self._fast_active = self._velocity_pending = False  # the scan sets its velocities
         if self._panel is not None:
             self._panel.set_locked(locked)
 
@@ -80,7 +89,8 @@ class StageController(QObject):
         worker.command_failed.connect(self._on_command_failed)
         worker.failed.connect(self._on_failed)
         self._worker = worker
-        worker.set_velocity(cfg.get("default_velocity_um_s", 1000.0))
+        self._fast_active = self._velocity_pending = False
+        worker.set_velocity(self._user_velocity_um_s)
         worker.start()
         self.attached_changed.emit(True)
 
@@ -113,7 +123,27 @@ class StageController(QObject):
         assert self._status is not None
         target = min(max(position_um, self._status.min_um), self._status.max_um)
         self._target_um, self._target_t = target, time.monotonic()
-        self._worker.move_to(target)  # type: ignore[union-attr]
+        fast = self._positioning_velocity_um_s()
+        if fast > self._user_velocity_um_s:
+            self._fast_active = self._velocity_pending = True
+            self._worker.move_to(target, fast)  # type: ignore[union-attr]
+        else:
+            self._worker.move_to(target)  # type: ignore[union-attr]
+
+    def _positioning_velocity_um_s(self) -> float:
+        st = self._cfg.section("stage")
+        return float(
+            min(
+                st.get("positioning_velocity_um_s", 2600.0),
+                st.get("max_velocity_um_s", 2600.0),
+            )
+        )
+
+    def _restore_velocity(self) -> None:
+        """Put the user's velocity back on the device after fast positioning moves."""
+        if self._fast_active and self._worker is not None:
+            self._fast_active = False
+            self._worker.set_velocity(self._user_velocity_um_s)
 
     def move_by(self, distance_um: float) -> None:
         if not self._guard_move():
@@ -148,6 +178,7 @@ class StageController(QObject):
     def jog_start(self, direction: int) -> None:
         if self._guard_move():
             self._target_um = None
+            self._restore_velocity()
             self._worker.jog(direction)  # type: ignore[union-attr]
 
     def jog_stop(self) -> None:
@@ -165,7 +196,9 @@ class StageController(QObject):
 
     def set_velocity(self, velocity_um_s: float) -> None:
         if self._worker is not None and not self._locked:
-            self._worker.set_velocity(velocity_um_s)
+            self._user_velocity_um_s = velocity_um_s
+            if not self._fast_active:  # otherwise it is restored when the fast move is over
+                self._worker.set_velocity(velocity_um_s)
 
     def add_mark_here(self, name: str) -> None:
         if self._status is not None:
@@ -173,9 +206,17 @@ class StageController(QObject):
 
     # ---- worker signals (main thread) ----------------------------------------------------
     def _on_status(self, status: StageStatus) -> None:
-        self._status = status
-        if not status.is_moving and time.monotonic() - self._target_t > _TARGET_GRACE_S:
+        settled = not status.is_moving and time.monotonic() - self._target_t > _TARGET_GRACE_S
+        if settled:
             self._target_um = None
+            self._restore_velocity()
+        user = self._user_velocity_um_s
+        back_at_user_velocity = abs(status.velocity_um_s - user) <= max(0.5, 0.02 * user)
+        if self._velocity_pending and not self._fast_active and back_at_user_velocity:
+            self._velocity_pending = False
+        if self._velocity_pending:
+            status = dataclasses.replace(status, velocity_um_s=user)
+        self._status = status
         self.status_updated.emit(status)
 
     def _on_command_failed(self, text: str) -> None:
