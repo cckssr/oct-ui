@@ -16,6 +16,7 @@ from oct_ui.infrastructure.config import load_config
 from oct_ui.ui.shortcuts import native_text, shortcut_rows
 
 ALT = Qt.KeyboardModifier.AltModifier
+NO_MODS = Qt.KeyboardModifier.NoModifier
 SHIFT = Qt.KeyboardModifier.ShiftModifier
 CTRL = Qt.KeyboardModifier.ControlModifier
 KEYPAD = Qt.KeyboardModifier.KeypadModifier
@@ -102,13 +103,13 @@ def test_tooltips_carry_the_native_key_text(window):
     checks = {
         stage.buttonJogMinus: "Alt+Left",
         stage.buttonJogPlus: "Alt+Right",
-        stage.buttonJogContPlus: "Alt+Shift+Up",
-        stage.buttonJogContMinus: "Alt+Shift+Down",
+        stage.buttonJogContPlus: "Alt+Up",
+        stage.buttonJogContMinus: "Alt+Down",
         stage.buttonHome: "Alt+H",
         stage.buttonStop: "Esc",
         stage.spinTarget: "Alt+G",
         stage.editMarkName: "Alt+M",
-        cam.spinExposure: "Alt+Up",
+        cam.spinExposure: "Alt+E",
         cam.buttonAutoExposure: "Alt+A",
         window.ui.scanPanel.ui.buttonStart: "Ctrl+Return",
         window.ui.scanPanel.ui.buttonAbort: "Esc",
@@ -190,15 +191,15 @@ def test_continuous_move_runs_while_the_keys_are_held_and_stops_on_release(qtbot
     spin = ready.ui.stagePanel.ui.spinTarget
     _focus(spin)
     p0 = ctx.stage.status.position_um
-    QTest.keyPress(spin, KEY.Key_Up, ALT | SHIFT)
+    QTest.keyPress(spin, KEY.Key_Up, ALT)
     assert ready.shortcuts.holding
     assert ready.ui.stagePanel.ui.buttonJogContPlus.isDown()
     qtbot.waitUntil(kin.is_moving, timeout=3000)
     qtbot.wait(250)  # ~ 500 um at 2000 um/s
     for _ in range(10):  # auto-repeat, even with the Alt modifier already released
-        QApplication.sendEvent(spin, QKeyEvent(QEvent.Type.KeyPress, KEY.Key_Up, SHIFT, "", True))
+        QApplication.sendEvent(spin, QKeyEvent(QEvent.Type.KeyPress, KEY.Key_Up, NO_MODS, "", True))
     t0 = time.perf_counter()
-    QTest.keyRelease(spin, KEY.Key_Up, ALT | SHIFT)
+    QTest.keyRelease(spin, KEY.Key_Up, ALT)
     assert not kin.is_moving()
     assert time.perf_counter() - t0 < 0.1
     assert not ready.shortcuts.holding and not ready.ui.stagePanel.ui.buttonJogContPlus.isDown()
@@ -216,7 +217,7 @@ def test_continuous_move_minus_and_release_of_a_modifier_key_stops_it(qtbot, rea
     _settle(qtbot, ctx, 2000.0)
     spin = ready.ui.stagePanel.ui.spinTarget
     _focus(spin)
-    QTest.keyPress(spin, KEY.Key_Down, ALT | SHIFT)
+    QTest.keyPress(spin, KEY.Key_Down, ALT)
     qtbot.waitUntil(kin.is_moving, timeout=3000)
     QTest.keyRelease(spin, KEY.Key_Alt)  # the key is still down, but the combination is broken
     assert not kin.is_moving() and not ready.shortcuts.holding
@@ -231,8 +232,8 @@ def test_a_tap_shorter_than_the_queue_never_moves_the_stage(qtbot, ready):
     _focus(spin)
     p0 = kin.encoder_position_um()
     for _ in range(5):
-        QTest.keyPress(spin, KEY.Key_Up, ALT | SHIFT)
-        QTest.keyRelease(spin, KEY.Key_Up, ALT | SHIFT)
+        QTest.keyPress(spin, KEY.Key_Up, ALT)
+        QTest.keyRelease(spin, KEY.Key_Up, ALT)
     qtbot.wait(400)
     assert not kin.is_moving()
     assert abs(kin.encoder_position_um() - p0) < 30.0  # at most a few ms of travel
@@ -243,7 +244,7 @@ def test_losing_the_application_focus_ends_a_continuous_move(qtbot, ready):
     ready.context.stage.worker.set_velocity(2000.0)
     spin = ready.ui.stagePanel.ui.spinTarget
     _focus(spin)
-    QTest.keyPress(spin, KEY.Key_Up, ALT | SHIFT)
+    QTest.keyPress(spin, KEY.Key_Up, ALT)
     qtbot.waitUntil(kin.is_moving, timeout=3000)
     ready.shortcuts._on_app_state(Qt.ApplicationState.ApplicationInactive)
     assert not kin.is_moving() and not ready.shortcuts.holding
@@ -289,8 +290,8 @@ def test_stage_keys_are_ignored_until_the_stage_is_homed(qtbot, connected):
     _focus(spin)
     steps, holds = _spy(ctx.stage, "jog_step"), _spy(ctx.stage, "jog_start")
     QTest.keyClick(spin, KEY.Key_Right, ALT)
-    QTest.keyPress(spin, KEY.Key_Up, ALT | SHIFT)
-    QTest.keyRelease(spin, KEY.Key_Up, ALT | SHIFT)
+    QTest.keyPress(spin, KEY.Key_Up, ALT)
+    QTest.keyRelease(spin, KEY.Key_Up, ALT)
     assert steps == [] and holds == [] and not win.shortcuts.holding
     homes = _spy(ctx.stage, "home")
     QTest.keyClick(spin, KEY.Key_H, ALT)  # homing is allowed
@@ -317,12 +318,10 @@ def test_exposure_keys_scale_the_exposure_while_the_spin_box_has_the_focus(qtbot
     _focus(spin)
     expected = spin.value()
     for key, mods, factor in (
-        (KEY.Key_Up, ALT, 1.1),  # not the spin box' own +0.5 step
-        (KEY.Key_Down, ALT, 1 / 1.1),
-        (KEY.Key_Plus, ALT | SHIFT, 2.0),  # what the keyboard reports for Shift+=
-        (KEY.Key_Equal, ALT | SHIFT, 2.0),
-        (KEY.Key_Underscore, ALT | SHIFT, 0.5),  # Shift+-
-        (KEY.Key_Minus, ALT | SHIFT, 0.5),
+        (KEY.Key_E, ALT, 1.1),
+        (KEY.Key_D, ALT, 1 / 1.1),
+        (KEY.Key_E, ALT | SHIFT, 2.0),
+        (KEY.Key_D, ALT | SHIFT, 0.5),
     ):
         QTest.keyClick(spin, key, mods)
         expected = round(expected * factor, 2)
@@ -338,7 +337,7 @@ def test_exposure_keys_never_get_stuck_at_the_precision_limit(qtbot, ready):
     spin.setValue(0.02)
     spin.blockSignals(False)
     _focus(spin)
-    QTest.keyClick(spin, KEY.Key_Up, ALT)
+    QTest.keyClick(spin, KEY.Key_E, ALT)
     assert spin.value() > 0.02  # 0.02 x 1.1 rounds to 0.02: one digit up instead
 
 
@@ -373,9 +372,9 @@ def test_ctrl_return_starts_the_scan_locks_the_keys_and_escape_aborts_it(qtbot, 
     starts = _spy(ctx.scan, "start_scan")
     target = win.ui.tabWidget
     QTest.keyClick(target, KEY.Key_Right, ALT)
-    QTest.keyClick(target, KEY.Key_Up, ALT)
-    QTest.keyPress(target, KEY.Key_Up, ALT | SHIFT)
-    QTest.keyRelease(target, KEY.Key_Up, ALT | SHIFT)
+    QTest.keyClick(target, KEY.Key_E, ALT)
+    QTest.keyPress(target, KEY.Key_Up, ALT)
+    QTest.keyRelease(target, KEY.Key_Up, ALT)
     QTest.keyClick(target, KEY.Key_Return, CTRL)
     assert steps == [] and holds == [] and expo == [] and starts == []
     with qtbot.waitSignal(ctx.scan.scan_finished, timeout=20_000) as blocker:

@@ -53,6 +53,7 @@ class _WorkerThread(QThread):
 
 
 _RECENT_POSITIONS = 64
+_MAX_POLL_FAILURES = 3  # consecutive failed stage status polls that end the worker
 _ACK_TIMEOUT_S = 2.0
 
 
@@ -294,6 +295,7 @@ class StageWorker(_WorkerThread):
         self._sampling = threading.Event()
         self._samples: deque[StageSample] = deque()
         self._last_status: StageStatus | None = None
+        self._poll_failures = 0
         self._recent: deque[tuple[float, float, bool]] = deque(maxlen=_RECENT_POSITIONS)
 
     @property
@@ -408,6 +410,20 @@ class StageWorker(_WorkerThread):
         self.status_updated.emit(status)
         return status
 
+    def _try_poll(self) -> StageStatus | None:
+        """One status poll; a transient failure is skipped, ``_MAX_POLL_FAILURES`` in a row end
+        the worker (connection lost)."""
+        try:
+            status = self._poll_status()
+        except Exception as exc:
+            self._poll_failures += 1
+            if self._poll_failures >= _MAX_POLL_FAILURES:
+                raise
+            _log.warning("stage status poll failed (%d in a row): %s", self._poll_failures, exc)
+            return None
+        self._poll_failures = 0
+        return status
+
     def run(self) -> None:
         last_status_t = 0.0
         moving = False
@@ -419,13 +435,15 @@ class StageWorker(_WorkerThread):
                     self._samples.append(self._stage.sample())
                     if now - last_status_t >= 0.1:
                         last_status_t = now
-                        moving = self._poll_status().is_moving
+                        status = self._try_poll()
+                        moving = status.is_moving if status is not None else moving
                     continue
                 interval = self._poll_moving_s if moving else self._poll_idle_s
                 if now - last_status_t >= interval:
                     last_status_t = now
-                    status = self._poll_status()
-                    moving = status.is_moving or status.is_homing
+                    status = self._try_poll()
+                    if status is not None:
+                        moving = status.is_moving or status.is_homing
                 self._abort.wait(0.005)
         except Exception as exc:
             _log.exception("stage worker failed")

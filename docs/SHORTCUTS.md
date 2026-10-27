@@ -10,7 +10,7 @@ Die Tastenkürzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Ei
 | Ein Schritt zurück / vor                                      | `⌥← / ⌥→`   | `Alt+Left / Alt+Right`             |
 | Ein Schritt zurück / vor, Schrittweite × 10                   | `⌥⇧← / ⌥⇧→` | `Alt+Shift+Left / Alt+Shift+Right` |
 | Ein Schritt zurück / vor, Schrittweite ÷ 10                   | `⌥⌘← / ⌥⌘→` | `Ctrl+Alt+Left / Ctrl+Alt+Right`   |
-| Dauerlauf vor / zurück (solange die Taste gehalten wird)      | `⌥⇧↑ / ⌥⇧↓` | `Alt+Shift+Up / Alt+Shift+Down`    |
+| Dauerlauf vor / zurück (solange die Taste gehalten wird)      | `⌥↑ / ⌥↓`   | `Alt+Up / Alt+Down`                |
 | Referenzfahrt                                                 | `⌥H`        | `Alt+H`                            |
 | Zielfeld fokussieren (Enter fährt dorthin)                    | `⌥G`        | `Alt+G`                            |
 | Marke setzen (Namensfeld fokussieren, Enter speichert)        | `⌥M`        | `Alt+M`                            |
@@ -20,8 +20,8 @@ Die Tastenkürzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Ei
 
 | Funktion                        | macOS       | Windows/Linux               |
 | ------------------------------- | ----------- | --------------------------- |
-| Belichtung × 1,1 / ÷ 1,1 (fein) | `⌥↑ / ⌥↓`   | `Alt+Up / Alt+Down`         |
-| Belichtung × 2 / ÷ 2 (grob)     | `⌥⇧= / ⌥⇧-` | `Alt+Shift+= / Alt+Shift+-` |
+| Belichtung × 1,1 / ÷ 1,1 (fein) | `⌥E / ⌥D`   | `Alt+E / Alt+D`             |
+| Belichtung × 2 / ÷ 2 (grob)     | `⌥⇧E / ⌥⇧D` | `Alt+Shift+E / Alt+Shift+D` |
 | Automatische Belichtung         | `⌥A`        | `Alt+A`                     |
 
 ## Scan

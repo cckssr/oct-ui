@@ -19,6 +19,7 @@ _log = get_logger("stage")
 _M_TO_UM = 1e6
 _STAGE_SCALE = "MTS25-Z8"
 _LIMIT_MARGIN_UM = 1.0
+_CALL_ATTEMPTS = 3  # tries per motor call when unsolicited controller messages get in the way
 
 
 def _import_thorlabs() -> Any:
@@ -95,13 +96,34 @@ class Kdc101Stage:
         return self._motor
 
     def _call(self, fn: str, *args: Any, **kwargs: Any) -> Any:
+        """Run one motor call under the lock.
+
+        The KDC101 also sends unsolicited messages (move completed / stopped, status updates),
+        e.g. after the stage was moved with the controller's own buttons. pylablib raises on a
+        reply it did not expect and leaves the real reply in the input buffer, so every later
+        query would read the previous one's reply. After a failure the buffer is therefore
+        drained and the call is repeated (up to ``_CALL_ATTEMPTS`` tries).
+        """
         with self._lock:
-            try:
-                return getattr(self._m(), fn)(*args, **kwargs)
-            except DeviceError:
-                raise
-            except Exception as exc:
-                raise DeviceError(f"KDC101 {fn} failed: {exc}") from exc
+            motor = self._m()
+            for attempt in range(1, _CALL_ATTEMPTS + 1):
+                try:
+                    return getattr(motor, fn)(*args, **kwargs)
+                except Exception as exc:
+                    if attempt == _CALL_ATTEMPTS or not self._resync(motor):
+                        raise DeviceError(f"KDC101 {fn} failed: {exc}") from exc
+                    _log.warning("KDC101 %s failed (%s); input buffer flushed, retrying", fn, exc)
+            raise AssertionError("unreachable")
+
+    @staticmethod
+    def _resync(motor: Any) -> bool:
+        """Drop all pending bytes from the controller; False if the link itself is broken."""
+        try:
+            motor.flush_comm()
+        except Exception as exc:
+            _log.warning("KDC101 input buffer could not be flushed: %s", exc)
+            return False
+        return True
 
     # ---- motion -----------------------------------------------------------------------
     def home(self) -> None:

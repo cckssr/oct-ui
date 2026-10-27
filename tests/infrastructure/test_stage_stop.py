@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from oct_ui.infrastructure.devices.base import DeviceError
 from oct_ui.infrastructure.devices.kdc101_stage import Kdc101Stage
 from oct_ui.infrastructure.mocks import SimulationBench
 from oct_ui.infrastructure.qt_threads import StageWorker
@@ -181,3 +182,94 @@ def test_kdc101_stop_is_not_blocked_by_a_status_poll_in_progress():
     st.stop()
     assert time.perf_counter() - t0 < 0.2  # at most the one call in progress
     poller.join()
+
+
+# ---- unsolicited controller messages (stage moved with the KDC's own buttons) --------------
+class _DesyncedMotor(_FakeMotor):
+    """The first query hits a stale unsolicited message; the input buffer must be drained."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stale = True
+
+    def flush_comm(self):
+        self.calls.append(("flush_comm",))
+        self.stale = False
+
+    def get_position(self):
+        if self.stale:
+            raise RuntimeError("unexpected command received: expected 0x0412, got 0x0464")
+        return super().get_position()
+
+
+def test_kdc101_recovers_from_an_unexpected_controller_message():
+    st = Kdc101Stage()
+    motor = _DesyncedMotor()
+    st._motor = motor
+    status = st.status()  # would raise without the flush and the repeat
+    assert status.position_um == pytest.approx(1000.0)
+    assert ("flush_comm",) in motor.calls
+
+
+def test_kdc101_reports_the_error_when_the_link_stays_broken():
+    st = Kdc101Stage()
+    motor = _DesyncedMotor()
+    motor.flush_comm = lambda: (_ for _ in ()).throw(OSError("device gone"))
+    st._motor = motor
+    with pytest.raises(DeviceError, match="get_position failed"):
+        st.status()
+
+
+def test_stage_worker_survives_isolated_status_poll_failures(qtbot, stage, monkeypatch):
+    real_status = stage.status
+    fail = {"left": 2}
+
+    def flaky():
+        if fail["left"] > 0:
+            fail["left"] -= 1
+            raise DeviceError("transient")
+        return real_status()
+
+    monkeypatch.setattr(stage, "status", flaky)
+    w = StageWorker(stage, poll_idle_s=0.01, poll_moving_s=0.01)
+    statuses, failures = [], []
+    w.status_updated.connect(statuses.append)
+    w.failed.connect(failures.append)
+    w.start()
+    qtbot.waitUntil(lambda: len(statuses) >= 3, timeout=2000)
+    assert failures == []
+    w.abort()
+    assert w.wait(3000)
+
+
+def test_stage_worker_gives_up_after_repeated_status_poll_failures(qtbot, stage, monkeypatch):
+    def broken():
+        raise DeviceError("connection lost")
+
+    monkeypatch.setattr(stage, "status", broken)
+    w = StageWorker(stage, poll_idle_s=0.01)
+    with qtbot.waitSignal(w.failed, timeout=2000) as blocker:
+        w.start()
+    assert "connection lost" in blocker.args[0]
+    assert w.wait(3000)
+
+
+def test_kdc101_retries_while_the_controller_keeps_sending_unsolicited_messages():
+    class _Chatty(_FakeMotor):
+        def __init__(self) -> None:
+            super().__init__()
+            self.fail_left = 2
+
+        def get_status(self):
+            if self.fail_left > 0:
+                self.fail_left -= 1
+                raise RuntimeError("unexpected command received: expected 0x042a, got 0x0522")
+            return super().get_status()
+
+        def flush_comm(self):
+            self.calls.append(("flush_comm",))
+
+    st = Kdc101Stage()
+    st._motor = motor = _Chatty()
+    assert st.status().is_homed
+    assert sum(c == ("flush_comm",) for c in motor.calls) == 2
