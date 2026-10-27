@@ -4,7 +4,7 @@ A PySide6 replacement for the Thorlabs EDU-OCT Windows software, focused first o
 **time-domain OCT (TD-OCT)**: A-scans, B-scans and later volume scans with a
 camera that is _measurably_ correlated to the motorized stage.
 
-Sources: Thorlabs EDU-OCT1 manual Rev. A (ch. 4, 8, 10–12), a strings-level
+Sources: Thorlabs EDU-OCT1 manual Rev. A (ch. 4, 8, 10–12; formulas and page references in [PHYSICS.md](PHYSICS.md)), a strings-level
 analysis of EDU-OCT 0.2.2.27 (`EDU-OCT/Bin`), the `tsi_camera` driver
 (`ThorlabsReverseEngineering/Thorlabs_TSI_Camera`) and pylablib's Kinesis driver.
 
@@ -129,7 +129,7 @@ Full-field TD-OCT: the camera sees the sample, the stage moves the sample (z). E
 Scan parameters (per mode): start position, end position _or_ depth, direction, sampling step (nm, or encoder counts for HW trigger), exposure, correlation method. The app derives velocity and frame rate and shows **estimated frames, duration, data size and Nyquist/phase-step check** before starting:
 
 - sampling: step < λ_min/4 (≈ 124 nm for 495 nm) to sample all fringes
-- fringe frequency `f = 2v/λ0`; exposure ≪ 1/f, else the fringe contrast is washed out (sinc factor, manual p. 279) → warning
+- fringe frequency `f = 2v/λ0`; exposure ≪ 1/f, else the fringe contrast is washed out (sinc factor, manual §11.6, p. 290) → warning
 - pre-run distance before `start` to reach constant velocity and remove backlash; post-run after `end`
 
 Helpers:

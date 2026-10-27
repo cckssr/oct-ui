@@ -1,0 +1,146 @@
+# OCT-UI
+
+A PySide6 replacement for the Windows software of the **Thorlabs EDU-OCT1(/M)** kit, starting with
+**time-domain OCT (TD-OCT)**: live camera, motorised stage, A-scans, B-scans, calibrations and
+analysis in one pure-Python application that runs on Windows (lab PCs) and macOS (development).
+
+The key difference to the original software: **every camera frame gets a measured stage position**
+(from timestamps or hardware trigger pulses) instead of the assumption `start + i·v/fps`, and all raw
+timing data are stored, so a measurement can be re-evaluated later with another method.
+
+## Features
+
+- **Live view** with exposure, gain and ROI control, saturation indicator, pixel picker,
+  line profile, B-scan strip, fringe-contrast tracker and an **automatic white-light fringe search**.
+- **Stage control** (MTS25-Z8 on a KDC101): homing, go-to, jog steps, continuous move while a key is
+  held, immediate stop, named marks; fast positioning moves independent of the scan velocity.
+- **A-scan and B-scan** acquisition with three position-correlation methods
+  (timestamp, hardware trigger, nominal), pre-run/post-run, plan check before the start
+  (frames, duration, Nyquist, fringe contrast, phase step).
+- **Processing and analysis**: DC removal, envelopes (position-aware least squares, Hilbert,
+  five-step), log/linear display, peaks, FWHM/coherence length, distances, group index,
+  spectrum from the interferogram.
+- **Calibrations** with the 532 nm alignment laser (stage length scale) and a forward/backward scan
+  (timing offset); values are stored with their date and recorded in every measurement.
+- **One self-describing HDF5 file per measurement**, written while scanning (an aborted scan is still
+  readable); exports to CSV, PNG/TIFF and OME-TIFF; settings presets.
+- **Simulation mode** (mock camera and stage with a synthetic sample) for development and for
+  preparing at home – no hardware needed.
+- **German user interface** (all texts in `oct_ui/config.json`), configurable keyboard
+  shortcuts, resizable docks that never need horizontal scrolling.
+
+Not yet implemented: volume scans (C-scan) and the spectral-domain / swept-source modes
+(see [docs/CONCEPT.md](docs/CONCEPT.md), section 10).
+
+## Hardware
+
+| Part       | Model                                                   |
+| ---------- | ------------------------------------------------------- |
+| Camera     | Thorlabs Kiralux **CS135MU**, 1280×1024, 10 bit, USB 3  |
+| Stage      | **MTS25-Z8**, 25 mm travel, 34 304 counts/mm (29.15 nm) |
+| Controller | **KDC101** K-Cube (DC servo, TRIG ports)                |
+| Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 532 nm  |
+
+No vendor DLLs are used. The camera runs on the own pure-Python driver `tsi_camera`, the stage on
+`pylablib-lightweight`.
+
+## Installation
+
+Python ≥ 3.11 (developed with 3.14).
+
+```bash
+# in the project directory
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+# the camera driver is a local checkout next to this repository:
+.venv/bin/pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
+```
+
+### USB drivers
+
+|                                | macOS                                                 | Windows                                                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camera (`tsi_camera` → libusb) | `brew install libusb`                                 | bind the camera to the **WinUSB** driver (e.g. with Zadig) and provide `libusb-1.0.dll`; the camera is then no longer available to ThorCam / EDU-OCT on that PC |
+| Stage (KDC101 → FTDI)          | nothing to install: `pyftdi` talks to libusb directly | the **FTDI D2XX** driver, installed with Kinesis/EDU-OCT, used by `pyft232`                                                                                     |
+
+The stage transport is chosen automatically; set `stage.backend` in `oct_ui/config.json` to
+`pyftdi` or `ft232` to force one. Details: [docs/CONCEPT.md](docs/CONCEPT.md), section 9, and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), section 2.
+
+## Running
+
+```bash
+.venv/bin/python -m oct_ui --simulate     # simulated camera and stage, connects right away
+.venv/bin/python -m oct_ui                # real hardware: use "Verbinden" in the toolbar
+# equivalent: python main.py, or the installed command `oct-ui`
+```
+
+Logs go to `<user data directory>/oct-ui/logs` (rotating file) and the console;
+the level is set by `debug.level` in the configuration.
+
+## A first measurement
+
+1. **Verbinden** (or start with `--simulate`), then **Referenzfahrt** (homing). Moves are only
+   allowed after homing.
+2. In the **Live** tab set the exposure so that the image is not saturated (`Alt+A` for automatic
+   exposure) and pick a pixel in the image.
+3. Move to the interference position: jog with `Alt+←/→`, or let the **fringe search** find the
+   white-light fringes; store the position as a mark.
+4. In the scan panel choose A-scan or B-scan, start/end position, step and exposure. The plan shows
+   frames, duration, velocity and warnings; **Start** (`Ctrl+Enter`) is disabled with a reason as long as
+   the plan has errors.
+5. The result appears in the **A-Scan** / **B-Scan** tab: interferogram and envelope, markers,
+   FWHM, group index, spectrum. Previous measurements are opened in the **Auswertung** tab, where
+   correlation and processing can be re-run.
+6. Optional but recommended once per setup: **Kalibrierung** tab – length scale with the 532 nm
+   laser and timing offset with a forward/backward scan.
+
+All keyboard shortcuts are listed in [docs/SHORTCUTS.md](docs/SHORTCUTS.md) (also `F1` in the program).
+`Esc` always stops the stage and aborts a running scan.
+
+## Data
+
+Measurements are saved as `<data folder>/YYYYMMDD_HHMMSS_<mode>_<method>.h5`, with the data folder
+selectable in the toolbar. Layout and rationale: [docs/ALGORITHMS.md](docs/ALGORITHMS.md), section 10.
+Load them in Python with `h5py`, or in the **Auswertung** tab; `core.pipeline.evaluate` re-computes
+positions and envelopes from the stored raw timing data.
+
+## Documentation
+
+| Document                                     | Content                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [docs/CONCEPT.md](docs/CONCEPT.md)           | requirements and design intent (the specification)                                             |
+| [docs/PHYSICS.md](docs/PHYSICS.md)           | all formulas with references to the EDU-OCT1 manual (Rev. A, DOC-105021)                       |
+| [docs/ALGORITHMS.md](docs/ALGORITHMS.md)     | scan planning, acquisition, correlation, processing, calibration and the decisions behind them |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | layers, controllers, threads, devices, configuration, testing                                  |
+| [docs/SHORTCUTS.md](docs/SHORTCUTS.md)       | keyboard shortcuts (generated from the configuration)                                          |
+
+The manual itself (`Thorlabs EDU-OCT1 Manual A4.pdf`) and the original software (`EDU-OCT/`) are
+kept next to the sources for reference and are not part of the repository.
+
+## Development
+
+```bash
+.venv/bin/pytest                           # core: unit, infrastructure: against mocks, ui: pytest-qt
+.venv/bin/ruff check . && .venv/bin/ruff format .
+.venv/bin/python -m oct_ui.ui.shortcuts > docs/SHORTCUTS.md && prettier --write docs/SHORTCUTS.md
+oct_ui/pyqt/pyuic.sh                       # regenerate *_ui.py after editing a Designer .ui file
+```
+
+Conventions: user-visible texts are German and live in `oct_ui/config.json`; code, comments, docs,
+logs and tests are English; units appear in names (`_um`, `_nm`, `_ms`, `_fps`, `_um_s`); type hints and
+`from __future__ import annotations` everywhere. Hardware is never required for tests. The
+architecture rules are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); `CLAUDE.md` summarises them
+for coding assistants.
+
+## Repository layout
+
+```text
+oct_ui/core/             algorithms and models (no Qt, no hardware)
+oct_ui/infrastructure/   devices, mocks, scan engine, storage, threads, configuration
+oct_ui/ui/               controllers, tabs, widgets, main window
+oct_ui/pyqt/             Qt Designer forms and generated code
+oct_ui/config.json       tunables, shortcuts and all German UI texts
+docs/                    concept, physics, algorithms, architecture, shortcuts
+tests/                   core, infrastructure and ui tests
+```
