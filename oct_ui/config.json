@@ -2,7 +2,8 @@
   "application": {
     "name": "OCT-UI",
     "version": "0.1.0",
-    "data_dir": ""
+    "data_dir": "",
+    "window_mode": "fullscreen"
   },
   "debug": {
     "level": "info"
@@ -75,6 +76,7 @@
     "toggle_right_dock": "Ctrl+Shift+]",
     "open_measurement": "Ctrl+O",
     "save_preset": "Ctrl+S",
+    "toggle_fullscreen": "F11",
     "help": "F1"
   },
   "ui": {
@@ -111,6 +113,8 @@
       "actionToggleControls@tooltip": "Seitenleiste mit Geräten, Kamera und Stage ein- oder ausblenden",
       "actionToggleScan": "Scan-Panel",
       "actionToggleScan@tooltip": "Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben",
+      "actionFullScreen": "Vollbild",
+      "actionFullScreen@tooltip": "Zwischen Vollbild und Fenster wechseln",
       "actionShortcutHelp": "Tastenkürzel",
       "actionShortcutHelp@tooltip": "Übersicht aller Tastenkürzel anzeigen"
     },
@@ -584,6 +588,7 @@
         "toggle_docks": "Linke / rechte Seitenleiste ein- oder ausblenden",
         "open_measurement": "Messung öffnen (Auswertung)",
         "save_preset": "Preset speichern",
+        "toggle_fullscreen": "Vollbild ein- oder ausschalten",
         "help": "Diese Übersicht anzeigen"
       }
     },

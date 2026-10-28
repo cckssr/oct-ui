@@ -243,6 +243,7 @@ def shortcut_rows(config: AppConfig, n_tabs: int = 5) -> list[ShortcutRow]:
     add("toggle_docks", "window", seq("toggle_left_dock"), seq("toggle_right_dock"))
     add("open_measurement", "window", seq("open_measurement"))
     add("save_preset", "window", seq("save_preset"))
+    add("toggle_fullscreen", "window", seq("toggle_fullscreen"))
     add("help", "window", seq("help"))
     return rows
 

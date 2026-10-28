@@ -38,6 +38,7 @@ Die Tastenkürzel gelten in jedem Fenster der Anwendung, auch wenn gerade ein Ei
 | Linke / rechte Seitenleiste ein- oder ausblenden | `⇧⌘[ / ⇧⌘]` | `Ctrl+Shift+[ / Ctrl+Shift+]` |
 | Messung öffnen (Auswertung)                      | `⌘O`        | `Ctrl+O`                      |
 | Preset speichern                                 | `⌘S`        | `Ctrl+S`                      |
+| Vollbild ein- oder ausschalten                   | `F11`       | `F11`                         |
 | Diese Übersicht anzeigen                         | `F1`        | `F1`                          |
 
 ## Hinweise

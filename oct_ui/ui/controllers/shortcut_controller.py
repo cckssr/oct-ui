@@ -134,6 +134,7 @@ class ShortcutController(QObject):
             "toggle_dock": (lambda which: host.toggle_dock(which), always),
             "open_measurement": (lambda _a: host.open_measurement(), always),
             "save_preset": (lambda _a: host.save_preset_dialog(), always),
+            "toggle_fullscreen": (lambda _a: host.toggle_fullscreen(), always),
             "help": (lambda _a: host.toggle_shortcut_help(), always),
         }
 
@@ -177,6 +178,7 @@ class ShortcutController(QObject):
         self._bind(c.get("toggle_right_dock"), "toggle_dock", "right")
         self._bind(c.get("open_measurement"), "open_measurement")
         self._bind(c.get("save_preset"), "save_preset")
+        self._bind(c.get("toggle_fullscreen"), "toggle_fullscreen")
         self._bind(c.get("help"), "help")
         mark_mods = modifier_value(c.get("goto_mark_modifier", "Alt"))
         tab_mods = modifier_value(c.get("tab_modifier", "Ctrl"))

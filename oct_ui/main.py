@@ -14,6 +14,11 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     parser.add_argument(
         "--simulate", action="store_true", help="start in simulation mode and connect right away"
     )
+    parser.add_argument(
+        "--window-mode",
+        choices=("fullscreen", "maximized", "normal"),
+        help="how the window starts (default: application.window_mode in config.json)",
+    )
     return parser.parse_known_args(argv)
 
 
@@ -34,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     window.setWindowTitle(
         f"{config.text('main_window.window_title')} {config.get('application.version', '')}"
     )
-    window.show()
+    window.show_initial(args.window_mode or config.get("application.window_mode", "fullscreen"))
     log.info("OCT-UI started (simulate=%s)", args.simulate)
     if args.simulate:
         window.context.connection.connect_devices(True)

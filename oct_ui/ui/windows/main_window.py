@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import QAbstractButton, QFileDialog, QLabel, QMainWindow
 
@@ -31,6 +31,7 @@ from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 _log = get_logger("main_window")
 _MESSAGE_MS = 6000
+WINDOW_MODES = ("fullscreen", "maximized", "normal")
 
 # Tooltips get the key appended: widget / action name -> config entries of the ``shortcuts``
 # section (one hint per entry, joined with " / ") or, for ranges, the id of an overview row.
@@ -51,6 +52,7 @@ _HINT_ENTRIES = {
     "actionPresetSave": ("save_preset",),
     "actionToggleControls": ("toggle_left_dock",),
     "actionToggleScan": ("toggle_right_dock",),
+    "actionFullScreen": ("toggle_fullscreen",),
     "actionShortcutHelp": ("help",),
 }
 _HINT_ROWS = {"listMarks": "goto_mark"}
@@ -69,6 +71,7 @@ class MainWindow(QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         apply_strings(self, config.section("ui").get("main_window", {}))
+        self._was_maximized = False  # state to return to when leaving full screen
 
         data_dir = Path(config.get("application.data_dir") or Path.home() / "OCT-UI-Daten")
         marks_file = user_data_dir() / "marks.json" if persist else None
@@ -125,6 +128,7 @@ class MainWindow(QMainWindow):
         self.ui.actionPresetLoad.triggered.connect(self._load_preset)
         self.ui.actionPresetSave.triggered.connect(self._save_preset)
         self.ui.actionShortcutHelp.triggered.connect(self.toggle_shortcut_help)
+        self.ui.actionFullScreen.triggered.connect(self.set_fullscreen)
         session.data_dir_changed.connect(self._on_data_dir_changed)
         self.ui.actionSimulation.setChecked(simulate)
         connection.simulate = simulate
@@ -228,6 +232,41 @@ class MainWindow(QMainWindow):
     def focus_mark_name(self) -> None:
         self.ui.actionToggleControls.setChecked(True)
         self.ui.stagePanel.focus_mark_name()
+
+    def show_initial(self, mode: str) -> None:
+        """Show the window in ``mode`` (``fullscreen``, ``maximized`` or ``normal``: the saved
+        geometry). The saved layout may remember another state, so the mode always wins."""
+        if mode not in WINDOW_MODES:
+            _log.warning("unknown window mode %r, using %r", mode, WINDOW_MODES[0])
+            mode = WINDOW_MODES[0]
+        if mode == "fullscreen":
+            self.showFullScreen()
+        elif mode == "maximized":
+            self.showMaximized()
+        else:
+            self.show()
+        self.ui.actionFullScreen.setChecked(self.isFullScreen())
+
+    def set_fullscreen(self, on: bool) -> None:
+        if on == self.isFullScreen():
+            return
+        if on:
+            self._was_maximized = self.isMaximized()
+            self.showFullScreen()
+        elif self._was_maximized:
+            self.showMaximized()
+        else:
+            self.showNormal()
+        self.ui.actionFullScreen.setChecked(self.isFullScreen())
+
+    def toggle_fullscreen(self) -> None:
+        """F11: switch between full screen and the window."""
+        self.set_fullscreen(not self.isFullScreen())
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange:  # also when the OS changes it
+            self.ui.actionFullScreen.setChecked(self.isFullScreen())
 
     def toggle_shortcut_help(self) -> None:
         """F1: show the overview of the shortcuts, or hide it again."""

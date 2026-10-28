@@ -94,8 +94,8 @@ def test_config_shortcuts_are_all_valid_and_unique(window):
     assert {"stop", "hold_move", "home", "exposure", "start_scan", "help"} <= set(actions)
     assert len(chords) == len(set(chords))  # no key bound twice (duplicates are dropped)
     # stop 1, steps 6, continuous 2, home/target/mark 3, marks 9, exposure 4, auto 1, scan 1,
-    # tabs 9, docks 2, open/save/help 3
-    assert len(chords) == 41
+    # tabs 9, docks 2, open/save/fullscreen/help 4
+    assert len(chords) == 42
 
 
 def test_tooltips_carry_the_native_key_text(window):
@@ -117,6 +117,7 @@ def test_tooltips_carry_the_native_key_text(window):
         window.ui.actionToggleControls: "Ctrl+Shift+[",
         window.ui.actionToggleScan: "Ctrl+Shift+]",
         window.ui.actionShortcutHelp: "F1",
+        window.ui.actionFullScreen: "F11",
         window.tabs["analysis"].ui.buttonOpen: "Ctrl+O",
     }
     for widget, sequence in checks.items():

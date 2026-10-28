@@ -51,6 +51,7 @@
    <addaction name="separator"/>
    <addaction name="actionToggleControls"/>
    <addaction name="actionToggleScan"/>
+   <addaction name="actionFullScreen"/>
    <addaction name="separator"/>
    <addaction name="actionShortcutHelp"/>
   </widget>
@@ -304,6 +305,17 @@
    </property>
    <property name="toolTip">
     <string>Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben</string>
+   </property>
+  </action>
+  <action name="actionFullScreen">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Vollbild</string>
+   </property>
+   <property name="toolTip">
+    <string>Zwischen Vollbild und Fenster wechseln</string>
    </property>
   </action>
   <action name="actionShortcutHelp">
