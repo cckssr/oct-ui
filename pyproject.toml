@@ -21,13 +21,13 @@ dependencies = [
     # KDC101 transport: pyftdi (libusb, macOS/Linux), pyft232 + FTDI D2XX driver (Windows)
     "pyftdi>=0.55",
     "pyft232>=0.12; sys_platform == 'win32'",
-    # own camera driver, installed from a local checkout:
-    # pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
-    "tsi-camera>=0.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-qt>=4.4", "ruff>=0.5"]
+# own libusb camera driver (not on PyPI), installed from a local checkout:
+# pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
+libusb-camera = ["tsi-camera>=0.1"]
+dev = ["pytest>=8", "pytest-qt>=4.4", "ruff>=0.5", "build>=1.2"]
 
 [project.scripts]
 oct-ui = "oct_ui.main:main"

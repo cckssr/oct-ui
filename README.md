@@ -53,8 +53,23 @@ Python ≥ 3.11 (developed with 3.14).
 # in the project directory
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-# the camera driver is a local checkout next to this repository:
+# the libusb camera driver is a local checkout next to this repository (not on PyPI):
 .venv/bin/pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
+```
+
+The camera driver is an optional extra (`pip install -e ".[libusb-camera]"` once `tsi-camera` is
+available to pip), so a plain `pip install oct-ui` works for the simulation, the tests and CI.
+
+### Releases
+
+Every tag `v*` (for example `v0.1.0`) triggers `.github/workflows/release.yml`: it checks that the tag
+matches the version in `pyproject.toml`, builds the sdist and the wheel and attaches both to a GitHub
+release. `.github/workflows/ci.yml` runs `ruff` and `pytest` on Linux, Windows and macOS for every push
+to `main` and `feature/**` and for pull requests.
+
+```bash
+# bump `version` in pyproject.toml and application.version in oct_ui/config.json, then
+git tag -a v0.2.0 -m "OCT-UI 0.2.0" && git push origin v0.2.0
 ```
 
 ### USB drivers
