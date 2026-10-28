@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>300</width>
-    <height>300</height>
+    <width>327</width>
+    <height>286</height>
    </rect>
   </property>
   <property name="title">
@@ -17,48 +17,13 @@
    <property name="spacing">
     <number>4</number>
    </property>
-   <item row="0" column="0">
-    <widget class="QLabel" name="labelExposure">
-     <property name="text">
-      <string>Belichtung</string>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="1">
-    <widget class="QDoubleSpinBox" name="spinExposure">
-     <property name="minimum">
-      <double>0.02</double>
-     </property>
-     <property name="maximum">
-      <double>1000.0</double>
-     </property>
-     <property name="value">
-      <double>3.0</double>
-     </property>
-     <property name="decimals">
-      <number>2</number>
-     </property>
-     <property name="singleStep">
-      <double>0.5</double>
-     </property>
-     <property name="keyboardTracking">
-      <bool>false</bool>
-     </property>
-     <property name="suffix">
-      <string> ms</string>
-     </property>
+   <item row="2" column="0">
+    <widget class="QCheckBox" name="checkFrameRate">
      <property name="toolTip">
-      <string>Belichtungszeit in Millisekunden</string>
+      <string>Feste Bildrate einstellen; ohne Haken läuft die Kamera mit maximaler Geschwindigkeit</string>
      </property>
-    </widget>
-   </item>
-   <item row="0" column="2">
-    <widget class="QPushButton" name="buttonAutoExposure">
      <property name="text">
-      <string>Auto</string>
-     </property>
-     <property name="toolTip">
-      <string>Belichtung automatisch auf etwa 70 % der maximalen Graustufe im ROI einstellen</string>
+      <string>Bildrate fix</string>
      </property>
     </widget>
    </item>
@@ -69,131 +34,40 @@
      </property>
     </widget>
    </item>
-   <item row="1" column="1">
-    <widget class="QDoubleSpinBox" name="spinGain">
-     <property name="minimum">
-      <double>0.0</double>
-     </property>
-     <property name="maximum">
-      <double>24.0</double>
-     </property>
-     <property name="value">
-      <double>0.0</double>
-     </property>
-     <property name="decimals">
-      <number>1</number>
-     </property>
-     <property name="singleStep">
-      <double>0.5</double>
-     </property>
-     <property name="keyboardTracking">
-      <bool>false</bool>
-     </property>
-     <property name="suffix">
-      <string> dB</string>
-     </property>
-     <property name="toolTip">
-      <string>Kameraverstärkung in dB (wird auf die Stufen der Kamera gerundet)</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="0">
-    <widget class="QCheckBox" name="checkFrameRate">
+   <item row="9" column="0">
+    <widget class="QLabel" name="labelMissed">
      <property name="text">
-      <string>Bildrate fix</string>
+      <string>Verpasst</string>
      </property>
+    </widget>
+   </item>
+   <item row="0" column="3">
+    <widget class="QPushButton" name="buttonAutoExposure">
      <property name="toolTip">
-      <string>Feste Bildrate einstellen; ohne Haken läuft die Kamera mit maximaler Geschwindigkeit</string>
+      <string>Belichtung automatisch auf etwa 70 % der maximalen Graustufe im ROI einstellen</string>
      </property>
-    </widget>
-   </item>
-   <item row="2" column="1">
-    <widget class="QDoubleSpinBox" name="spinFrameRate">
-     <property name="minimum">
-      <double>0.1</double>
-     </property>
-     <property name="maximum">
-      <double>5000.0</double>
-     </property>
-     <property name="value">
-      <double>30.0</double>
-     </property>
-     <property name="decimals">
-      <number>1</number>
-     </property>
-     <property name="singleStep">
-      <double>5.0</double>
-     </property>
-     <property name="keyboardTracking">
-      <bool>false</bool>
-     </property>
-     <property name="suffix">
-      <string> fps</string>
-     </property>
-    </widget>
-   </item>
-   <item row="3" column="0">
-    <widget class="QLabel" name="labelRoi">
      <property name="text">
-      <string>ROI</string>
+      <string>Auto</string>
      </property>
     </widget>
    </item>
-   <item row="3" column="1" colspan="2">
-    <widget class="QLabel" name="valueRoi"/>
-   </item>
-   <item row="4" column="0" colspan="2">
-    <widget class="QPushButton" name="buttonRoiApply">
-     <property name="text">
-      <string>Übernehmen</string>
-     </property>
-     <property name="toolTip">
-      <string>Im Livebild gewählten ROI auf die Kamera anwenden (Breite wird auf Vielfache von 16 gerundet)</string>
+   <item row="9" column="1" colspan="3">
+    <widget class="QLabel" name="valueMissed">
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="4" column="2">
-    <widget class="QPushButton" name="buttonRoiReset">
-     <property name="text">
-      <string>Zurücksetzen</string>
-     </property>
-     <property name="toolTip">
-      <string>ROI zurücksetzen: gesamten Sensor verwenden</string>
-     </property>
-    </widget>
-   </item>
-   <item row="5" column="0" colspan="3">
+   <item row="5" column="0" colspan="4">
     <widget class="QFrame" name="lineReadouts">
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>20</height>
+      </size>
+     </property>
      <property name="frameShape">
-      <enum>QFrame::HLine</enum>
-     </property>
-    </widget>
-   </item>
-   <item row="6" column="0">
-    <widget class="QLabel" name="labelFps">
-     <property name="text">
-      <string>Bildrate</string>
-     </property>
-    </widget>
-   </item>
-   <item row="6" column="1" colspan="2">
-    <widget class="QLabel" name="valueFps">
-     <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
-     </property>
-    </widget>
-   </item>
-   <item row="7" column="0">
-    <widget class="QLabel" name="labelMaxGray">
-     <property name="text">
-      <string>Max. Grauwert</string>
-     </property>
-    </widget>
-   </item>
-   <item row="7" column="1" colspan="2">
-    <widget class="QLabel" name="valueMaxGray">
-     <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <enum>QFrame::Shape::HLine</enum>
      </property>
     </widget>
    </item>
@@ -204,24 +78,52 @@
      </property>
     </widget>
    </item>
-   <item row="8" column="1" colspan="2">
+   <item row="6" column="1" colspan="3">
+    <widget class="QLabel" name="valueFps">
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="8" column="1" colspan="3">
     <widget class="QLabel" name="valueSaturation">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
-   <item row="9" column="0">
-    <widget class="QLabel" name="labelMissed">
-     <property name="text">
-      <string>Verpasst</string>
-     </property>
-    </widget>
-   </item>
-   <item row="9" column="1" colspan="2">
-    <widget class="QLabel" name="valueMissed">
+   <item row="10" column="1" colspan="3">
+    <widget class="QLabel" name="valueDropped">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="0">
+    <widget class="QLabel" name="labelExposure">
+     <property name="text">
+      <string>Belichtung</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0">
+    <widget class="QLabel" name="labelRoi">
+     <property name="text">
+      <string>ROI</string>
+     </property>
+    </widget>
+   </item>
+   <item row="6" column="0">
+    <widget class="QLabel" name="labelFps">
+     <property name="text">
+      <string>Bildrate</string>
+     </property>
+    </widget>
+   </item>
+   <item row="7" column="1" colspan="3">
+    <widget class="QLabel" name="valueMaxGray">
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -232,10 +134,114 @@
      </property>
     </widget>
    </item>
-   <item row="10" column="1" colspan="2">
-    <widget class="QLabel" name="valueDropped">
-     <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+   <item row="7" column="0">
+    <widget class="QLabel" name="labelMaxGray">
+     <property name="text">
+      <string>Max. Grauwert</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1" colspan="3">
+    <widget class="QLabel" name="valueRoi"/>
+   </item>
+   <item row="1" column="1" colspan="2">
+    <widget class="QDoubleSpinBox" name="spinGain">
+     <property name="toolTip">
+      <string>Kameraverstärkung in dB (wird auf die Stufen der Kamera gerundet)</string>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+     <property name="suffix">
+      <string> dB</string>
+     </property>
+     <property name="decimals">
+      <number>1</number>
+     </property>
+     <property name="minimum">
+      <double>0.000000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>24.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>0.500000000000000</double>
+     </property>
+     <property name="value">
+      <double>0.000000000000000</double>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1" colspan="2">
+    <widget class="QDoubleSpinBox" name="spinFrameRate">
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+     <property name="suffix">
+      <string> fps</string>
+     </property>
+     <property name="decimals">
+      <number>1</number>
+     </property>
+     <property name="minimum">
+      <double>0.100000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>5000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>5.000000000000000</double>
+     </property>
+     <property name="value">
+      <double>30.000000000000000</double>
+     </property>
+    </widget>
+   </item>
+   <item row="4" column="0" colspan="2">
+    <widget class="QPushButton" name="buttonRoiApply">
+     <property name="toolTip">
+      <string>Im Livebild gewählten ROI auf die Kamera anwenden (Breite wird auf Vielfache von 16 gerundet)</string>
+     </property>
+     <property name="text">
+      <string>Übernehmen</string>
+     </property>
+    </widget>
+   </item>
+   <item row="4" column="2" colspan="2">
+    <widget class="QPushButton" name="buttonRoiReset">
+     <property name="toolTip">
+      <string>ROI zurücksetzen: gesamten Sensor verwenden</string>
+     </property>
+     <property name="text">
+      <string>Zurücksetzen</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="1" colspan="2">
+    <widget class="QDoubleSpinBox" name="spinExposure">
+     <property name="toolTip">
+      <string>Belichtungszeit in Millisekunden</string>
+     </property>
+     <property name="keyboardTracking">
+      <bool>false</bool>
+     </property>
+     <property name="suffix">
+      <string> ms</string>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="minimum">
+      <double>0.020000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>1000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>0.500000000000000</double>
+     </property>
+     <property name="value">
+      <double>3.000000000000000</double>
      </property>
     </widget>
    </item>

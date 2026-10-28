@@ -182,7 +182,7 @@ class CalibrationController(QObject):
         return devices is not None and devices.simulated
 
     def set_simulation_world(self, preset: str) -> None:
-        """Simulation only: swap the simulated world (e.g. ``"laser_532"``)."""
+        """Simulation only: swap the simulated world (e.g. ``"laser_633"``)."""
         devices = self._connection.devices
         if devices is not None and devices.bench is not None:
             devices.bench.set_world_preset(preset)  # type: ignore[attr-defined]

@@ -81,11 +81,29 @@ def laser_532_world() -> SimulatedWorld:
     )
 
 
-WORLD_PRESETS = {"default": SimulatedWorld, "laser_532": laser_532_world}
+def laser_633_world() -> SimulatedWorld:
+    """Alignment laser, 632.8 nm: long coherence length, one flat reflector.
+
+    Fringes of period lambda / 2 = 316.4 nm in stage displacement are visible everywhere
+    within about +/- 1 mm of ``z_um`` (envelope FWHM 1 mm).
+    """
+    return SimulatedWorld(
+        reflectors=(Reflector(z_um=12_000.0, reflectivity=0.04),),
+        center_wavelength_nm=632.8,
+        coherence_length_um=1000.0,
+    )
+
+
+WORLD_PRESETS = {
+    "default": SimulatedWorld,
+    "laser_532": laser_532_world,
+    "laser_633": laser_633_world,
+}
 
 
 def world_preset(name: str) -> SimulatedWorld:
-    """Simulated world by preset name (``"default"``: LED + cover glass, ``"laser_532"``)."""
+    """Simulated world by preset name: ``"default"`` (LED + cover glass), ``"laser_532"``,
+    ``"laser_633"``."""
     try:
         return WORLD_PRESETS[name]()
     except KeyError:

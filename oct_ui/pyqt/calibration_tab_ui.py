@@ -26,18 +26,19 @@ class Ui_CalibrationTab(object):
     def setupUi(self, CalibrationTab):
         if not CalibrationTab.objectName():
             CalibrationTab.setObjectName(u"CalibrationTab")
-        CalibrationTab.resize(600, 700)
+        CalibrationTab.resize(871, 1034)
         self.verticalLayout = QVBoxLayout(CalibrationTab)
         self.verticalLayout.setSpacing(4)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(4, 4, 4, 4)
         self.scrollCalibration = QScrollArea(CalibrationTab)
         self.scrollCalibration.setObjectName(u"scrollCalibration")
+        self.scrollCalibration.setFrameShape(QFrame.Shape.NoFrame)
+        self.scrollCalibration.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scrollCalibration.setWidgetResizable(True)
-        self.scrollCalibration.setFrameShape(QFrame.NoFrame)
-        self.scrollCalibration.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.contentCalibration = QWidget()
         self.contentCalibration.setObjectName(u"contentCalibration")
+        self.contentCalibration.setGeometry(QRect(0, 0, 863, 970))
         self.contentLayout = QVBoxLayout(self.contentCalibration)
         self.contentLayout.setSpacing(6)
         self.contentLayout.setObjectName(u"contentLayout")
@@ -55,7 +56,7 @@ class Ui_CalibrationTab(object):
 
         self.valueActiveSync = QLabel(self.groupActive)
         self.valueActiveSync.setObjectName(u"valueActiveSync")
-        self.valueActiveSync.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueActiveSync.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueActiveSync.setWordWrap(True)
 
         self.activeLayout.addWidget(self.valueActiveSync, 0, 1, 1, 1)
@@ -67,7 +68,7 @@ class Ui_CalibrationTab(object):
 
         self.valueActiveScale = QLabel(self.groupActive)
         self.valueActiveScale.setObjectName(u"valueActiveScale")
-        self.valueActiveScale.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueActiveScale.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueActiveScale.setWordWrap(True)
 
         self.activeLayout.addWidget(self.valueActiveScale, 1, 1, 1, 1)
@@ -79,7 +80,7 @@ class Ui_CalibrationTab(object):
 
         self.valueActiveDate = QLabel(self.groupActive)
         self.valueActiveDate.setObjectName(u"valueActiveDate")
-        self.valueActiveDate.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueActiveDate.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueActiveDate.setWordWrap(True)
 
         self.activeLayout.addWidget(self.valueActiveDate, 2, 1, 1, 1)
@@ -87,7 +88,7 @@ class Ui_CalibrationTab(object):
         self.buttonReset = QPushButton(self.groupActive)
         self.buttonReset.setObjectName(u"buttonReset")
 
-        self.activeLayout.addWidget(self.buttonReset, 3, 0, 1, 1)
+        self.activeLayout.addWidget(self.buttonReset, 3, 0, 1, 2)
 
 
         self.contentLayout.addWidget(self.groupActive)
@@ -137,7 +138,7 @@ class Ui_CalibrationTab(object):
 
         self.valueSyncFwd = QLabel(self.groupSync)
         self.valueSyncFwd.setObjectName(u"valueSyncFwd")
-        self.valueSyncFwd.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueSyncFwd.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueSyncFwd.setWordWrap(True)
 
         self.syncResultLayout.addWidget(self.valueSyncFwd, 0, 1, 1, 1)
@@ -149,7 +150,7 @@ class Ui_CalibrationTab(object):
 
         self.valueSyncBwd = QLabel(self.groupSync)
         self.valueSyncBwd.setObjectName(u"valueSyncBwd")
-        self.valueSyncBwd.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueSyncBwd.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueSyncBwd.setWordWrap(True)
 
         self.syncResultLayout.addWidget(self.valueSyncBwd, 1, 1, 1, 1)
@@ -161,7 +162,7 @@ class Ui_CalibrationTab(object):
 
         self.valueSyncOffset = QLabel(self.groupSync)
         self.valueSyncOffset.setObjectName(u"valueSyncOffset")
-        self.valueSyncOffset.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueSyncOffset.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueSyncOffset.setWordWrap(True)
 
         self.syncResultLayout.addWidget(self.valueSyncOffset, 2, 1, 1, 1)
@@ -201,12 +202,12 @@ class Ui_CalibrationTab(object):
 
         self.spinLengthStart = QDoubleSpinBox(self.groupLength)
         self.spinLengthStart.setObjectName(u"spinLengthStart")
+        self.spinLengthStart.setKeyboardTracking(False)
+        self.spinLengthStart.setDecimals(1)
         self.spinLengthStart.setMinimum(0.000000000000000)
         self.spinLengthStart.setMaximum(25000.000000000000000)
-        self.spinLengthStart.setValue(11950.000000000000000)
-        self.spinLengthStart.setDecimals(1)
         self.spinLengthStart.setSingleStep(10.000000000000000)
-        self.spinLengthStart.setKeyboardTracking(False)
+        self.spinLengthStart.setValue(11950.000000000000000)
 
         self.lengthInputLayout.addWidget(self.spinLengthStart, 0, 1, 1, 1)
 
@@ -217,12 +218,12 @@ class Ui_CalibrationTab(object):
 
         self.spinLengthEnd = QDoubleSpinBox(self.groupLength)
         self.spinLengthEnd.setObjectName(u"spinLengthEnd")
+        self.spinLengthEnd.setKeyboardTracking(False)
+        self.spinLengthEnd.setDecimals(1)
         self.spinLengthEnd.setMinimum(0.000000000000000)
         self.spinLengthEnd.setMaximum(25000.000000000000000)
-        self.spinLengthEnd.setValue(12050.000000000000000)
-        self.spinLengthEnd.setDecimals(1)
         self.spinLengthEnd.setSingleStep(10.000000000000000)
-        self.spinLengthEnd.setKeyboardTracking(False)
+        self.spinLengthEnd.setValue(12050.000000000000000)
 
         self.lengthInputLayout.addWidget(self.spinLengthEnd, 1, 1, 1, 1)
 
@@ -233,12 +234,12 @@ class Ui_CalibrationTab(object):
 
         self.spinLengthStep = QDoubleSpinBox(self.groupLength)
         self.spinLengthStep.setObjectName(u"spinLengthStep")
+        self.spinLengthStep.setKeyboardTracking(False)
+        self.spinLengthStep.setDecimals(1)
         self.spinLengthStep.setMinimum(29.199999999999999)
         self.spinLengthStep.setMaximum(200.000000000000000)
-        self.spinLengthStep.setValue(60.000000000000000)
-        self.spinLengthStep.setDecimals(1)
         self.spinLengthStep.setSingleStep(5.000000000000000)
-        self.spinLengthStep.setKeyboardTracking(False)
+        self.spinLengthStep.setValue(60.000000000000000)
 
         self.lengthInputLayout.addWidget(self.spinLengthStep, 2, 1, 1, 1)
 
@@ -288,7 +289,7 @@ class Ui_CalibrationTab(object):
 
         self.valuePeriod = QLabel(self.groupLength)
         self.valuePeriod.setObjectName(u"valuePeriod")
-        self.valuePeriod.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePeriod.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valuePeriod.setWordWrap(True)
 
         self.lengthResultLayout.addWidget(self.valuePeriod, 0, 1, 1, 1)
@@ -300,7 +301,7 @@ class Ui_CalibrationTab(object):
 
         self.valueScale = QLabel(self.groupLength)
         self.valueScale.setObjectName(u"valueScale")
-        self.valueScale.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueScale.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueScale.setWordWrap(True)
 
         self.lengthResultLayout.addWidget(self.valueScale, 1, 1, 1, 1)
@@ -312,7 +313,7 @@ class Ui_CalibrationTab(object):
 
         self.valueFringes = QLabel(self.groupLength)
         self.valueFringes.setObjectName(u"valueFringes")
-        self.valueFringes.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueFringes.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueFringes.setWordWrap(True)
 
         self.lengthResultLayout.addWidget(self.valueFringes, 2, 1, 1, 1)
@@ -324,7 +325,7 @@ class Ui_CalibrationTab(object):
 
         self.valueUniformity = QLabel(self.groupLength)
         self.valueUniformity.setObjectName(u"valueUniformity")
-        self.valueUniformity.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueUniformity.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueUniformity.setWordWrap(True)
 
         self.lengthResultLayout.addWidget(self.valueUniformity, 3, 1, 1, 1)
@@ -387,19 +388,19 @@ class Ui_CalibrationTab(object):
         self.labelActiveSync.setText(QCoreApplication.translate("CalibrationTab", u"Sync-Offset", None))
         self.labelActiveScale.setText(QCoreApplication.translate("CalibrationTab", u"L\u00e4ngenskala", None))
         self.labelActiveDate.setText(QCoreApplication.translate("CalibrationTab", u"Stand", None))
-        self.buttonReset.setText(QCoreApplication.translate("CalibrationTab", u"Zur\u00fccksetzen", None))
 #if QT_CONFIG(tooltip)
         self.buttonReset.setToolTip(QCoreApplication.translate("CalibrationTab", u"Sync-Offset 0 und L\u00e4ngenskala 1 (nominal) setzen", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonReset.setText(QCoreApplication.translate("CalibrationTab", u"Zur\u00fccksetzen", None))
         self.groupSync.setTitle(QCoreApplication.translate("CalibrationTab", u"Sync-Offset (Zeitstempel)", None))
-        self.buttonSyncStart.setText(QCoreApplication.translate("CalibrationTab", u"Messung starten", None))
 #if QT_CONFIG(tooltip)
         self.buttonSyncStart.setToolTip(QCoreApplication.translate("CalibrationTab", u"A-Scan vorw\u00e4rts und r\u00fcckw\u00e4rts \u00fcber denselben Bereich", None))
 #endif // QT_CONFIG(tooltip)
-        self.buttonSyncApply.setText(QCoreApplication.translate("CalibrationTab", u"\u00dcbernehmen", None))
+        self.buttonSyncStart.setText(QCoreApplication.translate("CalibrationTab", u"Messung starten", None))
 #if QT_CONFIG(tooltip)
         self.buttonSyncApply.setToolTip(QCoreApplication.translate("CalibrationTab", u"Offset speichern; gilt f\u00fcr alle folgenden Zeitstempel-Scans", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonSyncApply.setText(QCoreApplication.translate("CalibrationTab", u"\u00dcbernehmen", None))
         self.labelSyncFwd.setText(QCoreApplication.translate("CalibrationTab", u"Peak vorw\u00e4rts", None))
         self.labelSyncBwd.setText(QCoreApplication.translate("CalibrationTab", u"Peak r\u00fcckw\u00e4rts", None))
         self.labelSyncOffset.setText(QCoreApplication.translate("CalibrationTab", u"Sync-Offset", None))
@@ -409,22 +410,22 @@ class Ui_CalibrationTab(object):
         self.labelLengthEnd.setText(QCoreApplication.translate("CalibrationTab", u"Ende", None))
         self.spinLengthEnd.setSuffix(QCoreApplication.translate("CalibrationTab", u" \u00b5m", None))
         self.labelLengthStep.setText(QCoreApplication.translate("CalibrationTab", u"Schrittweite", None))
-        self.spinLengthStep.setSuffix(QCoreApplication.translate("CalibrationTab", u" nm", None))
 #if QT_CONFIG(tooltip)
         self.spinLengthStep.setToolTip(QCoreApplication.translate("CalibrationTab", u"Muss deutlich kleiner als \u03bb/4 sein, damit jede Fringe abgetastet wird", None))
 #endif // QT_CONFIG(tooltip)
+        self.spinLengthStep.setSuffix(QCoreApplication.translate("CalibrationTab", u" nm", None))
         self.labelWorld.setText(QCoreApplication.translate("CalibrationTab", u"Simulationswelt", None))
 #if QT_CONFIG(tooltip)
         self.comboWorld.setToolTip(QCoreApplication.translate("CalibrationTab", u"Nur Simulation: simulierte Lichtquelle umschalten", None))
 #endif // QT_CONFIG(tooltip)
-        self.buttonLengthStart.setText(QCoreApplication.translate("CalibrationTab", u"Messung starten", None))
 #if QT_CONFIG(tooltip)
         self.buttonLengthStart.setToolTip(QCoreApplication.translate("CalibrationTab", u"A-Scan mit dem Laser \u00fcber den gew\u00e4hlten Bereich", None))
 #endif // QT_CONFIG(tooltip)
-        self.buttonLengthApply.setText(QCoreApplication.translate("CalibrationTab", u"\u00dcbernehmen", None))
+        self.buttonLengthStart.setText(QCoreApplication.translate("CalibrationTab", u"Messung starten", None))
 #if QT_CONFIG(tooltip)
         self.buttonLengthApply.setToolTip(QCoreApplication.translate("CalibrationTab", u"Skalenfaktor speichern; er wird auf die Positionen aller folgenden Scans angewendet", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonLengthApply.setText(QCoreApplication.translate("CalibrationTab", u"\u00dcbernehmen", None))
         self.labelPeriod.setText(QCoreApplication.translate("CalibrationTab", u"Fringe-Periode", None))
         self.labelScale.setText(QCoreApplication.translate("CalibrationTab", u"L\u00e4ngenskala", None))
         self.labelFringes.setText(QCoreApplication.translate("CalibrationTab", u"Fringes", None))

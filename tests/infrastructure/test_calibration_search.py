@@ -10,7 +10,11 @@ import numpy as np
 import pytest
 from test_acquisition import SURFACE_UM, Rig
 
-from oct_ui.core.calibration import measure_length_scale, strongest_peak_um
+from oct_ui.core.calibration import (
+    LASER_WAVELENGTH_NM,
+    measure_length_scale,
+    strongest_peak_um,
+)
 from oct_ui.core.fringe_search import FringeSearchParams
 from oct_ui.core.models import Calibration, CameraLimits, ScanDirection
 from oct_ui.core.pipeline import evaluate, sorted_valid
@@ -41,7 +45,7 @@ def rig(qapp):
 @pytest.fixture(scope="module")
 def laser_rig(qapp):
     """Alignment-laser world with a deliberate 0.3 % stage scale error."""
-    r = Rig({"world": world_preset("laser_532"), "stage_scale": SCALE_ERROR})
+    r = Rig({"world": world_preset("laser_633"), "stage_scale": SCALE_ERROR})
     r.home()
     yield r
     r.close()
@@ -117,8 +121,9 @@ def length_result(laser_rig, tmp_path_factory):
 def test_length_scale_error_is_recovered_within_005_percent(length_result):
     length = length_result.length
     assert abs(length.scale - SCALE_ERROR) < 5e-4
-    assert length.expected_period_nm == 266.0
-    assert length.period_nm == pytest.approx(266.0 / SCALE_ERROR, rel=5e-4)
+    period_nm = LASER_WAVELENGTH_NM / 2.0
+    assert length.expected_period_nm == pytest.approx(period_nm)
+    assert length.period_nm == pytest.approx(period_nm / SCALE_ERROR, rel=5e-4)
     assert length.n_fringes > 300 and length.span_um == pytest.approx(100.0, abs=3.0)
     # uniformity along the travel: the stage has no real velocity error, only ripple/noise
     assert len(length.local_z_um) >= 10 and length.uniformity_rel < 0.01

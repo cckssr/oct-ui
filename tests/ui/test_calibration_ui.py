@@ -53,7 +53,7 @@ def test_calibration_tab_shows_german_strings_and_the_nominal_state(window):
         "Kalibrierung"
     )
     assert ui.groupSync.title().startswith("Sync-Offset")
-    assert ui.groupLength.title() == "Längenskala (532-nm-Laser)"
+    assert ui.groupLength.title() == "Längenskala (633-nm-Laser)"
     assert ui.buttonLengthStart.text() == "Messung starten"
     assert ui.valueActiveDate.text() == "nie kalibriert"
     assert ui.valueActiveScale.text().startswith("1.00000")
@@ -66,7 +66,7 @@ def test_calibration_tab_shows_german_strings_and_the_nominal_state(window):
 def test_length_scale_calibration_end_to_end(qtbot, ready):
     ctx, ui = ready.context, _tab(ready).ui
     assert ui.comboWorld.isVisibleTo(ready)  # simulated devices
-    ui.comboWorld.setCurrentIndex(ui.comboWorld.findData("laser_532"))
+    ui.comboWorld.setCurrentIndex(ui.comboWorld.findData("laser_633"))
     ready.ui.scanPanel.ui.spinExposure.setValue(0.1)
     ui.spinLengthStart.setValue(11_950.0)
     ui.spinLengthEnd.setValue(12_050.0)

@@ -6,11 +6,14 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>600</width>
-    <height>700</height>
+    <width>871</width>
+    <height>1034</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>4</number>
+   </property>
    <property name="leftMargin">
     <number>4</number>
    </property>
@@ -23,22 +26,30 @@
    <property name="bottomMargin">
     <number>4</number>
    </property>
-   <property name="spacing">
-    <number>4</number>
-   </property>
    <item>
     <widget class="QScrollArea" name="scrollCalibration">
+     <property name="frameShape">
+      <enum>QFrame::Shape::NoFrame</enum>
+     </property>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+     </property>
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <property name="frameShape">
-      <enum>QFrame::NoFrame</enum>
-     </property>
-     <property name="horizontalScrollBarPolicy">
-      <enum>Qt::ScrollBarAlwaysOff</enum>
-     </property>
      <widget class="QWidget" name="contentCalibration">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>863</width>
+        <height>970</height>
+       </rect>
+      </property>
       <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing">
+        <number>6</number>
+       </property>
        <property name="leftMargin">
         <number>4</number>
        </property>
@@ -50,9 +61,6 @@
        </property>
        <property name="bottomMargin">
         <number>4</number>
-       </property>
-       <property name="spacing">
-        <number>6</number>
        </property>
        <item>
         <widget class="QGroupBox" name="groupActive">
@@ -85,7 +93,7 @@
           <item row="0" column="1">
            <widget class="QLabel" name="valueActiveSync">
             <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+             <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -102,7 +110,7 @@
           <item row="1" column="1">
            <widget class="QLabel" name="valueActiveScale">
             <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+             <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -119,20 +127,20 @@
           <item row="2" column="1">
            <widget class="QLabel" name="valueActiveDate">
             <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+             <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
             </property>
            </widget>
           </item>
-          <item row="3" column="0">
+          <item row="3" column="0" colspan="2">
            <widget class="QPushButton" name="buttonReset">
-            <property name="text">
-             <string>Zurücksetzen</string>
-            </property>
             <property name="toolTip">
              <string>Sync-Offset 0 und Längenskala 1 (nominal) setzen</string>
+            </property>
+            <property name="text">
+             <string>Zurücksetzen</string>
             </property>
            </widget>
           </item>
@@ -145,6 +153,9 @@
           <string>Sync-Offset (Zeitstempel)</string>
          </property>
          <layout class="QVBoxLayout" name="syncLayout">
+          <property name="spacing">
+           <number>4</number>
+          </property>
           <property name="leftMargin">
            <number>4</number>
           </property>
@@ -157,9 +168,6 @@
           <property name="bottomMargin">
            <number>4</number>
           </property>
-          <property name="spacing">
-           <number>4</number>
-          </property>
           <item>
            <widget class="QLabel" name="valueSyncHint">
             <property name="wordWrap">
@@ -169,6 +177,9 @@
           </item>
           <item>
            <layout class="QHBoxLayout" name="syncButtons">
+            <property name="spacing">
+             <number>6</number>
+            </property>
             <property name="leftMargin">
              <number>0</number>
             </property>
@@ -181,16 +192,13 @@
             <property name="bottomMargin">
              <number>0</number>
             </property>
-            <property name="spacing">
-             <number>6</number>
-            </property>
             <item>
              <widget class="QPushButton" name="buttonSyncStart">
-              <property name="text">
-               <string>Messung starten</string>
-              </property>
               <property name="toolTip">
                <string>A-Scan vorwärts und rückwärts über denselben Bereich</string>
+              </property>
+              <property name="text">
+               <string>Messung starten</string>
               </property>
              </widget>
             </item>
@@ -199,18 +207,18 @@
               <property name="enabled">
                <bool>false</bool>
               </property>
-              <property name="text">
-               <string>Übernehmen</string>
-              </property>
               <property name="toolTip">
                <string>Offset speichern; gilt für alle folgenden Zeitstempel-Scans</string>
+              </property>
+              <property name="text">
+               <string>Übernehmen</string>
               </property>
              </widget>
             </item>
             <item>
              <spacer name="spacerSyncButtons">
               <property name="orientation">
-               <enum>Qt::Horizontal</enum>
+               <enum>Qt::Orientation::Horizontal</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
@@ -249,7 +257,7 @@
             <item row="0" column="1">
              <widget class="QLabel" name="valueSyncFwd">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -266,7 +274,7 @@
             <item row="1" column="1">
              <widget class="QLabel" name="valueSyncBwd">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -283,7 +291,7 @@
             <item row="2" column="1">
              <widget class="QLabel" name="valueSyncOffset">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -293,7 +301,7 @@
            </layout>
           </item>
           <item>
-           <widget class="CalibrationPlot" name="syncPlot">
+           <widget class="CalibrationPlot" name="syncPlot" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -311,6 +319,9 @@
           <string>Längenskala ({wavelength:.0f}-nm-Laser)</string>
          </property>
          <layout class="QVBoxLayout" name="lengthLayout">
+          <property name="spacing">
+           <number>4</number>
+          </property>
           <property name="leftMargin">
            <number>4</number>
           </property>
@@ -321,9 +332,6 @@
            <number>4</number>
           </property>
           <property name="bottomMargin">
-           <number>4</number>
-          </property>
-          <property name="spacing">
            <number>4</number>
           </property>
           <item>
@@ -359,26 +367,26 @@
             </item>
             <item row="0" column="1">
              <widget class="QDoubleSpinBox" name="spinLengthStart">
-              <property name="minimum">
-               <double>0.0</double>
-              </property>
-              <property name="maximum">
-               <double>25000.0</double>
-              </property>
-              <property name="value">
-               <double>11950.0</double>
-              </property>
-              <property name="decimals">
-               <number>1</number>
-              </property>
-              <property name="singleStep">
-               <double>10.0</double>
-              </property>
               <property name="keyboardTracking">
                <bool>false</bool>
               </property>
               <property name="suffix">
                <string> µm</string>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+              <property name="minimum">
+               <double>0.000000000000000</double>
+              </property>
+              <property name="maximum">
+               <double>25000.000000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>10.000000000000000</double>
+              </property>
+              <property name="value">
+               <double>11950.000000000000000</double>
               </property>
              </widget>
             </item>
@@ -391,26 +399,26 @@
             </item>
             <item row="1" column="1">
              <widget class="QDoubleSpinBox" name="spinLengthEnd">
-              <property name="minimum">
-               <double>0.0</double>
-              </property>
-              <property name="maximum">
-               <double>25000.0</double>
-              </property>
-              <property name="value">
-               <double>12050.0</double>
-              </property>
-              <property name="decimals">
-               <number>1</number>
-              </property>
-              <property name="singleStep">
-               <double>10.0</double>
-              </property>
               <property name="keyboardTracking">
                <bool>false</bool>
               </property>
               <property name="suffix">
                <string> µm</string>
+              </property>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+              <property name="minimum">
+               <double>0.000000000000000</double>
+              </property>
+              <property name="maximum">
+               <double>25000.000000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>10.000000000000000</double>
+              </property>
+              <property name="value">
+               <double>12050.000000000000000</double>
               </property>
              </widget>
             </item>
@@ -423,20 +431,8 @@
             </item>
             <item row="2" column="1">
              <widget class="QDoubleSpinBox" name="spinLengthStep">
-              <property name="minimum">
-               <double>29.2</double>
-              </property>
-              <property name="maximum">
-               <double>200.0</double>
-              </property>
-              <property name="value">
-               <double>60.0</double>
-              </property>
-              <property name="decimals">
-               <number>1</number>
-              </property>
-              <property name="singleStep">
-               <double>5.0</double>
+              <property name="toolTip">
+               <string>Muss deutlich kleiner als λ/4 sein, damit jede Fringe abgetastet wird</string>
               </property>
               <property name="keyboardTracking">
                <bool>false</bool>
@@ -444,8 +440,20 @@
               <property name="suffix">
                <string> nm</string>
               </property>
-              <property name="toolTip">
-               <string>Muss deutlich kleiner als λ/4 sein, damit jede Fringe abgetastet wird</string>
+              <property name="decimals">
+               <number>1</number>
+              </property>
+              <property name="minimum">
+               <double>29.199999999999999</double>
+              </property>
+              <property name="maximum">
+               <double>200.000000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>5.000000000000000</double>
+              </property>
+              <property name="value">
+               <double>60.000000000000000</double>
               </property>
              </widget>
             </item>
@@ -467,6 +475,9 @@
           </item>
           <item>
            <layout class="QHBoxLayout" name="lengthButtons">
+            <property name="spacing">
+             <number>6</number>
+            </property>
             <property name="leftMargin">
              <number>0</number>
             </property>
@@ -479,16 +490,13 @@
             <property name="bottomMargin">
              <number>0</number>
             </property>
-            <property name="spacing">
-             <number>6</number>
-            </property>
             <item>
              <widget class="QPushButton" name="buttonLengthStart">
-              <property name="text">
-               <string>Messung starten</string>
-              </property>
               <property name="toolTip">
                <string>A-Scan mit dem Laser über den gewählten Bereich</string>
+              </property>
+              <property name="text">
+               <string>Messung starten</string>
               </property>
              </widget>
             </item>
@@ -497,18 +505,18 @@
               <property name="enabled">
                <bool>false</bool>
               </property>
-              <property name="text">
-               <string>Übernehmen</string>
-              </property>
               <property name="toolTip">
                <string>Skalenfaktor speichern; er wird auf die Positionen aller folgenden Scans angewendet</string>
+              </property>
+              <property name="text">
+               <string>Übernehmen</string>
               </property>
              </widget>
             </item>
             <item>
              <spacer name="spacerLengthButtons">
               <property name="orientation">
-               <enum>Qt::Horizontal</enum>
+               <enum>Qt::Orientation::Horizontal</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
@@ -547,7 +555,7 @@
             <item row="0" column="1">
              <widget class="QLabel" name="valuePeriod">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -564,7 +572,7 @@
             <item row="1" column="1">
              <widget class="QLabel" name="valueScale">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -581,7 +589,7 @@
             <item row="2" column="1">
              <widget class="QLabel" name="valueFringes">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -598,7 +606,7 @@
             <item row="3" column="1">
              <widget class="QLabel" name="valueUniformity">
               <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -608,7 +616,7 @@
            </layout>
           </item>
           <item>
-           <widget class="CalibrationPlot" name="lengthPlot">
+           <widget class="CalibrationPlot" name="lengthPlot" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -623,7 +631,7 @@
        <item>
         <spacer name="spacerContent">
          <property name="orientation">
-          <enum>Qt::Vertical</enum>
+          <enum>Qt::Orientation::Vertical</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
@@ -639,6 +647,9 @@
    </item>
    <item>
     <layout class="QHBoxLayout" name="runLayout">
+     <property name="spacing">
+      <number>6</number>
+     </property>
      <property name="leftMargin">
       <number>0</number>
      </property>
@@ -650,9 +661,6 @@
      </property>
      <property name="bottomMargin">
       <number>0</number>
-     </property>
-     <property name="spacing">
-      <number>6</number>
      </property>
      <item>
       <widget class="QProgressBar" name="progressCalibration">

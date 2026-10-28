@@ -18,7 +18,7 @@ analysis of EDU-OCT 0.2.2.27 (`EDU-OCT/Bin`), the `tsi_camera` driver
 | Linear stage    | **MTS25(/M)-Z8**                               | 25 mm travel, 34 304 encoder counts/mm → **29.15 nm per count**                                                                                                                                             |
 | Controller      | **KDC101** K-Cube (DC servo)                   | APT protocol over FTDI USB; 2 SMA trigger ports (TTL) with modes incl. _position-step pulse output_ (`out_pulse_fw`, `out_pulse_bk`)                                                                        |
 | Source          | MWHL4 LED + FGL495 (+ FBH600-10/-40, CT600-40) | λ0 ≈ 600 nm, coherence length ≈ 1.3–21 µm depending on filter                                                                                                                                               |
-| Alignment laser | CPS532-C2                                      | 532 nm → usable as a length reference for stage calibration                                                                                                                                                 |
+| Alignment laser | 633 nm (632.8 nm)                              | → usable as a length reference for stage calibration                                                                                                                                                        |
 
 Drivers:
 
@@ -110,7 +110,7 @@ Open hardware risks to test: minimum reliable pulse spacing of the KDC101 at 1�
 ### 4.4 Calibrations
 
 - **Sync offset.** Scan the same feature forward and backward (method A): a timing offset Δt shifts the two results by ±v·Δt → solve for Δt, store it in the config.
-- **Length scale with the 532 nm laser.** Fringe period in stage displacement is λ/2 = 266 nm → checks the counts/mm scale and the velocity uniformity along the travel (the manual's "Task 1" in reverse). Result stored and applied as a correction factor.
+- **Length scale with the 633 nm laser.** Fringe period in stage displacement is λ/2 = 316.4 nm → checks the counts/mm scale and the velocity uniformity along the travel (the manual's "Task 1" in reverse). Result stored and applied as a correction factor.
 - Both calibrations are written with their date to a **user-level file** (`calibration.json` in the user data dir), which is loaded on top of the defaults in `config.json`; the Calibration tab shows the active values and proposes, but never applies, a measured result without confirmation. They are recorded in the root attrs of every measurement file (`calibrations`, `sync_offset_ns`, `length_scale`).
 - The sync offset is added to the frame times of the timestamp method. The length scale is applied in `pipeline.evaluate` to the assigned positions as `z' = start + scale·(z − start)` (scan start as the fixed reference, so marks and commanded ranges stay valid); the correlation itself and the raw data stay untouched, so a measurement can be re-evaluated with other values.
 
@@ -270,10 +270,10 @@ The device layer hides these differences; the rest of the app is identical. Pack
 
 ## 10. Implementation phases
 
-- [ ] P1 Project skeleton, config, logging, mock world, device adapters, live view, camera + stage panels
-- [ ] P2 Scan engine with method A (timestamp) + C (nominal), A-scan mode, HDF5 writer, A-scan processing & analysis view
-- [ ] P3 B-scan mode (strip ROI), B-scan view, exports
+- [x] ~~_P1 Project skeleton, config, logging, mock world, device adapters, live view, camera + stage panels_~~ [26.10.2026]
+- [x] ~~_P2 Scan engine with method A (timestamp) + C (nominal), A-scan mode, HDF5 writer, A-scan processing & analysis view_~~ [26.10.2026]
+- [x] ~~_P3 B-scan mode (strip ROI), B-scan view, exports_~~ [26.10.2026]
 - [ ] P4 Method B (hardware trigger) incl. trigger test; verify on hardware once the cable exists
-- [ ] P5 Calibrations (sync offset, 532 nm length scale), fringe finder, review tab
+- [ ] P5 Calibrations (sync offset, 633 nm length scale), fringe finder, review tab
 - [ ] P6 Volume scan, streaming envelope, slice viewer/MIP, OME-TIFF export
 - [ ] P7 (optional) SD-OCT / SS-OCT modes

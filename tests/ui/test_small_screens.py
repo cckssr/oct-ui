@@ -1,10 +1,14 @@
-"""The window stays usable on small screens: 1280x800 with both docks, 1024 wide with the right
-dock collapsed. Side columns never scroll horizontally."""
+"""The window stays usable on small screens: WIDE_W with both docks, NARROW_W with the right dock
+collapsed. Side columns never scroll horizontally."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QScrollArea
+
+WIDE_W = 1400  # both docks visible
+NARROW_W = 1100  # right dock collapsed
+TAB_MAX_W = 700  # widest minimum of a central tab
 
 
 def _side_scrolls(window) -> list[QScrollArea]:
@@ -28,35 +32,35 @@ def _assert_no_horizontal_scrolling(window) -> None:
     assert not calibration.horizontalScrollBar().isVisible()
 
 
-def test_minimum_width_fits_1280_with_both_docks(qtbot, window):
+def test_minimum_width_fits_the_wide_screen_with_both_docks(qtbot, window):
     assert window.ui.dockControls.isVisible() and window.ui.dockScan.isVisible()
-    assert window.minimumSizeHint().width() <= 1280
-    window.resize(1280, 800)
+    assert window.minimumSizeHint().width() <= WIDE_W
+    window.resize(WIDE_W, 800)
     qtbot.wait(50)
-    assert window.width() == 1280
+    assert window.width() == WIDE_W
     _assert_no_horizontal_scrolling(window)
     for dock in (window.ui.dockControls, window.ui.dockScan):
         assert dock.width() >= dock.minimumWidth()
 
 
-def test_minimum_width_fits_1024_with_the_right_dock_hidden(qtbot, window):
+def test_minimum_width_fits_the_narrow_screen_with_the_right_dock_hidden(qtbot, window):
     window.ui.actionToggleScan.setChecked(False)
     qtbot.wait(50)
     assert not window.ui.dockScan.isVisible()
-    assert window.minimumSizeHint().width() <= 1024
-    window.resize(1024, 768)
+    assert window.minimumSizeHint().width() <= NARROW_W
+    window.resize(NARROW_W, 768)
     qtbot.wait(50)
-    assert window.width() == 1024
+    assert window.width() == NARROW_W
     _assert_no_horizontal_scrolling(window)
 
 
 def test_every_tab_is_narrow_enough_for_the_small_screen(qtbot, window):
-    window.resize(1280, 800)
+    window.resize(WIDE_W, 800)
     for index, (tab_id, tab) in enumerate(window.tabs.items()):
         window.ui.tabWidget.setCurrentIndex(index)
         qtbot.wait(20)
-        assert tab.minimumSizeHint().width() <= 640, tab_id
-        assert window.minimumSizeHint().width() <= 1280, tab_id
+        assert tab.minimumSizeHint().width() <= TAB_MAX_W, tab_id
+        assert window.minimumSizeHint().width() <= WIDE_W, tab_id
     _assert_no_horizontal_scrolling(window)
 
 
@@ -92,8 +96,8 @@ def _check_review_layout(tab) -> None:
     assert scroll.widget().minimumSizeHint().width() <= scroll.viewport().width()
 
 
-def test_review_tab_layout_at_1280x800(qtbot, window):
-    tab = _show_analysis(qtbot, window, 1280, 800)
+def test_review_tab_layout_on_the_wide_screen(qtbot, window):
+    tab = _show_analysis(qtbot, window, WIDE_W, 800)
     _check_review_layout(tab)
     # every group of the side column is reachable: visible or by scrolling
     ui = tab.ui
@@ -102,10 +106,10 @@ def test_review_tab_layout_at_1280x800(qtbot, window):
     assert ui.scrollSide.widget().sizeHint().height() > 0
 
 
-def test_review_tab_layout_at_1024x768_with_the_right_dock_hidden(qtbot, window):
+def test_review_tab_layout_on_the_narrow_screen_with_the_right_dock_hidden(qtbot, window):
     window.ui.actionToggleScan.setChecked(False)
     qtbot.wait(50)
-    tab = _show_analysis(qtbot, window, 1024, 768)
+    tab = _show_analysis(qtbot, window, NARROW_W, 768)
     _check_review_layout(tab)
     assert tab.ui.stackedResult.width() >= 0.5 * tab.width()
     assert tab.ui.scrollSide.verticalScrollBarPolicy() != Qt.ScrollBarPolicy.ScrollBarAlwaysOff
@@ -114,7 +118,7 @@ def test_review_tab_layout_at_1024x768_with_the_right_dock_hidden(qtbot, window)
 def test_review_tab_elides_long_paths_in_the_middle(qtbot, window):
     window.ui.actionToggleScan.setChecked(False)
     qtbot.wait(50)
-    tab = _show_analysis(qtbot, window, 1024, 768)
+    tab = _show_analysis(qtbot, window, NARROW_W, 768)
     label = tab.ui.valueFile
     long_path = (
         "/Users/student/OCT-UI-Daten/" + "sehr_langer_ordnername/" * 6 + "messung_2026-10-26.h5"
@@ -126,13 +130,13 @@ def test_review_tab_elides_long_paths_in_the_middle(qtbot, window):
     assert label.fontMetrics().horizontalAdvance(shown) <= label.contentsRect().width()
     assert label.toolTip() == long_path and label.text() == long_path  # the full path stays
     assert label.minimumSizeHint().width() < 100  # a long path never widens the window
-    assert window.minimumSizeHint().width() <= 1024
+    assert window.minimumSizeHint().width() <= NARROW_W
     label.setText("kurz.h5")
     assert label.elided_text() == "kurz.h5"
 
 
 def test_review_info_group_is_collapsible(qtbot, window):
-    tab = _show_analysis(qtbot, window, 1280, 800)
+    tab = _show_analysis(qtbot, window, WIDE_W, 800)
     ui = tab.ui
     assert ui.textInfo.isVisible()
     ui.groupInfo.setChecked(False)

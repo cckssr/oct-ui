@@ -28,7 +28,7 @@ class Ui_AScanAnalysisView(object):
     def setupUi(self, AScanAnalysisView):
         if not AScanAnalysisView.objectName():
             AScanAnalysisView.setObjectName(u"AScanAnalysisView")
-        AScanAnalysisView.resize(1000, 700)
+        AScanAnalysisView.resize(1000, 1036)
         self.verticalLayout = QVBoxLayout(AScanAnalysisView)
         self.verticalLayout.setSpacing(0)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -61,10 +61,10 @@ class Ui_AScanAnalysisView(object):
 
         self.splitterMain = QSplitter(AScanAnalysisView)
         self.splitterMain.setObjectName(u"splitterMain")
-        self.splitterMain.setOrientation(Qt.Horizontal)
+        self.splitterMain.setOrientation(Qt.Orientation.Horizontal)
         self.splitterPlots = QSplitter(self.splitterMain)
         self.splitterPlots.setObjectName(u"splitterPlots")
-        self.splitterPlots.setOrientation(Qt.Vertical)
+        self.splitterPlots.setOrientation(Qt.Orientation.Vertical)
         self.ascanPlot = AScanPlot(self.splitterPlots)
         self.ascanPlot.setObjectName(u"ascanPlot")
         self.splitterPlots.addWidget(self.ascanPlot)
@@ -74,10 +74,11 @@ class Ui_AScanAnalysisView(object):
         self.splitterMain.addWidget(self.splitterPlots)
         self.scrollSide = QScrollArea(self.splitterMain)
         self.scrollSide.setObjectName(u"scrollSide")
+        self.scrollSide.setFrameShape(QFrame.Shape.NoFrame)
         self.scrollSide.setWidgetResizable(True)
-        self.scrollSide.setFrameShape(QFrame.NoFrame)
         self.contentSide = QWidget()
         self.contentSide.setObjectName(u"contentSide")
+        self.contentSide.setGeometry(QRect(0, 0, 986, 1003))
         self.sideLayout = QVBoxLayout(self.contentSide)
         self.sideLayout.setSpacing(4)
         self.sideLayout.setObjectName(u"sideLayout")
@@ -109,7 +110,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueQualityMethod = QLabel(self.groupQuality)
         self.valueQualityMethod.setObjectName(u"valueQualityMethod")
-        self.valueQualityMethod.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueQualityMethod.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueQualityMethod.setWordWrap(True)
 
         self.qualityLayout.addWidget(self.valueQualityMethod, 0, 1, 1, 1)
@@ -121,7 +122,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueQualityMissed = QLabel(self.groupQuality)
         self.valueQualityMissed.setObjectName(u"valueQualityMissed")
-        self.valueQualityMissed.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueQualityMissed.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.qualityLayout.addWidget(self.valueQualityMissed, 1, 1, 1, 1)
 
@@ -132,7 +133,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueQualityRipple = QLabel(self.groupQuality)
         self.valueQualityRipple.setObjectName(u"valueQualityRipple")
-        self.valueQualityRipple.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueQualityRipple.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.qualityLayout.addWidget(self.valueQualityRipple, 2, 1, 1, 1)
 
@@ -143,7 +144,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueQualityResidual = QLabel(self.groupQuality)
         self.valueQualityResidual.setObjectName(u"valueQualityResidual")
-        self.valueQualityResidual.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueQualityResidual.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.qualityLayout.addWidget(self.valueQualityResidual, 3, 1, 1, 1)
 
@@ -154,7 +155,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueQualityNotes = QLabel(self.groupQuality)
         self.valueQualityNotes.setObjectName(u"valueQualityNotes")
-        self.valueQualityNotes.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueQualityNotes.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.valueQualityNotes.setWordWrap(True)
 
         self.qualityLayout.addWidget(self.valueQualityNotes, 4, 1, 1, 1)
@@ -175,7 +176,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueMarker1 = QLabel(self.groupMarkers)
         self.valueMarker1.setObjectName(u"valueMarker1")
-        self.valueMarker1.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueMarker1.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueMarker1, 0, 1, 1, 1)
 
@@ -186,7 +187,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueMarker2 = QLabel(self.groupMarkers)
         self.valueMarker2.setObjectName(u"valueMarker2")
-        self.valueMarker2.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueMarker2.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueMarker2, 1, 1, 1, 1)
 
@@ -197,7 +198,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueMarker3 = QLabel(self.groupMarkers)
         self.valueMarker3.setObjectName(u"valueMarker3")
-        self.valueMarker3.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueMarker3.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueMarker3, 2, 1, 1, 1)
 
@@ -208,7 +209,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueDelta12 = QLabel(self.groupMarkers)
         self.valueDelta12.setObjectName(u"valueDelta12")
-        self.valueDelta12.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueDelta12.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueDelta12, 3, 1, 1, 1)
 
@@ -219,7 +220,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueDelta23 = QLabel(self.groupMarkers)
         self.valueDelta23.setObjectName(u"valueDelta23")
-        self.valueDelta23.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueDelta23.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueDelta23, 4, 1, 1, 1)
 
@@ -230,12 +231,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinGroupIndex = QDoubleSpinBox(self.groupMarkers)
         self.spinGroupIndex.setObjectName(u"spinGroupIndex")
+        self.spinGroupIndex.setKeyboardTracking(False)
+        self.spinGroupIndex.setDecimals(3)
         self.spinGroupIndex.setMinimum(1.000000000000000)
         self.spinGroupIndex.setMaximum(4.000000000000000)
-        self.spinGroupIndex.setValue(1.500000000000000)
-        self.spinGroupIndex.setDecimals(3)
         self.spinGroupIndex.setSingleStep(0.010000000000000)
-        self.spinGroupIndex.setKeyboardTracking(False)
+        self.spinGroupIndex.setValue(1.500000000000000)
 
         self.markersLayout.addWidget(self.spinGroupIndex, 5, 1, 1, 1)
 
@@ -246,7 +247,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueGeometric = QLabel(self.groupMarkers)
         self.valueGeometric.setObjectName(u"valueGeometric")
-        self.valueGeometric.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueGeometric.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.markersLayout.addWidget(self.valueGeometric, 6, 1, 1, 1)
 
@@ -266,12 +267,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinOptical = QDoubleSpinBox(self.groupGroupIndex)
         self.spinOptical.setObjectName(u"spinOptical")
+        self.spinOptical.setKeyboardTracking(False)
+        self.spinOptical.setDecimals(2)
         self.spinOptical.setMinimum(0.000000000000000)
         self.spinOptical.setMaximum(25000.000000000000000)
-        self.spinOptical.setValue(0.000000000000000)
-        self.spinOptical.setDecimals(2)
         self.spinOptical.setSingleStep(1.000000000000000)
-        self.spinOptical.setKeyboardTracking(False)
+        self.spinOptical.setValue(0.000000000000000)
 
         self.indexLayout.addWidget(self.spinOptical, 0, 1, 1, 1)
 
@@ -287,12 +288,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinMechanical = QDoubleSpinBox(self.groupGroupIndex)
         self.spinMechanical.setObjectName(u"spinMechanical")
+        self.spinMechanical.setKeyboardTracking(False)
+        self.spinMechanical.setDecimals(2)
         self.spinMechanical.setMinimum(0.000000000000000)
         self.spinMechanical.setMaximum(25000.000000000000000)
-        self.spinMechanical.setValue(0.000000000000000)
-        self.spinMechanical.setDecimals(2)
         self.spinMechanical.setSingleStep(1.000000000000000)
-        self.spinMechanical.setKeyboardTracking(False)
+        self.spinMechanical.setValue(0.000000000000000)
 
         self.indexLayout.addWidget(self.spinMechanical, 2, 1, 1, 1)
 
@@ -303,7 +304,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueNg66 = QLabel(self.groupGroupIndex)
         self.valueNg66.setObjectName(u"valueNg66")
-        self.valueNg66.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueNg66.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.indexLayout.addWidget(self.valueNg66, 3, 1, 1, 1)
 
@@ -314,12 +315,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinOuter = QDoubleSpinBox(self.groupGroupIndex)
         self.spinOuter.setObjectName(u"spinOuter")
+        self.spinOuter.setKeyboardTracking(False)
+        self.spinOuter.setDecimals(2)
         self.spinOuter.setMinimum(0.000000000000000)
         self.spinOuter.setMaximum(25000.000000000000000)
-        self.spinOuter.setValue(0.000000000000000)
-        self.spinOuter.setDecimals(2)
         self.spinOuter.setSingleStep(1.000000000000000)
-        self.spinOuter.setKeyboardTracking(False)
+        self.spinOuter.setValue(0.000000000000000)
 
         self.indexLayout.addWidget(self.spinOuter, 4, 1, 1, 1)
 
@@ -330,12 +331,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinAir = QDoubleSpinBox(self.groupGroupIndex)
         self.spinAir.setObjectName(u"spinAir")
+        self.spinAir.setKeyboardTracking(False)
+        self.spinAir.setDecimals(2)
         self.spinAir.setMinimum(0.000000000000000)
         self.spinAir.setMaximum(25000.000000000000000)
-        self.spinAir.setValue(0.000000000000000)
-        self.spinAir.setDecimals(2)
         self.spinAir.setSingleStep(1.000000000000000)
-        self.spinAir.setKeyboardTracking(False)
+        self.spinAir.setValue(0.000000000000000)
 
         self.indexLayout.addWidget(self.spinAir, 5, 1, 1, 1)
 
@@ -346,7 +347,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueNg67 = QLabel(self.groupGroupIndex)
         self.valueNg67.setObjectName(u"valueNg67")
-        self.valueNg67.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueNg67.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.indexLayout.addWidget(self.valueNg67, 6, 1, 1, 1)
 
@@ -371,12 +372,12 @@ class Ui_AScanAnalysisView(object):
 
         self.spinFringes = QDoubleSpinBox(self.groupFringe)
         self.spinFringes.setObjectName(u"spinFringes")
+        self.spinFringes.setKeyboardTracking(False)
+        self.spinFringes.setDecimals(1)
         self.spinFringes.setMinimum(0.000000000000000)
         self.spinFringes.setMaximum(100000.000000000000000)
-        self.spinFringes.setValue(0.000000000000000)
-        self.spinFringes.setDecimals(1)
         self.spinFringes.setSingleStep(1.000000000000000)
-        self.spinFringes.setKeyboardTracking(False)
+        self.spinFringes.setValue(0.000000000000000)
 
         self.fringeLayout.addWidget(self.spinFringes, 0, 1, 1, 1)
 
@@ -387,7 +388,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueWavelength = QLabel(self.groupFringe)
         self.valueWavelength.setObjectName(u"valueWavelength")
-        self.valueWavelength.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueWavelength.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.fringeLayout.addWidget(self.valueWavelength, 1, 1, 1, 1)
 
@@ -407,7 +408,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueCentroid = QLabel(self.groupSpectrum)
         self.valueCentroid.setObjectName(u"valueCentroid")
-        self.valueCentroid.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueCentroid.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.spectrumLayout.addWidget(self.valueCentroid, 0, 1, 1, 1)
 
@@ -418,7 +419,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueBandwidth = QLabel(self.groupSpectrum)
         self.valueBandwidth.setObjectName(u"valueBandwidth")
-        self.valueBandwidth.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueBandwidth.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.spectrumLayout.addWidget(self.valueBandwidth, 1, 1, 1, 1)
 
@@ -429,7 +430,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueLcTheory = QLabel(self.groupSpectrum)
         self.valueLcTheory.setObjectName(u"valueLcTheory")
-        self.valueLcTheory.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueLcTheory.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.spectrumLayout.addWidget(self.valueLcTheory, 2, 1, 1, 1)
 
@@ -440,7 +441,7 @@ class Ui_AScanAnalysisView(object):
 
         self.valueLcMeasured = QLabel(self.groupSpectrum)
         self.valueLcMeasured.setObjectName(u"valueLcMeasured")
-        self.valueLcMeasured.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueLcMeasured.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.spectrumLayout.addWidget(self.valueLcMeasured, 3, 1, 1, 1)
 
@@ -456,6 +457,7 @@ class Ui_AScanAnalysisView(object):
 
         self.verticalLayout.addWidget(self.splitterMain)
 
+        self.verticalLayout.setStretch(1, 1)
 
         self.retranslateUi(AScanAnalysisView)
 
@@ -487,24 +489,24 @@ class Ui_AScanAnalysisView(object):
         self.labelOptical.setText(QCoreApplication.translate("AScanAnalysisView", u"Optische Dicke z_G", None))
         self.spinOptical.setSuffix(QCoreApplication.translate("AScanAnalysisView", u" \u00b5m", None))
         self.buttonFromMarkers.setText(QCoreApplication.translate("AScanAnalysisView", u"aus Markern", None))
-        self.labelMechanical.setText(QCoreApplication.translate("AScanAnalysisView", u"Mech. Dicke s_G", None))
 #if QT_CONFIG(tooltip)
         self.labelMechanical.setToolTip(QCoreApplication.translate("AScanAnalysisView", u"Mechanische Dicke s_G", None))
 #endif // QT_CONFIG(tooltip)
+        self.labelMechanical.setText(QCoreApplication.translate("AScanAnalysisView", u"Mech. Dicke s_G", None))
         self.spinMechanical.setSuffix(QCoreApplication.translate("AScanAnalysisView", u" \u00b5m", None))
         self.labelNg66.setText(QCoreApplication.translate("AScanAnalysisView", u"n_G (Gl. 66)", None))
         self.labelOuter.setText(QCoreApplication.translate("AScanAnalysisView", u"Abstand z\u2081", None))
-        self.spinOuter.setSuffix(QCoreApplication.translate("AScanAnalysisView", u" \u00b5m", None))
 #if QT_CONFIG(tooltip)
         self.spinOuter.setToolTip(QCoreApplication.translate("AScanAnalysisView", u"Abstand der \u00e4u\u00dferen Grenzfl\u00e4chen (Stage-Weg)", None))
 #endif // QT_CONFIG(tooltip)
+        self.spinOuter.setSuffix(QCoreApplication.translate("AScanAnalysisView", u" \u00b5m", None))
         self.labelAir.setText(QCoreApplication.translate("AScanAnalysisView", u"Luftspalt z_A", None))
         self.spinAir.setSuffix(QCoreApplication.translate("AScanAnalysisView", u" \u00b5m", None))
         self.labelNg67.setText(QCoreApplication.translate("AScanAnalysisView", u"n_G (Gl. 67)", None))
-        self.buttonApplyIndex.setText(QCoreApplication.translate("AScanAnalysisView", u"\u00dcbernehmen", None))
 #if QT_CONFIG(tooltip)
         self.buttonApplyIndex.setToolTip(QCoreApplication.translate("AScanAnalysisView", u"Gruppenindex aus Gl. 66 als n_G f\u00fcr die Marker verwenden", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonApplyIndex.setText(QCoreApplication.translate("AScanAnalysisView", u"\u00dcbernehmen", None))
         self.groupFringe.setTitle(QCoreApplication.translate("AScanAnalysisView", u"Wellenl\u00e4nge aus Streifenzahl", None))
         self.labelFringes.setText(QCoreApplication.translate("AScanAnalysisView", u"Streifen N", None))
         self.labelWavelength.setText(QCoreApplication.translate("AScanAnalysisView", u"\u03bb = 2 \u0394z / N", None))

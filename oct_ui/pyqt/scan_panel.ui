@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>320</width>
-    <height>760</height>
+    <height>701</height>
    </rect>
   </property>
   <property name="title">
@@ -76,20 +76,8 @@
    </item>
    <item row="3" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStart">
-     <property name="minimum">
-      <double>0</double>
-     </property>
-     <property name="maximum">
-      <double>25000</double>
-     </property>
-     <property name="value">
-      <double>1000</double>
-     </property>
-     <property name="decimals">
-      <number>2</number>
-     </property>
-     <property name="singleStep">
-      <double>1.0</double>
+     <property name="toolTip">
+      <string>Untere Grenze des Scanbereichs (Stage-Position); bei Richtung rückwärts fährt der Scan von Ende nach Start</string>
      </property>
      <property name="keyboardTracking">
       <bool>false</bool>
@@ -97,18 +85,30 @@
      <property name="suffix">
       <string> µm</string>
      </property>
-     <property name="toolTip">
-      <string>Untere Grenze des Scanbereichs (Stage-Position); bei Richtung rückwärts fährt der Scan von Ende nach Start</string>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="minimum">
+      <double>0.000000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>25000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>1.000000000000000</double>
+     </property>
+     <property name="value">
+      <double>1000.000000000000000</double>
      </property>
     </widget>
    </item>
    <item row="4" column="0" colspan="4">
     <widget class="QPushButton" name="buttonStartFromStage">
-     <property name="text">
-      <string>Aktuelle Position übernehmen</string>
-     </property>
      <property name="toolTip">
       <string>Aktuelle Stage-Position als Start eintragen</string>
+     </property>
+     <property name="text">
+      <string>Aktuelle Position übernehmen</string>
      </property>
     </widget>
    </item>
@@ -121,26 +121,26 @@
    </item>
    <item row="5" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinEnd">
-     <property name="minimum">
-      <double>0</double>
-     </property>
-     <property name="maximum">
-      <double>25000</double>
-     </property>
-     <property name="value">
-      <double>1020</double>
-     </property>
-     <property name="decimals">
-      <number>2</number>
-     </property>
-     <property name="singleStep">
-      <double>1.0</double>
-     </property>
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
      <property name="suffix">
       <string> µm</string>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="minimum">
+      <double>0.000000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>25000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>1.000000000000000</double>
+     </property>
+     <property name="value">
+      <double>1020.000000000000000</double>
      </property>
     </widget>
    </item>
@@ -163,20 +163,11 @@
    </item>
    <item row="7" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinStep">
-     <property name="minimum">
-      <double>29.15</double>
+     <property name="toolTip">
+      <string>Abstand der Bilder in Stage-Verschiebung; beim Hardware-Trigger ein ganzzahliges Vielfaches von 29,15 nm</string>
      </property>
-     <property name="maximum">
-      <double>5000</double>
-     </property>
-     <property name="value">
-      <double>87.45</double>
-     </property>
-     <property name="decimals">
-      <number>2</number>
-     </property>
-     <property name="singleStep">
-      <double>29.15</double>
+     <property name="buttonSymbols">
+      <enum>QAbstractSpinBox::ButtonSymbols::PlusMinus</enum>
      </property>
      <property name="keyboardTracking">
       <bool>false</bool>
@@ -184,15 +175,27 @@
      <property name="suffix">
       <string> nm</string>
      </property>
-     <property name="toolTip">
-      <string>Abstand der Bilder in Stage-Verschiebung; beim Hardware-Trigger ein ganzzahliges Vielfaches von 29,15 nm</string>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="minimum">
+      <double>29.149999999999999</double>
+     </property>
+     <property name="maximum">
+      <double>5000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>29.149999999999999</double>
+     </property>
+     <property name="value">
+      <double>87.450000000000003</double>
      </property>
     </widget>
    </item>
    <item row="8" column="0" colspan="4">
     <widget class="QLabel" name="valueStepInfo">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -205,26 +208,26 @@
    </item>
    <item row="9" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinExposure">
-     <property name="minimum">
-      <double>0.03</double>
-     </property>
-     <property name="maximum">
-      <double>1000</double>
-     </property>
-     <property name="value">
-      <double>0.5</double>
-     </property>
-     <property name="decimals">
-      <number>2</number>
-     </property>
-     <property name="singleStep">
-      <double>0.1</double>
-     </property>
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
      <property name="suffix">
       <string> ms</string>
+     </property>
+     <property name="decimals">
+      <number>2</number>
+     </property>
+     <property name="minimum">
+      <double>0.030000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>1000.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>0.100000000000000</double>
+     </property>
+     <property name="value">
+      <double>0.500000000000000</double>
      </property>
     </widget>
    </item>
@@ -237,26 +240,26 @@
    </item>
    <item row="10" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinWavelength">
-     <property name="minimum">
-      <double>400</double>
-     </property>
-     <property name="maximum">
-      <double>900</double>
-     </property>
-     <property name="value">
-      <double>600</double>
-     </property>
-     <property name="decimals">
-      <number>0</number>
-     </property>
-     <property name="singleStep">
-      <double>10</double>
-     </property>
      <property name="keyboardTracking">
       <bool>false</bool>
      </property>
      <property name="suffix">
       <string> nm</string>
+     </property>
+     <property name="decimals">
+      <number>0</number>
+     </property>
+     <property name="minimum">
+      <double>400.000000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>900.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>10.000000000000000</double>
+     </property>
+     <property name="value">
+      <double>600.000000000000000</double>
      </property>
     </widget>
    </item>
@@ -269,20 +272,8 @@
    </item>
    <item row="11" column="1" colspan="3">
     <widget class="QDoubleSpinBox" name="spinPrerun">
-     <property name="minimum">
-      <double>0</double>
-     </property>
-     <property name="maximum">
-      <double>500</double>
-     </property>
-     <property name="value">
-      <double>5</double>
-     </property>
-     <property name="decimals">
-      <number>1</number>
-     </property>
-     <property name="singleStep">
-      <double>1.0</double>
+     <property name="toolTip">
+      <string>Zusätzlicher Verfahrweg vor Start und nach Ende (Beschleunigung, Spiel)</string>
      </property>
      <property name="keyboardTracking">
       <bool>false</bool>
@@ -290,8 +281,20 @@
      <property name="suffix">
       <string> µm</string>
      </property>
-     <property name="toolTip">
-      <string>Zusätzlicher Verfahrweg vor Start und nach Ende (Beschleunigung, Spiel)</string>
+     <property name="decimals">
+      <number>1</number>
+     </property>
+     <property name="minimum">
+      <double>0.000000000000000</double>
+     </property>
+     <property name="maximum">
+      <double>500.000000000000000</double>
+     </property>
+     <property name="singleStep">
+      <double>1.000000000000000</double>
+     </property>
+     <property name="value">
+      <double>5.000000000000000</double>
      </property>
     </widget>
    </item>
@@ -307,11 +310,11 @@
    </item>
    <item row="13" column="0" colspan="4">
     <widget class="QCheckBox" name="checkSaveRaw">
-     <property name="text">
-      <string>Rohbilder speichern</string>
-     </property>
      <property name="toolTip">
       <string>Alle Kamerabilder in der Datei speichern (große Dateien); sonst nur das reduzierte Signal</string>
+     </property>
+     <property name="text">
+      <string>Rohbilder speichern</string>
      </property>
     </widget>
    </item>
@@ -324,8 +327,14 @@
    </item>
    <item row="15" column="0" colspan="4">
     <widget class="QFrame" name="lineSummary">
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>12</height>
+      </size>
+     </property>
      <property name="frameShape">
-      <enum>QFrame::HLine</enum>
+      <enum>QFrame::Shape::HLine</enum>
      </property>
     </widget>
    </item>
@@ -339,7 +348,7 @@
    <item row="16" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanVelocity">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -353,7 +362,7 @@
    <item row="17" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFps">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -367,7 +376,7 @@
    <item row="18" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanFrames">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -381,7 +390,7 @@
    <item row="19" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanDuration">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -395,7 +404,7 @@
    <item row="20" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanSize">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -409,7 +418,7 @@
    <item row="21" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanPhase">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
@@ -423,17 +432,17 @@
    <item row="22" column="2" colspan="2">
     <widget class="QLabel" name="valuePlanContrast">
      <property name="alignment">
-      <set>Qt::AlignRight|Qt::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
     </widget>
    </item>
    <item row="23" column="0" colspan="4">
     <widget class="QLabel" name="valueMessages">
+     <property name="textFormat">
+      <enum>Qt::TextFormat::RichText</enum>
+     </property>
      <property name="wordWrap">
       <bool>true</bool>
-     </property>
-     <property name="textFormat">
-      <enum>Qt::RichText</enum>
      </property>
     </widget>
    </item>
@@ -470,11 +479,11 @@
    </item>
    <item row="27" column="0" colspan="4">
     <widget class="QPushButton" name="buttonTriggerTest">
-     <property name="text">
-      <string>Trigger-Test</string>
-     </property>
      <property name="toolTip">
       <string>Fährt die Stage über eine kurze Strecke und zählt, wie viele Kamerabilder zu den erwarteten Trigger-Pulsen ankommen (prüft das Kabel)</string>
+     </property>
+     <property name="text">
+      <string>Trigger-Test</string>
      </property>
     </widget>
    </item>
@@ -487,7 +496,6 @@
    </item>
   </layout>
  </widget>
- <customwidgets/>
  <resources/>
  <connections/>
 </ui>

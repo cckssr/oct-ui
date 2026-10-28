@@ -104,7 +104,7 @@ frame rate silently vary the step.
 | A-scan 75 nm (λ0/8), 0.5 ms        | 32×16  | 1818 | 136      | 75.00     | 90.0°  | 455 Hz   | 0.92     |
 | A-scan 50 nm, 0.1 ms               | 32×16  | 2000 | 100      | 50.00     | 60.0°  | 333 Hz   | 1.00     |
 | default B-scan 200 µm, 8 px strip  | 1280×8 | 1818 | 159      | 87.45     | 104.9° | 530 Hz   | 0.89     |
-| laser calibration (532 nm), 0.1 ms | 32×16  | 2000 | 100      | 50.00     | 67.7°  | 376 Hz   | 1.00     |
+| laser calibration (633 nm), 0.1 ms | 32×16  | 2000 | 100      | 50.00     | 56.9°  | 316 Hz   | 1.00     |
 
 A step of 300 nm (a typical "volume" step of the original software) is flagged as undersampled and
 keeps only 10 % of the fringe contrast at 0.5 ms exposure, which is why steps are kept ≤ 100 nm here.
@@ -317,7 +317,7 @@ else `calibration_no_peak`) and `offset = (z_bwd − z_fwd) / (2v)`. The sign co
 returned number is added to the frame times. Decision: using the direction reversal makes the
 offset independent of the true sample position and of the stage's absolute scale.
 
-**Length scale** (`run_length_calibration`). Scan with the 532 nm laser. `fit_fringe_frequency`
+**Length scale** (`run_length_calibration`). Scan with the 633 nm laser. `fit_fringe_frequency`
 evaluates the Hann-windowed periodogram on the measured positions (no resampling – the positions
 are non-uniform) on a grid of 801 frequencies within ±25 % of `2/λ`, then a bounded scalar
 optimiser refines the maximum. `scale = (λ/2) / period`. Sliding windows (≥ 10 µm, ≥ 4 fringes,

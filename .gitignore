@@ -8,3 +8,6 @@ __pycache__/
 *.h5
 .DS_Store
 Thorlabs EDU-OCT1 Manual A4.pdf
+ui_*.py
+.qtcreator/
+.vscode/

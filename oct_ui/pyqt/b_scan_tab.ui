@@ -10,7 +10,10 @@
     <height>700</height>
    </rect>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1,1,1,0">
+   <property name="spacing">
+    <number>4</number>
+   </property>
    <property name="leftMargin">
     <number>4</number>
    </property>
@@ -23,11 +26,11 @@
    <property name="bottomMargin">
     <number>4</number>
    </property>
-   <property name="spacing">
-    <number>4</number>
-   </property>
    <item>
     <layout class="QHBoxLayout" name="topLayout">
+     <property name="spacing">
+      <number>8</number>
+     </property>
      <property name="leftMargin">
       <number>0</number>
      </property>
@@ -40,9 +43,6 @@
      <property name="bottomMargin">
       <number>0</number>
      </property>
-     <property name="spacing">
-      <number>8</number>
-     </property>
      <item>
       <widget class="QCheckBox" name="checkLog">
        <property name="text">
@@ -52,18 +52,18 @@
      </item>
      <item>
       <widget class="QPushButton" name="buttonAutoLevels">
-       <property name="text">
-        <string>Auto-Skalierung</string>
-       </property>
        <property name="toolTip">
         <string>Helligkeitsbereich neu bestimmen (linear: 0 bis 99,5 %-Perzentil, logarithmisch: oberste 60 dB)</string>
+       </property>
+       <property name="text">
+        <string>Auto-Skalierung</string>
        </property>
       </widget>
      </item>
      <item>
       <spacer name="spacerTop">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -83,7 +83,7 @@
     </widget>
    </item>
    <item>
-    <widget class="BScanView" name="bscanView"/>
+    <widget class="BScanView" name="bscanView" native="true"/>
    </item>
    <item>
     <widget class="QLabel" name="valueMarkers">
@@ -140,7 +140,7 @@
      <item row="0" column="2">
       <spacer name="spacerBottom">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>

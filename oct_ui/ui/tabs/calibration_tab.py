@@ -1,5 +1,5 @@
 """Calibration tab (CONCEPT 4.4): sync offset (forward/backward A-scan) and length scale
-(532 nm laser fringe period), active values with date."""
+(633 nm laser fringe period), active values with date."""
 
 from __future__ import annotations
 

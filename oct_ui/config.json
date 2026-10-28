@@ -519,7 +519,8 @@
       "labelWorld": "Simulationswelt",
       "world_items": {
         "default": "LED + Deckglas",
-        "laser_532": "Laser 532 nm"
+        "laser_532": "Laser 532 nm",
+        "laser_633": "Laser 633 nm"
       },
       "comboWorld@tooltip": "Nur Simulation: simulierte Lichtquelle umschalten",
       "buttonLengthStart": "Messung starten",
@@ -692,7 +693,7 @@
     "sync_offset_ns": 0.0,
     "length_scale": 1.0,
     "date": "",
-    "laser_wavelength_nm": 532.0,
+    "laser_wavelength_nm": 632.8,
     "sync_date": "",
     "length_date": ""
   },

@@ -11,6 +11,9 @@
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">
+   <property name="spacing">
+    <number>4</number>
+   </property>
    <property name="leftMargin">
     <number>4</number>
    </property>
@@ -23,11 +26,11 @@
    <property name="bottomMargin">
     <number>4</number>
    </property>
-   <property name="spacing">
-    <number>4</number>
-   </property>
    <item>
     <layout class="QHBoxLayout" name="topLayout">
+     <property name="spacing">
+      <number>8</number>
+     </property>
      <property name="leftMargin">
       <number>0</number>
      </property>
@@ -40,9 +43,6 @@
      <property name="bottomMargin">
       <number>0</number>
      </property>
-     <property name="spacing">
-      <number>8</number>
-     </property>
      <item>
       <widget class="QPushButton" name="buttonOpen">
        <property name="sizePolicy">
@@ -51,11 +51,11 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
-       <property name="text">
-        <string>Messung öffnen …</string>
-       </property>
        <property name="toolTip">
         <string>HDF5-Messdatei laden</string>
+       </property>
+       <property name="text">
+        <string>Messung öffnen …</string>
        </property>
       </widget>
      </item>
@@ -74,11 +74,17 @@
    <item>
     <widget class="QSplitter" name="splitterMain">
      <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
      <widget class="QStackedWidget" name="stackedResult">
+      <property name="currentIndex">
+       <number>1</number>
+      </property>
       <widget class="QWidget" name="pageEmpty">
        <layout class="QVBoxLayout" name="emptyLayout">
+        <property name="spacing">
+         <number>4</number>
+        </property>
         <property name="leftMargin">
          <number>4</number>
         </property>
@@ -91,13 +97,10 @@
         <property name="bottomMargin">
          <number>4</number>
         </property>
-        <property name="spacing">
-         <number>4</number>
-        </property>
         <item>
          <widget class="QLabel" name="labelEmpty">
           <property name="alignment">
-           <set>Qt::AlignCenter</set>
+           <set>Qt::AlignmentFlag::AlignCenter</set>
           </property>
          </widget>
         </item>
@@ -105,6 +108,9 @@
       </widget>
       <widget class="QWidget" name="pageAScan">
        <layout class="QVBoxLayout" name="ascanLayout">
+        <property name="spacing">
+         <number>4</number>
+        </property>
         <property name="leftMargin">
          <number>0</number>
         </property>
@@ -117,16 +123,16 @@
         <property name="bottomMargin">
          <number>0</number>
         </property>
-        <property name="spacing">
-         <number>4</number>
-        </property>
         <item>
-         <widget class="AScanAnalysisView" name="ascanView"/>
+         <widget class="AScanAnalysisView" name="ascanView" native="true"/>
         </item>
        </layout>
       </widget>
       <widget class="QWidget" name="pageBScan">
        <layout class="QVBoxLayout" name="bscanLayout">
+        <property name="spacing">
+         <number>4</number>
+        </property>
         <property name="leftMargin">
          <number>0</number>
         </property>
@@ -139,24 +145,24 @@
         <property name="bottomMargin">
          <number>0</number>
         </property>
-        <property name="spacing">
-         <number>4</number>
-        </property>
         <item>
-         <widget class="BScanView" name="bscanView"/>
+         <widget class="BScanView" name="bscanView" native="true"/>
         </item>
        </layout>
       </widget>
      </widget>
      <widget class="QTabWidget" name="tabsSide">
-      <property name="documentMode">
-       <bool>true</bool>
-      </property>
       <property name="styleSheet">
        <string notr="true">QTabWidget::pane { border: 0; margin: 0; padding: 0; top: 0; }</string>
       </property>
       <property name="currentIndex">
        <number>0</number>
+      </property>
+      <property name="elideMode">
+       <enum>Qt::TextElideMode::ElideRight</enum>
+      </property>
+      <property name="documentMode">
+       <bool>true</bool>
       </property>
       <widget class="QWidget" name="pageReview">
        <attribute name="title">
@@ -177,14 +183,25 @@
         </property>
         <item>
          <widget class="QScrollArea" name="scrollSide">
+          <property name="frameShape">
+           <enum>QFrame::Shape::NoFrame</enum>
+          </property>
           <property name="widgetResizable">
            <bool>true</bool>
           </property>
-          <property name="frameShape">
-           <enum>QFrame::NoFrame</enum>
-          </property>
           <widget class="QWidget" name="contentSide">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>932</width>
+             <height>632</height>
+            </rect>
+           </property>
            <layout class="QVBoxLayout" name="sideLayout">
+            <property name="spacing">
+             <number>4</number>
+            </property>
             <property name="leftMargin">
              <number>2</number>
             </property>
@@ -197,21 +214,21 @@
             <property name="bottomMargin">
              <number>2</number>
             </property>
-            <property name="spacing">
-             <number>4</number>
-            </property>
             <item>
              <widget class="QGroupBox" name="groupInfo">
+              <property name="title">
+               <string>Messung</string>
+              </property>
               <property name="checkable">
                <bool>true</bool>
               </property>
               <property name="checked">
                <bool>true</bool>
               </property>
-              <property name="title">
-               <string>Messung</string>
-              </property>
               <layout class="QVBoxLayout" name="infoLayout">
+               <property name="spacing">
+                <number>4</number>
+               </property>
                <property name="leftMargin">
                 <number>4</number>
                </property>
@@ -222,9 +239,6 @@
                 <number>4</number>
                </property>
                <property name="bottomMargin">
-                <number>4</number>
-               </property>
-               <property name="spacing">
                 <number>4</number>
                </property>
                <item>
@@ -293,20 +307,8 @@
                </item>
                <item row="2" column="1">
                 <widget class="QDoubleSpinBox" name="spinSyncOffset">
-                 <property name="minimum">
-                  <double>-50000</double>
-                 </property>
-                 <property name="maximum">
-                  <double>50000</double>
-                 </property>
-                 <property name="value">
-                  <double>0</double>
-                 </property>
-                 <property name="decimals">
-                  <number>1</number>
-                 </property>
-                 <property name="singleStep">
-                  <double>10.0</double>
+                 <property name="toolTip">
+                  <string>Zeitkorrektur der Kamerazeitstempel (nur Zeitstempel-Methode)</string>
                  </property>
                  <property name="keyboardTracking">
                   <bool>false</bool>
@@ -314,8 +316,20 @@
                  <property name="suffix">
                   <string> µs</string>
                  </property>
-                 <property name="toolTip">
-                  <string>Zeitkorrektur der Kamerazeitstempel (nur Zeitstempel-Methode)</string>
+                 <property name="decimals">
+                  <number>1</number>
+                 </property>
+                 <property name="minimum">
+                  <double>-50000.000000000000000</double>
+                 </property>
+                 <property name="maximum">
+                  <double>50000.000000000000000</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>10.000000000000000</double>
+                 </property>
+                 <property name="value">
+                  <double>0.000000000000000</double>
                  </property>
                 </widget>
                </item>
@@ -328,11 +342,11 @@
                </item>
                <item row="4" column="0" colspan="2">
                 <widget class="QPushButton" name="buttonSaveResult">
-                 <property name="text">
-                  <string>Ergebnis in Datei speichern</string>
-                 </property>
                  <property name="toolTip">
                   <string>Überschreibt Positionen und Verarbeitung (/axis, /processed) in der Messdatei; Rohdaten bleiben unverändert</string>
+                 </property>
+                 <property name="text">
+                  <string>Ergebnis in Datei speichern</string>
                  </property>
                 </widget>
                </item>
@@ -362,41 +376,41 @@
                </property>
                <item row="0" column="0">
                 <widget class="QPushButton" name="buttonExportCsv">
-                 <property name="text">
-                  <string>CSV …</string>
-                 </property>
                  <property name="toolTip">
                   <string>A-Scan: z, Rohsignal und Envelope</string>
+                 </property>
+                 <property name="text">
+                  <string>CSV …</string>
                  </property>
                 </widget>
                </item>
                <item row="0" column="1">
                 <widget class="QPushButton" name="buttonExportPng">
-                 <property name="text">
-                  <string>PNG …</string>
-                 </property>
                  <property name="toolTip">
                   <string>B-Scan als Bild</string>
+                 </property>
+                 <property name="text">
+                  <string>PNG …</string>
                  </property>
                 </widget>
                </item>
                <item row="1" column="0">
                 <widget class="QPushButton" name="buttonExportTiff">
-                 <property name="text">
-                  <string>TIFF …</string>
-                 </property>
                  <property name="toolTip">
                   <string>B-Scan als TIFF</string>
+                 </property>
+                 <property name="text">
+                  <string>TIFF …</string>
                  </property>
                 </widget>
                </item>
                <item row="1" column="1">
                 <widget class="QPushButton" name="buttonExportOme">
-                 <property name="text">
-                  <string>OME-TIFF …</string>
-                 </property>
                  <property name="toolTip">
                   <string>B-Scan als OME-TIFF mit Kalibrierung</string>
+                 </property>
+                 <property name="text">
+                  <string>OME-TIFF …</string>
                  </property>
                 </widget>
                </item>
@@ -406,7 +420,7 @@
             <item>
              <spacer name="spacerSide">
               <property name="orientation">
-               <enum>Qt::Vertical</enum>
+               <enum>Qt::Orientation::Vertical</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
@@ -448,14 +462,14 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ElidedLabel</class>
-   <extends>QLabel</extends>
-   <header>oct_ui.ui.widgets.elided_label</header>
-  </customwidget>
-  <customwidget>
    <class>AScanAnalysisView</class>
    <extends>QWidget</extends>
    <header>oct_ui.ui.widgets.ascan_analysis_view</header>
+  </customwidget>
+  <customwidget>
+   <class>ElidedLabel</class>
+   <extends>QLabel</extends>
+   <header>oct_ui.ui.widgets.elided_label</header>
   </customwidget>
   <customwidget>
    <class>BScanView</class>

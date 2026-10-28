@@ -15,15 +15,16 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox,
-    QFrame, QGridLayout, QGroupBox, QLabel,
-    QProgressBar, QPushButton, QSizePolicy, QWidget)
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboBox,
+    QDoubleSpinBox, QFrame, QGridLayout, QGroupBox,
+    QLabel, QProgressBar, QPushButton, QSizePolicy,
+    QWidget)
 
 class Ui_ScanPanel(object):
     def setupUi(self, ScanPanel):
         if not ScanPanel.objectName():
             ScanPanel.setObjectName(u"ScanPanel")
-        ScanPanel.resize(320, 760)
+        ScanPanel.resize(320, 701)
         self.gridLayout = QGridLayout(ScanPanel)
         self.gridLayout.setSpacing(4)
         self.gridLayout.setObjectName(u"gridLayout")
@@ -65,12 +66,12 @@ class Ui_ScanPanel(object):
 
         self.spinStart = QDoubleSpinBox(ScanPanel)
         self.spinStart.setObjectName(u"spinStart")
+        self.spinStart.setKeyboardTracking(False)
+        self.spinStart.setDecimals(2)
         self.spinStart.setMinimum(0.000000000000000)
         self.spinStart.setMaximum(25000.000000000000000)
-        self.spinStart.setValue(1000.000000000000000)
-        self.spinStart.setDecimals(2)
         self.spinStart.setSingleStep(1.000000000000000)
-        self.spinStart.setKeyboardTracking(False)
+        self.spinStart.setValue(1000.000000000000000)
 
         self.gridLayout.addWidget(self.spinStart, 3, 1, 1, 3)
 
@@ -86,12 +87,12 @@ class Ui_ScanPanel(object):
 
         self.spinEnd = QDoubleSpinBox(ScanPanel)
         self.spinEnd.setObjectName(u"spinEnd")
+        self.spinEnd.setKeyboardTracking(False)
+        self.spinEnd.setDecimals(2)
         self.spinEnd.setMinimum(0.000000000000000)
         self.spinEnd.setMaximum(25000.000000000000000)
-        self.spinEnd.setValue(1020.000000000000000)
-        self.spinEnd.setDecimals(2)
         self.spinEnd.setSingleStep(1.000000000000000)
-        self.spinEnd.setKeyboardTracking(False)
+        self.spinEnd.setValue(1020.000000000000000)
 
         self.gridLayout.addWidget(self.spinEnd, 5, 1, 1, 3)
 
@@ -112,18 +113,19 @@ class Ui_ScanPanel(object):
 
         self.spinStep = QDoubleSpinBox(ScanPanel)
         self.spinStep.setObjectName(u"spinStep")
+        self.spinStep.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.PlusMinus)
+        self.spinStep.setKeyboardTracking(False)
+        self.spinStep.setDecimals(2)
         self.spinStep.setMinimum(29.149999999999999)
         self.spinStep.setMaximum(5000.000000000000000)
-        self.spinStep.setValue(87.450000000000003)
-        self.spinStep.setDecimals(2)
         self.spinStep.setSingleStep(29.149999999999999)
-        self.spinStep.setKeyboardTracking(False)
+        self.spinStep.setValue(87.450000000000003)
 
         self.gridLayout.addWidget(self.spinStep, 7, 1, 1, 3)
 
         self.valueStepInfo = QLabel(ScanPanel)
         self.valueStepInfo.setObjectName(u"valueStepInfo")
-        self.valueStepInfo.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valueStepInfo.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valueStepInfo, 8, 0, 1, 4)
 
@@ -134,12 +136,12 @@ class Ui_ScanPanel(object):
 
         self.spinExposure = QDoubleSpinBox(ScanPanel)
         self.spinExposure.setObjectName(u"spinExposure")
+        self.spinExposure.setKeyboardTracking(False)
+        self.spinExposure.setDecimals(2)
         self.spinExposure.setMinimum(0.030000000000000)
         self.spinExposure.setMaximum(1000.000000000000000)
-        self.spinExposure.setValue(0.500000000000000)
-        self.spinExposure.setDecimals(2)
         self.spinExposure.setSingleStep(0.100000000000000)
-        self.spinExposure.setKeyboardTracking(False)
+        self.spinExposure.setValue(0.500000000000000)
 
         self.gridLayout.addWidget(self.spinExposure, 9, 1, 1, 3)
 
@@ -150,12 +152,12 @@ class Ui_ScanPanel(object):
 
         self.spinWavelength = QDoubleSpinBox(ScanPanel)
         self.spinWavelength.setObjectName(u"spinWavelength")
+        self.spinWavelength.setKeyboardTracking(False)
+        self.spinWavelength.setDecimals(0)
         self.spinWavelength.setMinimum(400.000000000000000)
         self.spinWavelength.setMaximum(900.000000000000000)
-        self.spinWavelength.setValue(600.000000000000000)
-        self.spinWavelength.setDecimals(0)
         self.spinWavelength.setSingleStep(10.000000000000000)
-        self.spinWavelength.setKeyboardTracking(False)
+        self.spinWavelength.setValue(600.000000000000000)
 
         self.gridLayout.addWidget(self.spinWavelength, 10, 1, 1, 3)
 
@@ -166,12 +168,12 @@ class Ui_ScanPanel(object):
 
         self.spinPrerun = QDoubleSpinBox(ScanPanel)
         self.spinPrerun.setObjectName(u"spinPrerun")
+        self.spinPrerun.setKeyboardTracking(False)
+        self.spinPrerun.setDecimals(1)
         self.spinPrerun.setMinimum(0.000000000000000)
         self.spinPrerun.setMaximum(500.000000000000000)
-        self.spinPrerun.setValue(5.000000000000000)
-        self.spinPrerun.setDecimals(1)
         self.spinPrerun.setSingleStep(1.000000000000000)
-        self.spinPrerun.setKeyboardTracking(False)
+        self.spinPrerun.setValue(5.000000000000000)
 
         self.gridLayout.addWidget(self.spinPrerun, 11, 1, 1, 3)
 
@@ -198,7 +200,8 @@ class Ui_ScanPanel(object):
 
         self.lineSummary = QFrame(ScanPanel)
         self.lineSummary.setObjectName(u"lineSummary")
-        self.lineSummary.setFrameShape(QFrame.HLine)
+        self.lineSummary.setMinimumSize(QSize(0, 12))
+        self.lineSummary.setFrameShape(QFrame.Shape.HLine)
 
         self.gridLayout.addWidget(self.lineSummary, 15, 0, 1, 4)
 
@@ -209,7 +212,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanVelocity = QLabel(ScanPanel)
         self.valuePlanVelocity.setObjectName(u"valuePlanVelocity")
-        self.valuePlanVelocity.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanVelocity.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanVelocity, 16, 2, 1, 2)
 
@@ -220,7 +223,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanFps = QLabel(ScanPanel)
         self.valuePlanFps.setObjectName(u"valuePlanFps")
-        self.valuePlanFps.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanFps.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanFps, 17, 2, 1, 2)
 
@@ -231,7 +234,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanFrames = QLabel(ScanPanel)
         self.valuePlanFrames.setObjectName(u"valuePlanFrames")
-        self.valuePlanFrames.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanFrames.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanFrames, 18, 2, 1, 2)
 
@@ -242,7 +245,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanDuration = QLabel(ScanPanel)
         self.valuePlanDuration.setObjectName(u"valuePlanDuration")
-        self.valuePlanDuration.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanDuration.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanDuration, 19, 2, 1, 2)
 
@@ -253,7 +256,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanSize = QLabel(ScanPanel)
         self.valuePlanSize.setObjectName(u"valuePlanSize")
-        self.valuePlanSize.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanSize.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanSize, 20, 2, 1, 2)
 
@@ -264,7 +267,7 @@ class Ui_ScanPanel(object):
 
         self.valuePlanPhase = QLabel(ScanPanel)
         self.valuePlanPhase.setObjectName(u"valuePlanPhase")
-        self.valuePlanPhase.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanPhase.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanPhase, 21, 2, 1, 2)
 
@@ -275,14 +278,14 @@ class Ui_ScanPanel(object):
 
         self.valuePlanContrast = QLabel(ScanPanel)
         self.valuePlanContrast.setObjectName(u"valuePlanContrast")
-        self.valuePlanContrast.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.valuePlanContrast.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout.addWidget(self.valuePlanContrast, 22, 2, 1, 2)
 
         self.valueMessages = QLabel(ScanPanel)
         self.valueMessages.setObjectName(u"valueMessages")
+        self.valueMessages.setTextFormat(Qt.TextFormat.RichText)
         self.valueMessages.setWordWrap(True)
-        self.valueMessages.setTextFormat(Qt.RichText)
 
         self.gridLayout.addWidget(self.valueMessages, 23, 0, 1, 4)
 
@@ -338,38 +341,38 @@ class Ui_ScanPanel(object):
         self.comboMethod.setToolTip(QCoreApplication.translate("ScanPanel", u"Zuordnung der Bilder zur Stage-Position: Zeitstempel (Kamera- und Stage-Zeit), Hardware-Trigger (KDC101-Pulse l\u00f6sen die Kamera aus) oder Nominal (wie die Original-Software)", None))
 #endif // QT_CONFIG(tooltip)
         self.labelStart.setText(QCoreApplication.translate("ScanPanel", u"Start", None))
-        self.spinStart.setSuffix(QCoreApplication.translate("ScanPanel", u" \u00b5m", None))
 #if QT_CONFIG(tooltip)
         self.spinStart.setToolTip(QCoreApplication.translate("ScanPanel", u"Untere Grenze des Scanbereichs (Stage-Position); bei Richtung r\u00fcckw\u00e4rts f\u00e4hrt der Scan von Ende nach Start", None))
 #endif // QT_CONFIG(tooltip)
-        self.buttonStartFromStage.setText(QCoreApplication.translate("ScanPanel", u"Aktuelle Position \u00fcbernehmen", None))
+        self.spinStart.setSuffix(QCoreApplication.translate("ScanPanel", u" \u00b5m", None))
 #if QT_CONFIG(tooltip)
         self.buttonStartFromStage.setToolTip(QCoreApplication.translate("ScanPanel", u"Aktuelle Stage-Position als Start eintragen", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonStartFromStage.setText(QCoreApplication.translate("ScanPanel", u"Aktuelle Position \u00fcbernehmen", None))
 #if QT_CONFIG(tooltip)
         self.comboEndMode.setToolTip(QCoreApplication.translate("ScanPanel", u"Obere Grenze direkt angeben oder als Tiefe ab Start", None))
 #endif // QT_CONFIG(tooltip)
         self.spinEnd.setSuffix(QCoreApplication.translate("ScanPanel", u" \u00b5m", None))
         self.labelDirection.setText(QCoreApplication.translate("ScanPanel", u"Richtung", None))
         self.labelStep.setText(QCoreApplication.translate("ScanPanel", u"Schrittweite", None))
-        self.spinStep.setSuffix(QCoreApplication.translate("ScanPanel", u" nm", None))
 #if QT_CONFIG(tooltip)
         self.spinStep.setToolTip(QCoreApplication.translate("ScanPanel", u"Abstand der Bilder in Stage-Verschiebung; beim Hardware-Trigger ein ganzzahliges Vielfaches von 29,15 nm", None))
 #endif // QT_CONFIG(tooltip)
+        self.spinStep.setSuffix(QCoreApplication.translate("ScanPanel", u" nm", None))
         self.labelExposure.setText(QCoreApplication.translate("ScanPanel", u"Belichtung", None))
         self.spinExposure.setSuffix(QCoreApplication.translate("ScanPanel", u" ms", None))
         self.labelWavelength.setText(QCoreApplication.translate("ScanPanel", u"Mittenwellenl\u00e4nge", None))
         self.spinWavelength.setSuffix(QCoreApplication.translate("ScanPanel", u" nm", None))
         self.labelPrerun.setText(QCoreApplication.translate("ScanPanel", u"Vor-/Nachlauf", None))
-        self.spinPrerun.setSuffix(QCoreApplication.translate("ScanPanel", u" \u00b5m", None))
 #if QT_CONFIG(tooltip)
         self.spinPrerun.setToolTip(QCoreApplication.translate("ScanPanel", u"Zus\u00e4tzlicher Verfahrweg vor Start und nach Ende (Beschleunigung, Spiel)", None))
 #endif // QT_CONFIG(tooltip)
+        self.spinPrerun.setSuffix(QCoreApplication.translate("ScanPanel", u" \u00b5m", None))
         self.labelEnvelope.setText(QCoreApplication.translate("ScanPanel", u"Envelope", None))
-        self.checkSaveRaw.setText(QCoreApplication.translate("ScanPanel", u"Rohbilder speichern", None))
 #if QT_CONFIG(tooltip)
         self.checkSaveRaw.setToolTip(QCoreApplication.translate("ScanPanel", u"Alle Kamerabilder in der Datei speichern (gro\u00dfe Dateien); sonst nur das reduzierte Signal", None))
 #endif // QT_CONFIG(tooltip)
+        self.checkSaveRaw.setText(QCoreApplication.translate("ScanPanel", u"Rohbilder speichern", None))
         self.labelPlanVelocity.setText(QCoreApplication.translate("ScanPanel", u"Geschwindigkeit", None))
         self.labelPlanFps.setText(QCoreApplication.translate("ScanPanel", u"Bildrate", None))
         self.labelPlanFrames.setText(QCoreApplication.translate("ScanPanel", u"Bilder", None))
@@ -379,9 +382,9 @@ class Ui_ScanPanel(object):
         self.labelPlanContrast.setText(QCoreApplication.translate("ScanPanel", u"Kontrastfaktor", None))
         self.buttonStart.setText(QCoreApplication.translate("ScanPanel", u"Start", None))
         self.buttonAbort.setText(QCoreApplication.translate("ScanPanel", u"Abbrechen", None))
-        self.buttonTriggerTest.setText(QCoreApplication.translate("ScanPanel", u"Trigger-Test", None))
 #if QT_CONFIG(tooltip)
         self.buttonTriggerTest.setToolTip(QCoreApplication.translate("ScanPanel", u"F\u00e4hrt die Stage \u00fcber eine kurze Strecke und z\u00e4hlt, wie viele Kamerabilder zu den erwarteten Trigger-Pulsen ankommen (pr\u00fcft das Kabel)", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonTriggerTest.setText(QCoreApplication.translate("ScanPanel", u"Trigger-Test", None))
     # retranslateUi
 

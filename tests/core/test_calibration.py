@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from oct_ui.core.calibration import (
+    LASER_WAVELENGTH_NM,
     fit_fringe_frequency,
     measure_length_scale,
     strongest_peak_um,
@@ -12,13 +13,16 @@ from oct_ui.core.calibration import (
 from oct_ui.core.correlation import apply_length_scale
 from oct_ui.core.models import Calibration
 
+LAMBDA_UM = LASER_WAVELENGTH_NM * 1e-3
+PERIOD_NM = LASER_WAVELENGTH_NM / 2.0
+
 
 def _laser_trace(scale=1.003, step_um=0.06, span_um=100.0, noise=2.0, jitter_um=0.008, seed=0):
     rng = np.random.default_rng(seed)
     z = np.arange(11_950.0, 11_950.0 + span_um, step_um)
     z_true = z * scale  # the stage really moves `scale` times the reported displacement
     envelope = np.exp(-4 * np.log(2) * ((z_true - 12_000.0) / 1000.0) ** 2)
-    y = 8.0 * envelope * np.cos(4 * np.pi * z_true / 0.532) + rng.normal(0, noise, len(z))
+    y = 8.0 * envelope * np.cos(4 * np.pi * z_true / LAMBDA_UM) + rng.normal(0, noise, len(z))
     return z + rng.normal(0, jitter_um, len(z)), y
 
 
@@ -27,9 +31,9 @@ def test_length_scale_is_recovered_within_005_percent(scale):
     z, y = _laser_trace(scale=scale)
     result = measure_length_scale(z, y)
     assert result.scale == pytest.approx(scale, abs=5e-4)
-    assert result.expected_period_nm == 266.0
-    assert result.period_nm == pytest.approx(266.0 / scale, rel=5e-4)
-    assert result.n_fringes == pytest.approx(100.0 / (266.0 / scale * 1e-3), rel=1e-3)
+    assert result.expected_period_nm == pytest.approx(PERIOD_NM)
+    assert result.period_nm == pytest.approx(PERIOD_NM / scale, rel=5e-4)
+    assert result.n_fringes == pytest.approx(100.0 / (PERIOD_NM / scale * 1e-3), rel=1e-3)
 
 
 def test_local_period_shows_uniformity_and_a_velocity_error():
@@ -38,7 +42,7 @@ def test_local_period_shows_uniformity_and_a_velocity_error():
     assert len(flat.local_z_um) >= 10 and flat.uniformity_rel < 1e-3
     # stage that is 1 % slow in the second half: the local period changes along the travel
     z_true = np.where(z < 12_000.0, z, 12_000.0 + 1.01 * (z - 12_000.0))
-    y2 = 8.0 * np.cos(4 * np.pi * z_true / 0.532)
+    y2 = 8.0 * np.cos(4 * np.pi * z_true / LAMBDA_UM)
     bent = measure_length_scale(z, y2)
     assert bent.uniformity_rel > 3e-3
     assert bent.local_period_nm[-1] < bent.local_period_nm[0]
@@ -47,7 +51,7 @@ def test_local_period_shows_uniformity_and_a_velocity_error():
 def test_too_short_range_is_rejected():
     z = np.linspace(0, 0.5, 200)
     with pytest.raises(ValueError):
-        measure_length_scale(z, np.cos(4 * np.pi * z / 0.532))
+        measure_length_scale(z, np.cos(4 * np.pi * z / LAMBDA_UM))
 
 
 def test_fringe_frequency_handles_unsorted_nan_input():
@@ -56,7 +60,7 @@ def test_fringe_frequency_handles_unsorted_nan_input():
     y = y.copy()
     y[5] = np.nan
     f = fit_fringe_frequency(z[order], y[order])
-    assert 1e3 / f == pytest.approx(266.0 / 1.003, rel=5e-4)
+    assert 1e3 / f == pytest.approx(PERIOD_NM / 1.003, rel=5e-4)
 
 
 def test_strongest_peak_and_sync_offset_sign():

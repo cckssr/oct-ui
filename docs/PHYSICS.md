@@ -318,7 +318,7 @@ The _group_ index must be used, not the phase index, because the envelope travel
 Counting $N$ fringes over a stage travel $\Delta x$ gives $N\lambda = 2\Delta x$, i.e.
 $\lambda = 2\Delta x/N$ [M Task 1, p. 162] (`analysis.wavelength_from_fringe_count`). The manual
 notes that the result depends on the accuracy of the stage velocity. OCT-UI inverts this for
-**calibration**: the laser wavelength is known (532 nm), so the measured fringe period determines
+**calibration**: the laser wavelength is known (632.8 nm), so the measured fringe period determines
 the stage's length scale (section 9).
 
 ### 7.3 Dispersion
@@ -399,8 +399,8 @@ comparison and as a fallback.
 
 ## 9. Calibration physics
 
-**Length scale (stage).** With the 532 nm alignment laser the fringe period in stage displacement is
-$\lambda/2 = 266$ nm, independent of the sample. Measuring the period $p_\text{meas}$ in _reported_
+**Length scale (stage).** With the 632.8 nm alignment laser the fringe period in stage displacement is
+$\lambda/2 = 316.4$ nm, independent of the sample. Measuring the period $p_\text{meas}$ in _reported_
 stage micrometres gives the ratio of true to reported displacement
 
 $$

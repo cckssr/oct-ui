@@ -37,7 +37,7 @@ class SimulationBench:
         self.sample_latency_s = sample_latency_s
 
     def set_world_preset(self, name: str) -> None:
-        """Swap the simulated world (e.g. ``"laser_532"``); the next frame shows it."""
+        """Swap the simulated world (e.g. ``"laser_633"``); the next frame shows it."""
         self.world = world_preset(name)
 
     def make_stage(self):

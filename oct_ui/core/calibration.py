@@ -2,8 +2,8 @@
 
 * Sync offset: the same feature measured forward and backward; see
   :func:`oct_ui.core.correlation.estimate_sync_offset` for the arithmetic.
-* Length scale: with the 532 nm alignment laser the fringe period in stage displacement is
-  ``lambda / 2 = 266 nm``. The period measured in reported stage micrometres gives the scale
+* Length scale: with the 632.8 nm alignment laser the fringe period in stage displacement is
+  ``lambda / 2 = 316.4 nm``. The period measured in reported stage micrometres gives the scale
   ``true / reported`` displacement; the local period along the travel shows the uniformity.
 """
 
@@ -17,7 +17,7 @@ from scipy.optimize import minimize_scalar
 from oct_ui.core.analysis import detect_peaks, refine_peak
 from oct_ui.core.correlation import estimate_sync_offset
 
-LASER_WAVELENGTH_NM = 532.0
+LASER_WAVELENGTH_NM = 632.8
 _BAND_REL = 0.25  # search band around the expected fringe frequency
 _GRID_POINTS = 801
 _MIN_FRINGES = 4.0  # a window must contain at least this many fringes
@@ -91,7 +91,7 @@ def fit_fringe_frequency(
     """Fringe frequency (cycles per um) of an interferogram sampled at positions ``z_um``.
 
     Maximum of the Hann-windowed periodogram within ``f_hint * (1 +/- band_rel)`` (default
-    hint: 1 cycle per 266 nm), refined by a bounded one-dimensional optimisation.
+    hint: 1 cycle per 316.4 nm), refined by a bounded one-dimensional optimisation.
     """
     z = np.asarray(z_um, dtype=np.float64)
     y = np.asarray(signal, dtype=np.float64)

@@ -21,7 +21,7 @@ timing data are stored, so a measurement can be re-evaluated later with another 
 - **Processing and analysis**: DC removal, envelopes (position-aware least squares, Hilbert,
   five-step), log/linear display, peaks, FWHM/coherence length, distances, group index,
   spectrum from the interferogram.
-- **Calibrations** with the 532 nm alignment laser (stage length scale) and a forward/backward scan
+- **Calibrations** with the 633 nm alignment laser (stage length scale) and a forward/backward scan
   (timing offset); values are stored with their date and recorded in every measurement.
 - **One self-describing HDF5 file per measurement**, written while scanning (an aborted scan is still
   readable); exports to CSV, PNG/TIFF and OME-TIFF; settings presets.
@@ -40,7 +40,7 @@ Not yet implemented: volume scans (C-scan) and the spectral-domain / swept-sourc
 | Camera     | Thorlabs Kiralux **CS135MU**, 1280×1024, 10 bit, USB 3  |
 | Stage      | **MTS25-Z8**, 25 mm travel, 34 304 counts/mm (29.15 nm) |
 | Controller | **KDC101** K-Cube (DC servo, TRIG ports)                |
-| Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 532 nm  |
+| Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 633 nm  |
 
 No vendor DLLs are used. The camera runs on the own pure-Python driver `tsi_camera`, the stage on
 `pylablib-lightweight`.
@@ -96,7 +96,7 @@ the level is set by `debug.level` in the configuration.
    FWHM, group index, spectrum. Previous measurements are opened in the **Auswertung** tab, which has the same
    A-scan measurement tools (markers, peaks, spectrum, group index) and can re-run correlation and
    processing.
-6. Optional but recommended once per setup: **Kalibrierung** tab – length scale with the 532 nm
+6. Optional but recommended once per setup: **Kalibrierung** tab – length scale with the 633 nm
    laser and timing offset with a forward/backward scan.
 
 All keyboard shortcuts are listed in [docs/SHORTCUTS.md](docs/SHORTCUTS.md) (also `F1` in the program).
