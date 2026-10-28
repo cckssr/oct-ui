@@ -47,6 +47,8 @@ oct_ui/
     ├── session_state.py     shared state: picked pixel, strip, ROI, marks, data folder, calibration
     ├── controllers/         bridges between workers and widgets (see §3)
     ├── tabs/                Live, A-scan, B-scan, Review, Calibration (registry pattern)
+    ├── profile.py           hides the tabs/widgets of the active profile (§8)
+    ├── launcher.py          owns the main window, rebuilds it when the profile is switched
     ├── widgets/             panels and plots; thin Python on top of the Designer forms
     ├── windows/main_window.py
     ├── shortcuts.py         key-string handling and the generated shortcut documentation
@@ -208,6 +210,13 @@ same object from a file and can re-evaluate it with other methods.
   Tunables and all user-visible strings are there; `AppConfig` offers `get("a.b.c")`, `section()`,
   `text()` and `message(key, **fmt)`. User-level calibration (`calibration.json`) is overlaid from
   the per-user data directory. Tests use `load_config(overrides=...)`.
+- **Profiles.** `profiles.<name>` in `config.json` describes a variant of the UI: `hidden_tabs`
+  (tab ids that are not built), `hidden_widgets` (Designer object names per root: `main_window`,
+  a dock panel or a tab id, hidden by `ui/profile.py`) and `overrides` (merged over the defaults by
+  `load_config(profile=...)`, so renamed texts and other settings need no code). `student` is the
+  reduced lab-course interface, `expert` (default) the full one. The `Launcher` owns the window:
+  switching closes it (scan engine stopped, devices released), builds a new one for the other profile
+  and reconnects. Hidden widgets keep working (their defaults apply); a test checks every name.
 - **Language.** User-visible UI strings are **German** and live in `config.json`
   (`ui.<form>.<objectName>[@tooltip|@suffix|…]`, applied by `ui/i18n.py`); code, comments,
   docstrings, logs, tests and docs are English. Errors carry keys, not texts.

@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import QAbstractButton, QFileDialog, QLabel, QMainWindow
 
@@ -23,6 +23,7 @@ from oct_ui.ui.controllers.scan_controller import ScanController
 from oct_ui.ui.controllers.shortcut_controller import ShortcutController
 from oct_ui.ui.controllers.stage_controller import StageController
 from oct_ui.ui.i18n import apply_strings
+from oct_ui.ui.profile import apply_profile, next_profile
 from oct_ui.ui.session_state import SessionState
 from oct_ui.ui.shortcuts import key_hint, native_text, shortcut_rows, with_digit
 from oct_ui.ui.tabs import TabBase, TabRegistry
@@ -59,6 +60,8 @@ _HINT_ROWS = {"listMarks": "goto_mark"}
 
 
 class MainWindow(QMainWindow):
+    profile_switch_requested = Signal(str)  # profile name; the launcher rebuilds the window
+
     def __init__(
         self,
         config: AppConfig,
@@ -117,6 +120,7 @@ class MainWindow(QMainWindow):
 
         self._setup_docks()
         self._build_tabs()
+        apply_profile(self)
         self._build_status_bar()
         self._shortcut_dialog: ShortcutsDialog | None = None
         self.shortcuts = ShortcutController(config, self.context, self, parent=self)
@@ -129,6 +133,9 @@ class MainWindow(QMainWindow):
         self.ui.actionPresetSave.triggered.connect(self._save_preset)
         self.ui.actionShortcutHelp.triggered.connect(self.toggle_shortcut_help)
         self.ui.actionFullScreen.triggered.connect(self.set_fullscreen)
+        self.ui.actionSwitchProfile.triggered.connect(self.request_profile_switch)
+        scan.state_changed.connect(lambda _state: self._update_profile_action())
+        self._update_profile_action()
         session.data_dir_changed.connect(self._on_data_dir_changed)
         self.ui.actionSimulation.setChecked(simulate)
         connection.simulate = simulate
@@ -162,9 +169,15 @@ class MainWindow(QMainWindow):
             Qt.Orientation.Horizontal,
         )
 
+    def _layout_key(self, name: str) -> str:
+        """Each profile keeps its own layout; the default profile uses the original keys."""
+        profile = self.config.profile
+        return f"window/{name}" if profile == "expert" else f"window/{profile}/{name}"
+
     def _restore_layout(self) -> None:
         settings = QSettings("oct-ui", "oct-ui")
-        geometry, state = settings.value("window/geometry"), settings.value("window/state")
+        geometry = settings.value(self._layout_key("geometry"))
+        state = settings.value(self._layout_key("state"))
         if geometry is not None:
             self.restoreGeometry(geometry)
         if state is not None:
@@ -172,8 +185,8 @@ class MainWindow(QMainWindow):
 
     def _save_layout(self) -> None:
         settings = QSettings("oct-ui", "oct-ui")
-        settings.setValue("window/geometry", self.saveGeometry())
-        settings.setValue("window/state", self.saveState())
+        settings.setValue(self._layout_key("geometry"), self.saveGeometry())
+        settings.setValue(self._layout_key("state"), self.saveState())
 
     # ---- keyboard shortcuts (called by the ShortcutController) ----------------------------
     def _annotate_shortcuts(self) -> None:
@@ -187,8 +200,7 @@ class MainWindow(QMainWindow):
             self.ui.cameraPanel,
             self.ui.stagePanel,
             self.ui.scanPanel,
-            self.tabs["live"],
-            self.tabs["analysis"],
+            *(self.tabs[t] for t in ("live", "analysis") if t in self.tabs),
             self,
         )  # a name like spinExposure exists in several forms: the first root wins
         for name, hint in hints.items():
@@ -268,6 +280,32 @@ class MainWindow(QMainWindow):
         if event.type() == QEvent.Type.WindowStateChange:  # also when the OS changes it
             self.ui.actionFullScreen.setChecked(self.isFullScreen())
 
+    # ---- profiles ------------------------------------------------------------------------
+    def _other_profile(self) -> str:
+        return next_profile(self.config.profile, self.config.profile_names)
+
+    def _update_profile_action(self) -> None:
+        """The switch action names the profile it leads to; it waits while a job runs."""
+        cfg, action = self.config, self.ui.actionSwitchProfile
+        target = self._other_profile()
+        action.setVisible(target != cfg.profile)
+        action.setEnabled(not self.context.scan.is_busy)
+        action.setToolTip(
+            cfg.text(
+                "main_window.switch_tooltip_format",
+                name=cfg.text(f"main_window.switch_to_{target}"),
+            )
+        )
+
+    def request_profile_switch(self) -> None:
+        """Ask the launcher to rebuild the window with the other profile."""
+        if self.context.scan.is_busy:
+            self._show_message("warning", self.config.message("profile_switch_busy"))
+            return
+        target = self._other_profile()
+        if target != self.config.profile:
+            self.profile_switch_requested.emit(target)
+
     def toggle_shortcut_help(self) -> None:
         """F1: show the overview of the shortcuts, or hide it again."""
         if self._shortcut_dialog is None:
@@ -283,7 +321,10 @@ class MainWindow(QMainWindow):
     def _build_tabs(self) -> None:
         self.tabs: dict[str, TabBase] = {}
         tab_widget = self.ui.tabWidget
+        hidden = set(self.config.hidden_tabs())
         for tab_class in TabRegistry.tabs():
+            if tab_class.tab_id in hidden:
+                continue
             tab = tab_class(self.context)
             self.tabs[tab_class.tab_id] = tab
             tab_widget.addTab(tab, self.config.text(tab_class.title_key))

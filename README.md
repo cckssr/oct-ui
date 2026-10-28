@@ -27,6 +27,8 @@ timing data are stored, so a measurement can be re-evaluated later with another 
   readable); exports to CSV, PNG/TIFF and OME-TIFF; settings presets.
 - **Simulation mode** (mock camera and stage with a synthetic sample) for development and for
   preparing at home – no hardware needed.
+- **Student profile** (`--profile student`): the same program with only the tabs and fields a lab
+  course needs (alignment, A-scan, B-scan, raw data export), see below.
 - **German user interface** (all texts in `oct_ui/config.json`), configurable keyboard
   shortcuts, resizable docks that never need horizontal scrolling.
 
@@ -113,6 +115,26 @@ The window starts in full screen (`F11` toggles it). Set `application.window_mod
 
 Logs go to `<user data directory>/oct-ui/logs` (rotating file) and the console;
 the level is set by `debug.level` in the configuration.
+
+## Student profile
+
+`oct-ui --profile student` (or `application.profile` in `oct_ui/config.json`) starts the reduced
+interface for the lab course; `oct-ui` alone starts the full one (profile `expert`). The toolbar
+button **Modus wechseln** switches between the two without restarting (the devices are
+reconnected; not while a scan runs). Point the desktop link of the lab PCs at
+`oct-ui --profile student`.
+
+The student profile shows the tabs **Justage** (live view and fringe finder), **A-Scan** and **B-Scan**
+and hides the review and calibration tabs, the correlation method, envelope, pre-run, signal source,
+phase step, raw frames, trigger test, frame-rate control and ROI fields. What remains is what the
+experiments need: choose a pixel or a strip, set range, step, exposure and wavelength of the source,
+scan, and export the raw data (A-scan CSV with position, recorded signal and envelope; B-scan
+**Rohdaten (CSV)** with the recorded gray values of every column) plus the B-scan as PNG/TIFF. All
+analysis is left to the students.
+
+Profiles live in the `profiles` section of `oct_ui/config.json`: `hidden_tabs`, `hidden_widgets`
+(Designer object names per panel or tab id) and `overrides` (renamed texts and other settings merged
+over the defaults). Edit `profiles.student` to show or hide more; a test checks that every name exists.
 
 ## A first measurement
 

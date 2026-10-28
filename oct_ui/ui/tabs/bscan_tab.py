@@ -55,6 +55,7 @@ class BScanTab(TabBase):
         ui.buttonExportPng.clicked.connect(lambda: self._ask_export("png"))
         ui.buttonExportTiff.clicked.connect(lambda: self._ask_export("tiff"))
         ui.buttonExportOme.clicked.connect(lambda: self._ask_export("ome"))
+        ui.buttonExportRaw.clicked.connect(lambda: self._ask_export("raw"))
         ui.buttonOpenAnalysis.clicked.connect(self._on_open_analysis)
         context.scan.scan_finished.connect(self._on_scan_finished)
 
@@ -108,6 +109,9 @@ class BScanTab(TabBase):
             lateral_um_per_px=self.context.config.get("optics.lateral_um_per_px"),
         )
 
+    def export_raw(self, path: Path) -> Path:
+        return export.export_bscan_raw_csv(path, self._require())
+
     def export_ome(self, path: Path) -> Path:
         return export.export_ome_tiff(
             path,
@@ -159,6 +163,7 @@ class BScanTab(TabBase):
             "png": (".png", "PNG (*.png)", self.export_png),
             "tiff": (".tif", "TIFF (*.tif *.tiff)", self.export_tiff),
             "ome": (".ome.tif", "OME-TIFF (*.ome.tif *.ome.tiff)", self.export_ome),
+            "raw": ("_raw.csv", "CSV (*.csv)", self.export_raw),
         }[kind]
         stem = Path(self._measurement.path).stem if self._measurement.path else "b_scan"
         path, _ = QFileDialog.getSaveFileName(

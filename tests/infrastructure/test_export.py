@@ -13,6 +13,7 @@ from oct_ui.infrastructure.export import (
     bscan_image,
     export_ascan_csv,
     export_bscan_png,
+    export_bscan_raw_csv,
     export_bscan_tiff,
     export_ome_tiff,
     load_preset,
@@ -44,6 +45,30 @@ def test_ascan_csv_has_header_columns_and_sorted_valid_rows(tmp_path):
 def test_ascan_csv_rejects_b_scan(tmp_path):
     with pytest.raises(ValueError):
         export_ascan_csv(tmp_path / "x.csv", make_measurement(ScanMode.B_SCAN))
+
+
+def test_bscan_raw_csv_has_the_recorded_lines_sorted_by_z(tmp_path):
+    m = make_measurement(ScanMode.B_SCAN)
+    out = export_bscan_raw_csv(tmp_path / "b_raw.csv", m)
+    lines = out.read_text(encoding="utf-8").splitlines()
+    header = [line for line in lines if line.startswith("#")]
+    assert any("start_um: 11996.0" in line for line in header)
+    assert any("strip_orientation:" in line for line in header)
+    rows = [line for line in lines if not line.startswith("#")]
+    names = rows[0].split(",")
+    assert names[:3] == ["z_um", "x_0", "x_1"] and len(names) == 1 + 48
+    data = np.array([[float(v) for v in r.split(",")] for r in rows[1:]])
+    assert len(data) == int(m.valid.sum()) and data.shape[1] == len(names)
+    assert np.all(np.diff(data[:, 0]) > 0)
+    sel = np.flatnonzero(m.valid & np.isfinite(m.z_um))
+    order = sel[np.argsort(m.z_um[sel], kind="stable")]
+    np.testing.assert_allclose(data[:, 1:], m.primary_signal[order], atol=5e-5)  # untouched
+    assert not np.allclose(data[:, 1:], bscan_image(m)[1][: len(data)])  # not the envelope
+
+
+def test_bscan_raw_csv_rejects_a_scan(tmp_path):
+    with pytest.raises(ValueError):
+        export_bscan_raw_csv(tmp_path / "x.csv", make_measurement())
 
 
 def test_bscan_image_is_uniform_in_z_and_log_is_db():

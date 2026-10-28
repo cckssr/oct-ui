@@ -54,6 +54,8 @@
    <addaction name="actionFullScreen"/>
    <addaction name="separator"/>
    <addaction name="actionShortcutHelp"/>
+   <addaction name="separator"/>
+   <addaction name="actionSwitchProfile"/>
   </widget>
   <widget class="QDockWidget" name="dockControls">
    <property name="features">
@@ -305,6 +307,14 @@
    </property>
    <property name="toolTip">
     <string>Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben</string>
+   </property>
+  </action>
+  <action name="actionSwitchProfile">
+   <property name="text">
+    <string>Modus wechseln</string>
+   </property>
+   <property name="toolTip">
+    <string>Zwischen Praktikumsmodus und Expertenmodus wechseln (die Geräte werden neu verbunden)</string>
    </property>
   </action>
   <action name="actionFullScreen">

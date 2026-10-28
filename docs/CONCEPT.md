@@ -227,6 +227,12 @@ UI rules:
 - After a scan: quality summary (missed frames, velocity ripple, position residuals, method used).
 - Colour/LED status per device; reconnect without restart.
 - Keyboard shortcuts for stage, exposure, scan and windows (Esc always stops the stage and aborts a running job); see `docs/SHORTCUTS.md`, configurable in `config.json`.
+- The exposure of the camera panel and of the scan panel is one value: editing either field drives the camera (debounced), and a burst of edits is sent as the latest value only.
+- The application starts in full screen (`application.window_mode`, F11 toggles it).
+
+### 8.1 Profiles
+
+The lab course has a simpler interface than the full application: **profiles** (`profiles` in `config.json`) hide tabs and widgets and rename texts, with no second code path. `student` ("Praktikum") shows alignment (Justage), A-scan and B-scan only, fixes the correlation method, envelope and pre-run to their defaults, hides phase step, raw frames, trigger test, ROI and frame-rate controls, and leaves analysis out of the program: the students get the raw data (A-scan CSV, B-scan raw CSV, PNG/TIFF) and evaluate it themselves. Experiments: A-scan of a laser and an LED (compare the coherence), A-scan of an OCT sample, B-scans of several OCT samples with raw data export. `expert` is the full interface. Selected by `--profile` / `application.profile`; the toolbar switches at run time (devices are reconnected).
 
 ---
 

@@ -138,6 +138,16 @@
       </widget>
      </item>
      <item row="0" column="2">
+      <widget class="QPushButton" name="buttonExportRaw">
+       <property name="text">
+        <string>Rohdaten (CSV) …</string>
+       </property>
+       <property name="toolTip">
+        <string>Exportiert z und die aufgenommenen Grauwerte jeder Spalte (ohne Verarbeitung) der gültigen Bilder</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="3">
       <spacer name="spacerBottom">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>

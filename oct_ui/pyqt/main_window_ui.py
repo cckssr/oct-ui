@@ -53,6 +53,8 @@ class Ui_MainWindow(object):
         self.actionToggleScan.setObjectName(u"actionToggleScan")
         self.actionToggleScan.setCheckable(True)
         self.actionToggleScan.setChecked(True)
+        self.actionSwitchProfile = QAction(MainWindow)
+        self.actionSwitchProfile.setObjectName(u"actionSwitchProfile")
         self.actionFullScreen = QAction(MainWindow)
         self.actionFullScreen.setObjectName(u"actionFullScreen")
         self.actionFullScreen.setCheckable(True)
@@ -176,6 +178,8 @@ class Ui_MainWindow(object):
         self.toolBar.addAction(self.actionFullScreen)
         self.toolBar.addSeparator()
         self.toolBar.addAction(self.actionShortcutHelp)
+        self.toolBar.addSeparator()
+        self.toolBar.addAction(self.actionSwitchProfile)
 
         self.retranslateUi(MainWindow)
 
@@ -210,6 +214,10 @@ class Ui_MainWindow(object):
         self.actionToggleScan.setText(QCoreApplication.translate("MainWindow", u"Scan-Panel", None))
 #if QT_CONFIG(tooltip)
         self.actionToggleScan.setToolTip(QCoreApplication.translate("MainWindow", u"Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz f\u00fcr das Bild zu haben", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionSwitchProfile.setText(QCoreApplication.translate("MainWindow", u"Modus wechseln", None))
+#if QT_CONFIG(tooltip)
+        self.actionSwitchProfile.setToolTip(QCoreApplication.translate("MainWindow", u"Zwischen Praktikumsmodus und Expertenmodus wechseln (die Ger\u00e4te werden neu verbunden)", None))
 #endif // QT_CONFIG(tooltip)
         self.actionFullScreen.setText(QCoreApplication.translate("MainWindow", u"Vollbild", None))
 #if QT_CONFIG(tooltip)

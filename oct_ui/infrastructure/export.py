@@ -72,6 +72,46 @@ def export_ascan_csv(path: Path, m: Measurement) -> Path:
     return Path(path)
 
 
+def export_bscan_raw_csv(path: Path, m: Measurement) -> Path:
+    """Write ``z_um`` and the recorded gray value of every strip column (``x_0 …``) for the
+    valid frames sorted by z, with a ``#`` header of the key settings. Nothing is processed."""
+    if m.settings.mode is not ScanMode.B_SCAN:
+        raise ValueError("B-scan raw export needs a B-scan measurement")
+    if m.z_um is None or m.valid is None:
+        raise ValueError("measurement has no position assignment")
+    sel = np.flatnonzero(m.valid & np.isfinite(m.z_um))
+    order = sel[np.argsort(m.z_um[sel], kind="stable")]
+    lines = np.asarray(m.primary_signal, dtype=np.float64)[order]
+    s, region = m.settings, m.plan.region
+    header = [
+        "OCT-UI B-scan raw data",
+        f"created: {m.attrs.get('created', '')}",
+        f"file: {Path(m.path).name if m.path else ''}",
+        f"correlation_method: {(m.method_used or s.method).value}",
+        f"start_um: {s.start_um}",
+        f"end_um: {s.end_um}",
+        f"step_nm: {s.step_nm}",
+        f"effective_step_nm: {m.plan.effective_step_nm:.3f}",
+        f"exposure_ms: {s.exposure_ms}",
+        f"strip_orientation: {s.strip_orientation.value}",
+        f"strip_center: {s.strip_center}",
+        f"strip_width: {s.strip_width}",
+        f"region: {region}",
+        "columns: z_um (stage position), x_0 ... x_n (recorded gray value per strip column)",
+    ]
+    names = ",".join(["z_um", *(f"x_{i}" for i in range(lines.shape[1]))])
+    with Path(path).open("w", encoding="utf-8", newline="\n") as f:
+        f.write("".join(f"# {line}\n" for line in header))
+        f.write(names + "\n")
+        np.savetxt(
+            f,
+            np.column_stack([m.z_um[order], lines]),
+            fmt=["%.5f", *["%.4f"] * lines.shape[1]],
+            delimiter=",",
+        )
+    return Path(path)
+
+
 # ---- B-scan images --------------------------------------------------------------------------
 def _lateral_resolution(m: Measurement, lateral_um_per_px: float | None) -> float | None:
     return lateral_um_per_px if lateral_um_per_px else m.attrs.get("lateral_um_per_px")

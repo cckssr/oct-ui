@@ -92,9 +92,14 @@ class Ui_BScanTab(object):
 
         self.bottomLayout.addWidget(self.buttonOpenAnalysis, 1, 1, 1, 1)
 
+        self.buttonExportRaw = QPushButton(BScanTab)
+        self.buttonExportRaw.setObjectName(u"buttonExportRaw")
+
+        self.bottomLayout.addWidget(self.buttonExportRaw, 0, 2, 1, 1)
+
         self.spacerBottom = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.bottomLayout.addItem(self.spacerBottom, 0, 2, 1, 1)
+        self.bottomLayout.addItem(self.spacerBottom, 0, 3, 1, 1)
 
 
         self.verticalLayout.addLayout(self.bottomLayout)
@@ -118,6 +123,10 @@ class Ui_BScanTab(object):
         self.buttonExportTiff.setText(QCoreApplication.translate("BScanTab", u"TIFF \u2026", None))
         self.buttonExportOme.setText(QCoreApplication.translate("BScanTab", u"OME-TIFF \u2026", None))
         self.buttonOpenAnalysis.setText(QCoreApplication.translate("BScanTab", u"In Auswertung \u00f6ffnen", None))
+        self.buttonExportRaw.setText(QCoreApplication.translate("BScanTab", u"Rohdaten (CSV) \u2026", None))
+#if QT_CONFIG(tooltip)
+        self.buttonExportRaw.setToolTip(QCoreApplication.translate("BScanTab", u"Exportiert z und die aufgenommenen Grauwerte jeder Spalte (ohne Verarbeitung) der g\u00fcltigen Bilder", None))
+#endif // QT_CONFIG(tooltip)
         pass
     # retranslateUi
 

@@ -3,7 +3,8 @@
     "name": "OCT-UI",
     "version": "0.1.0",
     "data_dir": "",
-    "window_mode": "fullscreen"
+    "window_mode": "fullscreen",
+    "profile": "expert"
   },
   "debug": {
     "level": "info"
@@ -118,7 +119,12 @@
       "actionFullScreen": "Vollbild",
       "actionFullScreen@tooltip": "Zwischen Vollbild und Fenster wechseln",
       "actionShortcutHelp": "Tastenkürzel",
-      "actionShortcutHelp@tooltip": "Übersicht aller Tastenkürzel anzeigen"
+      "actionShortcutHelp@tooltip": "Übersicht aller Tastenkürzel anzeigen",
+      "actionSwitchProfile": "Modus wechseln",
+      "actionSwitchProfile@tooltip": "Zwischen Praktikumsmodus und Expertenmodus wechseln (die Geräte werden neu verbunden)",
+      "switch_to_student": "Praktikumsmodus",
+      "switch_to_expert": "Expertenmodus",
+      "switch_tooltip_format": "Zum {name} wechseln (die Geräte werden neu verbunden)"
     },
     "states": {
       "disconnected": "Getrennt",
@@ -451,7 +457,9 @@
       "marker_none": "Marker: –",
       "info_format": "{method}, Streifen {orientation} bei {center}, Breite {width} px",
       "empty_text": "Noch keine Messung: im Scan-Panel einen B-Scan starten.",
-      "info_roi_format": "{method}, ROI x = {x0}…{x1}, y = {y0}…{y1} px, Richtung {orientation}"
+      "info_roi_format": "{method}, ROI x = {x0}…{x1}, y = {y0}…{y1} px, Richtung {orientation}",
+      "buttonExportRaw": "Rohdaten (CSV) …",
+      "buttonExportRaw@tooltip": "Exportiert z und die aufgenommenen Grauwerte jeder Spalte (ohne Verarbeitung) der gültigen Bilder"
     },
     "analysis_tab": {
       "buttonOpen": "Messung öffnen …",
@@ -670,7 +678,9 @@
     "calibration_applied": "Kalibrierung übernommen: Sync-Offset {offset:.1f} µs, Längenskala {scale:.5f}",
     "calibration_no_peak": "Kalibrierung: kein deutlicher Envelope-Peak im Bereich gefunden ({detail})",
     "calibration_no_fringes": "Kalibrierung: zu wenige Fringes für die Periodenmessung ({detail})",
-    "err_missing_roi": "Keine ROI markiert: im Livebild „ROI zeichnen“ oder „Ganzes Bild“ wählen."
+    "err_missing_roi": "Keine ROI markiert: im Livebild „ROI zeichnen“ oder „Ganzes Bild“ wählen.",
+    "profile_switch_busy": "Der Modus kann nicht gewechselt werden, solange ein Scan oder eine Kalibrierung läuft.",
+    "profile_switched": "{name} aktiv."
   },
   "scan": {
     "default_start_um": 1000.0,
@@ -721,5 +731,91 @@
     "fine_window_um": 0.6,
     "min_snr": 3.0,
     "mark_name": "Nullpunkt (OPD = 0)"
+  },
+  "profiles": {
+    "expert": {
+      "name": "Experte"
+    },
+    "student": {
+      "name": "Praktikum",
+      "hidden_tabs": ["analysis", "calibration"],
+      "hidden_widgets": {
+        "main_window": ["actionPresetLoad", "actionPresetSave"],
+        "camera_panel": [
+          "checkFrameRate",
+          "spinFrameRate",
+          "labelMissed",
+          "valueMissed",
+          "labelDropped",
+          "valueDropped",
+          "labelRoi",
+          "valueRoi",
+          "buttonRoiApply",
+          "buttonRoiReset"
+        ],
+        "scan_panel": [
+          "labelMethod",
+          "comboMethod",
+          "labelSource",
+          "comboSource",
+          "labelPrerun",
+          "spinPrerun",
+          "labelEnvelope",
+          "comboEnvelope",
+          "checkSaveRaw",
+          "labelPlanPhase",
+          "valuePlanPhase",
+          "labelPlanContrast",
+          "valuePlanContrast",
+          "buttonTriggerTest",
+          "valueTriggerTest"
+        ],
+        "live": [
+          "line",
+          "labelRoi",
+          "checkSelectRoi",
+          "buttonRoiFull",
+          "buttonRoiClear",
+          "valueRoi"
+        ],
+        "a_scan": [
+          "scrollSide",
+          "spectrumPlot",
+          "labelZero",
+          "comboZero",
+          "buttonOpenAnalysis"
+        ],
+        "b_scan": ["buttonExportOme", "buttonOpenAnalysis"]
+      },
+      "overrides": {
+        "ui": {
+          "tabs": {
+            "live": "Justage"
+          },
+          "main_window": {
+            "window_title": "OCT-UI – Praktikum"
+          },
+          "scan_panel": {
+            "labelWavelength": "Wellenlänge der Quelle"
+          },
+          "live_tab": {
+            "groupFringe": "Interferenz finden",
+            "fringe_title": "Interferenz-Kontrast"
+          },
+          "a_scan_tab": {
+            "plot_y_log": "Einhüllende (dB)",
+            "envelope_name": "Einhüllende"
+          },
+          "a_scan_actions": {
+            "buttonExportCsv": "Rohdaten exportieren (CSV) …",
+            "buttonExportCsv@tooltip": "Exportiert die Stage-Position, das aufgenommene Signal und die Einhüllende jedes gültigen Bildes"
+          },
+          "b_scan_tab": {
+            "profile_y": "Einhüllende (Grauwerte)",
+            "profile_y_log": "Einhüllende (dB)"
+          }
+        }
+      }
+    }
   }
 }
