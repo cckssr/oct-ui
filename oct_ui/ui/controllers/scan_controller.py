@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, Signal
 
 from oct_ui.core.models import (
     CameraLimits,
+    CameraSettings,
     CorrelationMethod,
     Measurement,
     ProcessingSettings,
@@ -127,7 +128,19 @@ class ScanController(QObject):
         panel.abort_requested.connect(self.abort)
         panel.take_position_requested.connect(self._take_position)
         panel.trigger_test_requested.connect(self.start_trigger_test)
+        # the exposure field and the camera panel show the same value
+        panel.exposure_edited.connect(self._camera.set_exposure_ms)
+        self._camera.settings_changed.connect(self._on_camera_settings)
+        self._camera.limits_changed.connect(self._on_camera_limits)
         self._update_plan()
+
+    def _on_camera_settings(self, settings: CameraSettings) -> None:
+        if self._panel is not None and self._panel.show_exposure(settings.exposure_ms):
+            self._update_plan()
+
+    def _on_camera_limits(self, limits: dict) -> None:
+        if self._panel is not None and "exposure_range_ms" in limits:
+            self._panel.set_exposure_range(*limits["exposure_range_ms"])
 
     def _take_position(self) -> None:
         status = self._stage.status
@@ -167,6 +180,7 @@ class ScanController(QObject):
                 source=settings.source,
             )
         )
+        self._camera.set_exposure_ms(settings.exposure_ms)
 
     # ---- plan ----------------------------------------------------------------------------
     def settings(self) -> ScanSettings:

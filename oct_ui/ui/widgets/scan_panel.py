@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QComboBox, QGroupBox, QWidget
 
 from oct_ui.core.models import (
@@ -21,6 +21,7 @@ from oct_ui.infrastructure.config import AppConfig
 from oct_ui.pyqt.scan_panel_ui import Ui_ScanPanel
 from oct_ui.ui.i18n import apply_strings
 
+_EXPOSURE_DEBOUNCE_MS = 300  # default of camera.edit_debounce_ms
 _COLORS = {"error": "#d03030", "warning": "#c08000", "info": ""}
 
 
@@ -46,6 +47,7 @@ class ScanPanel(QGroupBox):
     """View only: emits user intents and shows the plan summary, messages and progress."""
 
     inputs_changed = Signal()
+    exposure_edited = Signal(float)  # debounced: the camera follows this field
     start_requested = Signal()
     abort_requested = Signal()
     take_position_requested = Signal()
@@ -62,6 +64,12 @@ class ScanPanel(QGroupBox):
         self._key_hint = ""
         self._start_reason = ""
         ui = self.ui
+        self._exposure_timer = QTimer(self)
+        self._exposure_timer.setSingleShot(True)
+        self._exposure_timer.setInterval(_EXPOSURE_DEBOUNCE_MS)
+        self._exposure_timer.timeout.connect(
+            lambda: self.exposure_edited.emit(self.ui.spinExposure.value())
+        )
         for combo in (
             ui.comboMode,
             ui.comboMethod,
@@ -81,6 +89,7 @@ class ScanPanel(QGroupBox):
             ui.spinPrerun,
         ):
             spin.valueChanged.connect(self._on_edited)
+        ui.spinExposure.valueChanged.connect(lambda _v: self._exposure_timer.start())
         ui.checkSaveRaw.toggled.connect(self._on_edited)
         ui.comboEndMode.currentIndexChanged.connect(self._on_end_mode_changed)
         ui.buttonStart.clicked.connect(self.start_requested)
@@ -112,6 +121,8 @@ class ScanPanel(QGroupBox):
         self._fill(ui.comboSource, self._source_items())
         scan = config.section("scan")
         stage = config.section("stage")
+        camera = config.section("camera")
+        self._exposure_timer.setInterval(int(camera.get("edit_debounce_ms", _EXPOSURE_DEBOUNCE_MS)))
         for spin in (ui.spinStart, ui.spinEnd):
             spin.blockSignals(True)
             spin.setRange(stage.get("min_um", 0.0), stage.get("max_um", 25_000.0))
@@ -120,7 +131,7 @@ class ScanPanel(QGroupBox):
             (ui.spinStart, scan.get("default_start_um", 1000.0)),
             (ui.spinEnd, scan.get("default_end_um", 1020.0)),
             (ui.spinStep, scan.get("default_step_nm", 87.45)),
-            (ui.spinExposure, scan.get("default_exposure_ms", 0.5)),
+            (ui.spinExposure, camera.get("default_exposure_ms", 3.0)),  # follows the camera
             (ui.spinWavelength, scan.get("default_wavelength_nm", 600.0)),
             (ui.spinPrerun, scan.get("default_prerun_um", 5.0)),
         )
@@ -227,6 +238,24 @@ class ScanPanel(QGroupBox):
 
     def set_start_um(self, value_um: float) -> None:
         self.ui.spinStart.setValue(value_um)
+
+    def show_exposure(self, exposure_ms: float) -> bool:
+        """Show the exposure the camera reports (it equals this field). An edit that is still
+        waiting to be sent wins. Returns True if the field changed."""
+        spin = self.ui.spinExposure
+        if self._exposure_timer.isActive() or abs(spin.value() - exposure_ms) < 1e-9:
+            return False
+        spin.blockSignals(True)
+        spin.setValue(exposure_ms)
+        spin.blockSignals(False)
+        return True
+
+    def set_exposure_range(self, lo_ms: float, hi_ms: float) -> None:
+        """Exposure limits of the connected camera."""
+        spin = self.ui.spinExposure
+        spin.blockSignals(True)
+        spin.setRange(lo_ms, hi_ms)
+        spin.blockSignals(False)
 
     def _on_edited(self, *_args: object) -> None:
         self.inputs_changed.emit()

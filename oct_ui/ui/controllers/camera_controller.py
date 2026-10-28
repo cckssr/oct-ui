@@ -39,7 +39,12 @@ class CameraController(QObject):
         self._settings = CameraSettings(
             exposure_ms=config.get("camera.default_exposure_ms", 3.0),
             gain_db=config.get("camera.default_gain_db", 0.0),
-        )
+        )  # last values reported by the camera
+        # What the user asked for last. Edits build on this, never on ``_settings`` (which may
+        # still be the reply to an older request), and at most one request is in flight: a
+        # burst of edits (arrow keys, shortcuts) collapses to the latest value.
+        self._requested = self._settings
+        self._sent: CameraSettings | None = None  # request currently being applied
         self._exposure_range = (0.02, 1000.0)
         self._limits: dict = {}
         self._ae_active = False
@@ -80,6 +85,9 @@ class CameraController(QObject):
         """Manual settings are ignored while a scan uses the camera."""
         self._locked = locked
         self._ae_active = False
+        if not locked:  # a scan changed the camera meanwhile: continue from its state
+            self._sent = None
+            self._requested = self._settings
         if self._panel is not None:
             self._panel.set_locked(locked)
 
@@ -102,13 +110,16 @@ class CameraController(QObject):
         worker.failed.connect(self._on_failed)
         self._camera = camera
         self._worker = worker
-        worker.apply_settings(dataclasses.replace(self._settings, roi=None, frame_rate_fps=None))
+        self._sent = None
+        self._requested = dataclasses.replace(self._requested, roi=None, frame_rate_fps=None)
+        self._flush(force=True)
         worker.start()
         self.attached_changed.emit(True)
 
     def detach(self) -> None:
         worker, self._worker = self._worker, None
         self._ae_active = False
+        self._sent = None
         if worker is not None:
             worker.abort()
             worker.wait(5000)
@@ -116,13 +127,29 @@ class CameraController(QObject):
             self.attached_changed.emit(False)
 
     # ---- settings ------------------------------------------------------------------------
+    @property
+    def requested_settings(self) -> CameraSettings:
+        """The settings asked for last (the camera may still be applying them)."""
+        return self._requested
+
     def apply(self, settings: CameraSettings) -> None:
-        if self._worker is not None and not self._locked:
-            self._worker.apply_settings(settings)
+        if not self._locked:
+            self._requested = settings
+            self._flush()
+
+    def _flush(self, force: bool = False) -> None:
+        """Send the requested settings unless a request is still being applied (``force``:
+        also when they equal the last reported ones, e.g. right after connecting)."""
+        if self._worker is None or self._locked or self._sent is not None:
+            return
+        if self._requested == self._settings and not force:
+            return
+        self._sent = self._requested
+        self._worker.apply_settings(self._sent)
 
     def set_exposure_ms(self, exposure_ms: float) -> None:
         self._ae_active = False
-        self.apply(dataclasses.replace(self._settings, exposure_ms=exposure_ms))
+        self.apply(dataclasses.replace(self._requested, exposure_ms=exposure_ms))
 
     def scale_exposure(self, factor: float) -> None:
         """Exposure x ``factor`` (keyboard shortcuts), coalesced through the camera panel."""
@@ -134,13 +161,13 @@ class CameraController(QObject):
             self.set_exposure_ms(self._settings.exposure_ms * factor)
 
     def set_gain_db(self, gain_db: float) -> None:
-        self.apply(dataclasses.replace(self._settings, gain_db=gain_db))
+        self.apply(dataclasses.replace(self._requested, gain_db=gain_db))
 
     def set_frame_rate(self, fps: float | None) -> None:
-        self.apply(dataclasses.replace(self._settings, frame_rate_fps=fps))
+        self.apply(dataclasses.replace(self._requested, frame_rate_fps=fps))
 
     def set_roi(self, roi: Roi | None) -> None:
-        self.apply(dataclasses.replace(self._settings, roi=roi))
+        self.apply(dataclasses.replace(self._requested, roi=roi))
 
     def apply_selected_roi(self) -> None:
         self.set_roi(self._session.roi)
@@ -171,7 +198,7 @@ class CameraController(QObject):
             self.auto_exposure_finished.emit(frame.exposure_ms, converged)
             return
         self._ae_expected_ms = None  # wait for settings_applied of the new exposure
-        self.apply(dataclasses.replace(self._settings, exposure_ms=new_ms))
+        self.apply(dataclasses.replace(self._requested, exposure_ms=new_ms))
 
     # ---- worker signals (main thread) ----------------------------------------------------
     def _on_frame(self, frame: CameraFrame) -> None:
@@ -188,16 +215,26 @@ class CameraController(QObject):
 
     def _on_settings_applied(self, settings: CameraSettings, limits: dict) -> None:
         self._settings = settings
-        if self._ae_active:
-            self._ae_expected_ms = settings.exposure_ms
         if "exposure_range_ms" in limits:
             self._exposure_range = limits["exposure_range_ms"]
         self._limits = limits
         self.limits_changed.emit(limits)
+        superseded = self._sent is not None and self._requested != self._sent
+        self._sent = None
+        if superseded and not self._locked:
+            # a newer request is waiting: do not show this reply (it would make the fields
+            # jump back), the settings of the newer request are reported when it is applied
+            self._flush()
+            return
+        self._requested = settings  # continue from the values the camera really uses
+        if self._ae_active:
+            self._ae_expected_ms = settings.exposure_ms
         self.settings_changed.emit(settings)
 
     def _on_settings_failed(self, message: str) -> None:
         self._ae_active = False
+        self._sent = None
+        self._requested = self._settings  # drop the rejected request
         self.error.emit(self._cfg.message("camera_settings_failed", detail=message))
 
     def _on_failed(self, message: str) -> None:

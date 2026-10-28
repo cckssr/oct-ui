@@ -16,6 +16,7 @@
     "read_timeout_s": 0.2,
     "buffer_frames": 16,
     "auto_exposure_target": 0.7,
+    "edit_debounce_ms": 300,
     "exposure_fine_factor": 1.1,
     "exposure_coarse_factor": 2.0
   },
@@ -668,7 +669,6 @@
     "default_start_um": 1000.0,
     "default_end_um": 1020.0,
     "default_step_nm": 87.45,
-    "default_exposure_ms": 0.5,
     "default_wavelength_nm": 600.0,
     "default_prerun_um": 5.0,
     "default_envelope": "lsq",

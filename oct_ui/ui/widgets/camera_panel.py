@@ -10,7 +10,7 @@ from oct_ui.infrastructure.config import AppConfig
 from oct_ui.pyqt.camera_panel_ui import Ui_CameraPanel
 from oct_ui.ui.i18n import apply_strings
 
-_DEBOUNCE_MS = 250
+_DEBOUNCE_MS = 300  # default of camera.edit_debounce_ms
 
 
 class CameraPanel(QGroupBox):
@@ -53,7 +53,11 @@ class CameraPanel(QGroupBox):
         self._config = config
         apply_strings(self, config.section("ui").get("camera_panel", {}))
         cam = config.section("camera")
-        self.ui.spinExposure.setValue(cam.get("default_exposure_ms", 3.0))
+        for timer in self._timers.values():
+            timer.setInterval(int(cam.get("edit_debounce_ms", _DEBOUNCE_MS)))
+        self._show_unless_editing(
+            "exposure", self.ui.spinExposure, cam.get("default_exposure_ms", 3.0)
+        )
         self.ui.spinGain.setMaximum(cam.get("max_gain_db", 24.0))
         self.show_stats({})
 
@@ -101,21 +105,24 @@ class CameraPanel(QGroupBox):
             w.setEnabled(active)
         self.ui.spinFrameRate.setEnabled(active and self.ui.checkFrameRate.isChecked())
 
-    @staticmethod
-    def _set_silently(spin: QDoubleSpinBox, value: float) -> None:
+    def _show_unless_editing(self, name: str, spin: QDoubleSpinBox, value: float) -> None:
+        """Show a value reported by the camera, but never over an edit that is still waiting
+        to be sent: the camera would otherwise overwrite the newer input with an older one."""
+        if self._timers[name].isActive():
+            return
         spin.blockSignals(True)
         spin.setValue(value)
         spin.blockSignals(False)
 
     def show_settings(self, s: CameraSettings) -> None:
         """Display actual settings (after snapping) without re-emitting edits."""
-        self._set_silently(self.ui.spinExposure, s.exposure_ms)
-        self._set_silently(self.ui.spinGain, s.gain_db)
+        self._show_unless_editing("exposure", self.ui.spinExposure, s.exposure_ms)
+        self._show_unless_editing("gain", self.ui.spinGain, s.gain_db)
         self.ui.checkFrameRate.blockSignals(True)
         self.ui.checkFrameRate.setChecked(s.frame_rate_fps is not None)
         self.ui.checkFrameRate.blockSignals(False)
         if s.frame_rate_fps is not None:
-            self._set_silently(self.ui.spinFrameRate, s.frame_rate_fps)
+            self._show_unless_editing("fps", self.ui.spinFrameRate, s.frame_rate_fps)
         self.ui.spinFrameRate.setEnabled(
             s.frame_rate_fps is not None and self.ui.checkFrameRate.isEnabled()
         )
