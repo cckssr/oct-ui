@@ -42,8 +42,8 @@ Not yet implemented: volume scans (C-scan) and the spectral-domain / swept-sourc
 | Controller | **KDC101** K-Cube (DC servo, TRIG ports)                |
 | Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 633 nm  |
 
-No vendor DLLs are used. The camera runs on the own pure-Python driver `tsi_camera`, the stage on
-`pylablib-lightweight`.
+The camera runs on the own pure-Python driver `tsi_camera` or, on Windows, on the official Thorlabs
+Python SDK (`thorlabs_tsi_sdk`, the DLLs of ThorCam), the stage on `pylablib-lightweight`.
 
 ## Installation
 
@@ -77,7 +77,24 @@ git tag -a v0.2.0 -m "OCT-UI 0.2.0" && git push origin v0.2.0
 |                                | macOS                                                 | Windows                                                                                                                                                         |
 | ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Camera (`tsi_camera` → libusb) | `brew install libusb`                                 | bind the camera to the **WinUSB** driver (e.g. with Zadig) and provide `libusb-1.0.dll`; the camera is then no longer available to ThorCam / EDU-OCT on that PC |
+| Camera (Thorlabs SDK)          | not available                                         | nothing to rebind, see below                                                                                                                                    |
 | Stage (KDC101 → FTDI)          | nothing to install: `pyftdi` talks to libusb directly | the **FTDI D2XX** driver, installed with Kinesis/EDU-OCT, used by `pyft232`                                                                                     |
+
+### Camera on Windows with the Thorlabs SDK
+
+The camera can keep its Thorlabs driver. Install ThorCam (or "Scientific Camera Support") from
+Thorlabs, then the Python package of the SDK from the toolkit that comes with it (a zip such as
+`thorlabs_tsi_camera_python_sdk_package.zip`):
+
+```bash
+.venv\Scripts\pip install path\to\thorlabs_tsi_camera_python_sdk_package.zip
+```
+
+`camera.backend` in `oct_ui/config.json` is `auto`: the SDK is used on Windows once its package is
+installed, otherwise `tsi_camera`. Force one with `thorlabs_sdk` or `tsi_camera`. If the DLLs are not
+found, set `camera.sdk_dll_dir` to the directory that contains `thorlabs_tsi_camera_sdk.dll`. Close
+ThorCam before connecting (a camera can be open in one program only). The camera timestamps of the two
+backends may differ by a constant: repeat the sync-offset calibration after changing the backend.
 
 The stage transport is chosen automatically; set `stage.backend` in `oct_ui/config.json` to
 `pyftdi` or `ft232` to force one. Details: [docs/CONCEPT.md](docs/CONCEPT.md), section 9, and

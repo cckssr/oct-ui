@@ -27,6 +27,8 @@ dependencies = [
 # own libusb camera driver (not on PyPI), installed from a local checkout:
 # pip install -e ../ThorlabsReverseEngineering/Thorlabs_TSI_Camera
 libusb-camera = ["tsi-camera>=0.1"]
+# Windows alternative: the official Thorlabs SDK (`thorlabs_tsi_sdk`) is not on PyPI either. Install
+# the zip from the ThorCam / Scientific Camera Support toolkit with `pip install <zip>`; see README.
 dev = ["pytest>=8", "pytest-qt>=4.4", "ruff>=0.5", "build>=1.2"]
 
 [project.scripts]

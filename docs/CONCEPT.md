@@ -23,6 +23,7 @@ analysis of EDU-OCT 0.2.2.27 (`EDU-OCT/Bin`), the `tsi_camera` driver
 Drivers:
 
 - Camera: `tsi_camera` (own driver, pure libusb, verified on macOS with exactly the CS135MU). Poll-based API (`arm()` → `get_pending_frame_or_null()`), `Frame.frame_count`, `Frame.timestamp_ns`, `stream_stats` with missed/dropped counters.
+- Camera on Windows (optional): the official Thorlabs Python SDK `thorlabs_tsi_sdk` with the native DLLs of ThorCam, so the camera keeps its Thorlabs driver (no WinUSB rebind). Same poll API (`arm()` + one software trigger → `get_pending_frame_or_null()`), frame counter and relative timestamp; missed frames are counted from gaps in the frame counter. `camera.backend` selects the driver (`auto`: SDK on Windows when installed).
 - Stage: **pylablib** `Thorlabs.KinesisMotor(conn, scale="MTS25-Z8")` — home, move_to/move_by, velocity/acceleration, `get_position()`, `setup_kcube_trigio()` and `setup_kcube_trigpos()` (start, step, count, pulse width in the position-trigger mode). PyMeasure has no Kinesis/APT driver. Same approach as `polarisation-ui`.
 
 ---
@@ -56,7 +57,7 @@ Goals (v1):
 - **A-scan and B-scan acquisition with three correlation methods** (section 4), every frame stored with its own position.
 - Processing and analysis inside the app: DC removal, envelope, log/linear display, markers, FWHM (coherence length), distances, group index.
 - One self-describing data file per measurement (HDF5) + standard exports (CSV, TIFF/OME-TIFF, PNG).
-- **Pure Python**, runs on **Windows (lab PCs) and macOS (target/development)**; no vendor DLLs, no .NET, no Kinesis install. Only system-level USB backends are needed (section 9).
+- **Pure Python**, runs on **Windows (lab PCs) and macOS (target/development)**; no .NET, no Kinesis install. The only vendor DLLs are those of the optional Thorlabs SDK camera backend on Windows; otherwise only system-level USB backends are needed (section 9).
 - **German UI** (all user-visible strings centralised in `config.json`); code, comments and docs in English.
 - Full simulation mode (mock camera + mock stage that produce synthetic interferograms) for development and for students preparing at home.
 
@@ -237,7 +238,7 @@ Follows `polarisation-ui/ARCHITECTURE.md` (three layers, controllers, Qt threads
 oct_ui/
 ├── core/                   # pure Python: models, correlation, processing, analysis, scan planning
 ├── infrastructure/
-│   ├── devices/            # camera (tsi_camera), stage (pylablib KinesisMotor)
+│   ├── devices/            # camera (tsi_camera or Thorlabs SDK), stage (pylablib KinesisMotor)
 │   ├── mocks/              # mock camera/stage sharing a simulated "world" (interferogram generator)
 │   ├── acquisition.py      # scan engine: arms camera, moves stage, collects streams
 │   ├── storage.py          # HDF5 writer/reader, exports
@@ -255,14 +256,15 @@ Threads:
 
 The mock world simulates a sample (layer stack with refractive indices, reflectivities), LED spectrum, stage velocity ripple, encoder quantisation, frame drops and the trigger link — so correlation methods and processing can be tested end-to-end without hardware.
 
-Dependencies: Python ≥ 3.11, PySide6, pyqtgraph, numpy, scipy, h5py, tifffile, pylablib, `tsi_camera` (path dependency). Tests: pytest, pytest-qt.
+Dependencies: Python ≥ 3.11, PySide6, pyqtgraph, numpy, scipy, h5py, tifffile, pylablib, `tsi_camera` (optional path dependency) or `thorlabs_tsi_sdk` (Windows, optional). Tests: pytest, pytest-qt.
 
 Platform notes (pure Python, Windows + macOS):
 
-|                                      | macOS                                                                                                                                                            | Windows                                                                                                                                                                           |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Camera (`tsi_camera` → pyusb/libusb) | `brew install libusb`; verified                                                                                                                                  | camera must be bound to **WinUSB** (Zadig) + `libusb-1.0.dll`; driver support is WIP → finishing it is a prerequisite. Binding removes the camera from ThorCam/EDU-OCT on that PC |
-| Stage (pylablib → FTDI)              | `pyftdi` (pure Python, libusb) plugged into pylablib's pyserial backend via an `ftdi://` URL; verified with the lab KDC101 (fw 2.2.6), ~12 ms per position query | pyft232 + FTDI D2XX driver (installed with Kinesis/EDU-OCT); `stage.backend` in config.json selects `auto`/`pyftdi`/`ft232`                                                       |
+|                                      | macOS                                                                                                                                                            | Windows                                                                                                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camera (`tsi_camera` → pyusb/libusb) | `brew install libusb`; verified                                                                                                                                  | camera must be bound to **WinUSB** (Zadig) + `libusb-1.0.dll`; binding removes the camera from ThorCam/EDU-OCT on that PC. Alternative: the **Thorlabs SDK backend** (below), no driver change |
+| Camera (`thorlabs_tsi_sdk`)          | not available (the SDK ships Windows and Linux libraries only)                                                                                                   | ThorCam / Scientific Camera Support installed, `pip install` of the SDK's Python package; the camera stays on the Thorlabs driver and can still be used by ThorCam (not at the same time)      |
+| Stage (pylablib → FTDI)              | `pyftdi` (pure Python, libusb) plugged into pylablib's pyserial backend via an `ftdi://` URL; verified with the lab KDC101 (fw 2.2.6), ~12 ms per position query | pyft232 + FTDI D2XX driver (installed with Kinesis/EDU-OCT); `stage.backend` in config.json selects `auto`/`pyftdi`/`ft232`                                                                    |
 
 The device layer hides these differences; the rest of the app is identical. Packaging: `uv`/venv per platform; a frozen app (PyInstaller) only if needed later.
 

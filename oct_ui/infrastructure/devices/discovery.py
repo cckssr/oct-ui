@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 from oct_ui.infrastructure.config import AppConfig
@@ -17,9 +18,35 @@ class FoundDevice:
     description: str
 
 
-def list_cameras() -> list[FoundDevice]:
+CAMERA_BACKENDS = ("tsi_camera", "thorlabs_sdk")
+
+
+def _is_windows() -> bool:
+    return sys.platform == "win32"
+
+
+def camera_backend(config: AppConfig) -> str:
+    """Camera driver to use: ``camera.backend`` of the config. ``auto`` picks the official
+    Thorlabs SDK on Windows when its Python package is installed (the camera keeps its Thorlabs
+    driver) and the own libusb driver ``tsi_camera`` everywhere else."""
+    from oct_ui.infrastructure.devices import thorlabs_sdk_camera
+
+    choice = str(config.get("camera.backend", "auto"))
+    if choice in CAMERA_BACKENDS:
+        return choice
+    if choice != "auto":
+        _log.warning("unknown camera.backend %r, using auto", choice)
+    return "thorlabs_sdk" if _is_windows() and thorlabs_sdk_camera.sdk_installed() else "tsi_camera"
+
+
+def list_cameras(config: AppConfig | None = None) -> list[FoundDevice]:
     """Connected Thorlabs scientific cameras (empty if the driver/backend is unavailable)."""
     try:
+        if config is not None and camera_backend(config) == "thorlabs_sdk":
+            from oct_ui.infrastructure.devices.thorlabs_sdk_camera import list_serials
+
+            dll_dir = config.get("camera.sdk_dll_dir") or None
+            return [FoundDevice(s, f"Thorlabs ({s})") for s in list_serials(dll_dir)]
         from tsi_camera import discover_available_cameras
 
         return [FoundDevice(str(s), f"{m} ({s})") for _pid, s, m in discover_available_cameras()]
@@ -76,10 +103,9 @@ def create_devices(config: AppConfig, simulate: bool) -> DeviceSet:
         return DeviceSet(bench.make_camera(), bench.make_stage(), True, bench)
 
     from oct_ui.infrastructure.devices.kdc101_stage import Kdc101Stage
-    from oct_ui.infrastructure.devices.tsi_camera_device import TsiCameraDevice
 
     return DeviceSet(
-        TsiCameraDevice(buffer_frames=config.get("camera.buffer_frames", 16)),
+        create_camera(config),
         Kdc101Stage(
             min_um=config.get("stage.min_um", 0.0),
             max_um=config.get("stage.max_um", 25_000.0),
@@ -88,3 +114,19 @@ def create_devices(config: AppConfig, simulate: bool) -> DeviceSet:
         ),
         False,
     )
+
+
+def create_camera(config: AppConfig) -> CameraDevice:
+    """The real camera adapter of the configured backend (not yet opened)."""
+    buffer_frames = config.get("camera.buffer_frames", 16)
+    backend = camera_backend(config)
+    _log.info("camera backend: %s", backend)
+    if backend == "thorlabs_sdk":
+        from oct_ui.infrastructure.devices.thorlabs_sdk_camera import ThorlabsSdkCameraDevice
+
+        return ThorlabsSdkCameraDevice(
+            buffer_frames=buffer_frames, dll_dir=config.get("camera.sdk_dll_dir") or None
+        )
+    from oct_ui.infrastructure.devices.tsi_camera_device import TsiCameraDevice
+
+    return TsiCameraDevice(buffer_frames=buffer_frames)

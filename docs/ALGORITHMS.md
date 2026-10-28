@@ -352,7 +352,7 @@ over the entire range, in contrast to the LED.
 - **USB transport** (`infrastructure/devices/kinesis_link.py`): `pyftdi` over libusb on macOS and
   Linux (the K-Cube's FTDI product id is not bound to a serial port there), `pyft232` with the FTDI
   D2XX driver on Windows; selected by `stage.backend` (`auto`).
-- **Camera.** The pure-Python `tsi_camera` driver is polled (`arm()`, `get_pending_frame_or_null()`);
+- **Camera.** The pure-Python `tsi_camera` driver or the official Thorlabs SDK is polled (`arm()`, `get_pending_frame_or_null()`);
   every frame carries counter, device timestamp and host receive time. Settings are applied in a
   stopped state and read back (the camera snaps the ROI), and the actual values are what is stored.
 
@@ -432,4 +432,4 @@ and the UI with `pytest-qt`. Hardware is never required (`.venv/bin/pytest`).
   therefore larger than the theoretical coherence length (PHYSICS §7.3).
 - **Ripple metric** from the spline derivative is an upper bound; the post-scan statistics over
   30 ms differences are the more reliable figure.
-- **Windows camera driver** (WinUSB binding) is a prerequisite for the lab PCs; see the README.
+- **Windows camera driver:** the Thorlabs SDK backend needs no driver change; `tsi_camera` needs the WinUSB binding. The camera timestamps of the two backends may differ by a constant, so repeat the sync-offset calibration after changing `camera.backend`.

@@ -32,7 +32,7 @@ oct_ui/
 │   ├── simulation.py        physics of the simulated setup (shared by mocks and tests)
 │   └── serialization.py     JSON-friendly conversion of settings, plan, quality
 ├── infrastructure/
-│   ├── devices/             base.py (protocols), tsi_camera_device.py, kdc101_stage.py,
+│   ├── devices/             base.py (protocols), tsi_camera_device.py, thorlabs_sdk_camera.py, kdc101_stage.py,
 │   │                        kinesis_link.py (USB transport), discovery.py (factory)
 │   ├── mocks/               mock camera/stage on one simulated bench
 │   ├── acquisition.py       the scan engine (Qt-free, blocking, runs on a worker thread)
@@ -66,12 +66,15 @@ device objects – so queued connections across threads are safe and cheap.
 `infrastructure/devices/base.py` defines `CameraDevice` and `StageDevice` as runtime-checkable
 `Protocol`s; both the real adapters and the mocks implement them.
 
-| Device | Real adapter                            | Mock                           | Notes                                                                                   |
-| ------ | --------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
-| Camera | `TsiCameraDevice` (`tsi_camera`)        | `mocks.mock_camera.MockCamera` | pure-Python driver, poll API; frames carry counter, camera timestamp, host receive time |
-| Stage  | `Kdc101Stage` (pylablib `KinesisMotor`) | `mocks.mock_stage.MockStage`   | positions in µm; one lock around every device call; stop never queues behind a poll     |
+| Device | Real adapter                                                                       | Mock                           | Notes                                                                                                                        |
+| ------ | ---------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Camera | `TsiCameraDevice` (`tsi_camera`) or `ThorlabsSdkCameraDevice` (`thorlabs_tsi_sdk`) | `mocks.mock_camera.MockCamera` | poll API; frames carry counter, camera timestamp, host receive time; `camera.backend` = `auto \| tsi_camera \| thorlabs_sdk` |
+| Stage  | `Kdc101Stage` (pylablib `KinesisMotor`)                                            | `mocks.mock_stage.MockStage`   | positions in µm; one lock around every device call; stop never queues behind a poll                                          |
 
-- **Never vendor DLLs.** The camera uses the own driver; the stage uses `pylablib-lightweight`
+- **Vendor DLLs only for the optional Windows camera backend.** The camera uses the own driver
+  (`tsi_camera`) or, on Windows, the official Thorlabs SDK (`thorlabs_sdk_camera.py`; one
+  process-wide `TLCameraSDK`, the DLL directory is found automatically or set in
+  `camera.sdk_dll_dir`); the stage uses `pylablib-lightweight`
   (no PyQt5, which would clash with PySide6). The KDC101's USB transport is `pyftdi` over libusb on
   macOS/Linux and `pyft232` with the FTDI D2XX driver on Windows (`kinesis_link.py`,
   `stage.backend` = `auto | pyftdi | ft232`).

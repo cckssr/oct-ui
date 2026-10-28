@@ -5,7 +5,7 @@ Read `docs/CONCEPT.md` before working on anything; it is the specification.
 
 ## Hardware
 
-- Camera: Thorlabs Kiralux CS135MU via the own pure-Python driver `tsi_camera` (local checkout `../ThorlabsReverseEngineering/Thorlabs_TSI_Camera`, see its `API.md`). Never use vendor DLLs.
+- Camera: Thorlabs Kiralux CS135MU via the own pure-Python driver `tsi_camera` (local checkout `../ThorlabsReverseEngineering/Thorlabs_TSI_Camera`, see its `API.md`). On Windows the camera can instead run on the official Thorlabs Python SDK (`thorlabs_tsi_sdk`, vendor DLLs of ThorCam) so it keeps its Thorlabs driver: `infrastructure/devices/thorlabs_sdk_camera.py`, chosen by `camera.backend` (`auto`: SDK on Windows if installed, otherwise `tsi_camera`). That is the only vendor DLL the app may load; the stage never uses DLLs.
 - Stage: MTS25-Z8 on a KDC101 via `pylablib.devices.Thorlabs.KinesisMotor(..., scale="MTS25-Z8")` from `pylablib-lightweight` (no PyQt5; needs `numba`). 34 304 counts/mm = 29.15 nm per count. USB transport is chosen in `infrastructure/devices/kinesis_link.py`: `pyftdi` over libusb on macOS/Linux, pyft232 + FTDI D2XX on Windows.
 - Pure Python; targets Windows (lab) and macOS (development).
 

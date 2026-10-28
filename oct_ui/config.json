@@ -9,6 +9,8 @@
     "level": "info"
   },
   "camera": {
+    "backend": "auto",
+    "sdk_dll_dir": "",
     "default_exposure_ms": 3.0,
     "default_gain_db": 0.0,
     "max_gain_db": 24.0,
