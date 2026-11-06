@@ -7,6 +7,7 @@ import pyqtgraph as pg
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from oct_ui.core.models import CAMERA_MAX_GRAY
+from oct_ui.ui.plot_colors import plot_colors
 
 
 class ProfilePlot(QWidget):
@@ -16,7 +17,7 @@ class ProfilePlot(QWidget):
         self._plot.showGrid(x=True, y=True, alpha=0.3)
         self._plot.setMouseEnabled(x=True, y=False)
         self._plot.setYRange(0, CAMERA_MAX_GRAY, padding=0.02)
-        self._curve = self._plot.plot(pen=pg.mkPen(255, 170, 0, width=1.5))
+        self._curve = self._plot.plot(pen=pg.mkPen(plot_colors().accent, width=1.5))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self._plot)

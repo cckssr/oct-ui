@@ -7,7 +7,7 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-_COLORS = ((0, 220, 255), (255, 170, 0))
+from oct_ui.ui.plot_colors import plot_colors
 
 
 class CalibrationPlot(QWidget):
@@ -15,10 +15,14 @@ class CalibrationPlot(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._colors = plot_colors()
         self._plot = pg.PlotWidget()
         self._plot.showGrid(x=True, y=True, alpha=0.3)
         self._legend = self._plot.addLegend(offset=(-5, 5))
-        self._curves = [self._plot.plot(pen=pg.mkPen(*c, width=1.5), symbol=None) for c in _COLORS]
+        self._curves = [
+            self._plot.plot(pen=pg.mkPen(color, width=1.5), symbol=None)
+            for color in self._colors.series[:2]
+        ]
         self._lines: list[pg.InfiniteLine] = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -35,7 +39,7 @@ class CalibrationPlot(QWidget):
         if dots:
             curve.setSymbol("o")
             curve.setSymbolSize(5)
-            curve.setSymbolBrush(_COLORS[index])
+            curve.setSymbolBrush(self._colors.series[index])
             curve.setSymbolPen(None)
             curve.setPen(None)
         self._legend.removeItem(curve)
@@ -43,16 +47,17 @@ class CalibrationPlot(QWidget):
             self._legend.addItem(curve, name)
 
     def set_lines(self, vertical: list[float], horizontal: list[float] = ()) -> None:
-        """Dashed reference lines (colour by order: curve colours, then grey)."""
+        """Dashed reference lines (colour by order: curve colours, then the reference colour)."""
         for line in self._lines:
             self._plot.removeItem(line)
         self._lines = []
         for i, (angle, pos) in enumerate(
             [(90, v) for v in vertical] + [(0, h) for h in horizontal]
         ):
-            colour = _COLORS[i] if i < len(_COLORS) else (160, 160, 160)
+            series = self._colors.series
+            colour = series[i] if i < min(len(series), 2) else self._colors.reference
             line = pg.InfiniteLine(
-                pos=pos, angle=angle, pen=pg.mkPen(*colour, style=Qt.PenStyle.DashLine)
+                pos=pos, angle=angle, pen=pg.mkPen(colour, style=Qt.PenStyle.DashLine)
             )
             self._plot.addItem(line)
             self._lines.append(line)

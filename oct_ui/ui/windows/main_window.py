@@ -23,6 +23,7 @@ from oct_ui.ui.controllers.scan_controller import ScanController
 from oct_ui.ui.controllers.shortcut_controller import ShortcutController
 from oct_ui.ui.controllers.stage_controller import StageController
 from oct_ui.ui.i18n import apply_strings
+from oct_ui.ui.plot_colors import PlotColors, set_plot_colors
 from oct_ui.ui.profile import apply_profile, next_profile
 from oct_ui.ui.session_state import SessionState
 from oct_ui.ui.shortcuts import key_hint, native_text, shortcut_rows, with_digit
@@ -71,6 +72,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self.config = config
+        set_plot_colors(PlotColors.from_config(config))  # before the plots are built
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         apply_strings(self, config.section("ui").get("main_window", {}))

@@ -7,6 +7,8 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from oct_ui.ui.plot_colors import plot_colors
+
 _MAX_POINTS = 400  # more points than pixels are never visible but cost paint time
 
 
@@ -24,18 +26,23 @@ class FringePlot(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        colors = plot_colors()
         self._widget = pg.GraphicsLayoutWidget()
         self._time_plot = self._widget.addPlot(row=0, col=0)
         self._pos_plot = self._widget.addPlot(row=0, col=1)
         for plot in (self._time_plot, self._pos_plot):
             plot.showGrid(x=True, y=True, alpha=0.3)
-        self._time_curve = self._time_plot.plot(pen=pg.mkPen(0, 220, 255, width=1.5))
+        self._time_curve = self._time_plot.plot(pen=pg.mkPen(colors.trace, width=1.5))
         self._pos_curve = self._pos_plot.plot(
-            pen=None, symbol="o", symbolSize=4, symbolPen=None, symbolBrush=(0, 220, 255, 160)
+            pen=None,
+            symbol="o",
+            symbolSize=4,
+            symbolPen=None,
+            symbolBrush=(*colors.trace, colors.point_alpha),
         )
-        self._overlay_curve = self._pos_plot.plot(pen=pg.mkPen(255, 170, 0, width=1.5))
+        self._overlay_curve = self._pos_plot.plot(pen=pg.mkPen(colors.accent, width=1.5))
         self._overlay_line = pg.InfiniteLine(
-            angle=90, pen=pg.mkPen(255, 170, 0, style=Qt.PenStyle.DashLine)
+            angle=90, pen=pg.mkPen(colors.accent, style=Qt.PenStyle.DashLine)
         )
         self._overlay_line.setVisible(False)
         self._pos_plot.addItem(self._overlay_line)

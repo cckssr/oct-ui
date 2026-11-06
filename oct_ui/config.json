@@ -56,6 +56,25 @@
     "search_range_um": 500.0,
     "fringe_plot_hz": 8.0
   },
+  "plot_colors": {
+    "signal": "tab:blue",
+    "accent": "tab:orange",
+    "trace": "tab:cyan",
+    "spectrum": "tab:green",
+    "peak": "tab:red",
+    "pixel_marker": "tab:olive",
+    "pixel_marker_hover": "#ffffff",
+    "image_background": "#141414",
+    "reference": "tab:gray",
+    "markers": ["tab:purple", "tab:green", "tab:pink"],
+    "series": ["tab:blue", "tab:orange"],
+    "band_alpha": 50,
+    "point_alpha": 160
+  },
+  "gradient_presets": {
+    "camera_view": "greyclip",
+    "bscan_view": "grey"
+  },
   "shortcuts": {
     "stop": "Esc",
     "jog_minus": "Alt+Left",

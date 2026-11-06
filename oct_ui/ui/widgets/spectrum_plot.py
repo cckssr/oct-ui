@@ -7,14 +7,17 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from oct_ui.ui.plot_colors import plot_colors
+
 
 class SpectrumPlot(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        colors = plot_colors()
         self._plot = pg.PlotWidget()
         self._plot.showGrid(x=True, y=True, alpha=0.3)
-        self._curve = self._plot.plot(pen=pg.mkPen(120, 255, 120, width=1.5))
-        dashed = pg.mkPen(255, 170, 0, style=Qt.PenStyle.DashLine)
+        self._curve = self._plot.plot(pen=pg.mkPen(colors.spectrum, width=1.5))
+        dashed = pg.mkPen(colors.accent, style=Qt.PenStyle.DashLine)
         self._centroid = pg.InfiniteLine(angle=90, pen=dashed)
         self._centroid.setVisible(False)
         self._plot.addItem(self._centroid)

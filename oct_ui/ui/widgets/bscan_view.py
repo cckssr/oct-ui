@@ -7,9 +7,10 @@ import pyqtgraph as pg
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtWidgets import QWidget
 
+from oct_ui.ui.plot_colors import plot_colors
+
 LOG_RANGE_DB = 60.0
-_PEN_COLUMN = pg.mkPen(255, 170, 0, width=1.5)
-_MARKER_COLORS = ((0, 200, 255), (120, 255, 120))
+N_MARKERS = 2
 
 
 def default_levels(image: np.ndarray, log: bool) -> tuple[float, float]:
@@ -43,6 +44,7 @@ class BScanView(pg.GraphicsLayoutWidget):
         self._log = False
         self._column = 0
         self._profile_title = "{column}"
+        colors = plot_colors()
 
         self._plot = self.addPlot(row=0, col=0)
         self._plot.invertY(True)
@@ -51,20 +53,23 @@ class BScanView(pg.GraphicsLayoutWidget):
         self._plot.addItem(self._img)
         self._hist = pg.HistogramLUTItem()
         self._hist.setImageItem(self._img)
-        self._hist.gradient.loadPreset("grey")
+        self._hist.gradient.loadPreset(plot_colors().gradient("bscan_view"))
         self.addItem(self._hist, row=0, col=1)
 
-        self._column_line = pg.InfiniteLine(angle=90, movable=True, pen=_PEN_COLUMN)
+        self._column_line = pg.InfiniteLine(
+            angle=90, movable=True, pen=pg.mkPen(colors.accent, width=1.5)
+        )
         self._column_line.setZValue(10)
         self._column_line.setVisible(False)
         self._column_line.sigPositionChangeFinished.connect(self._on_column_dragged)
         self._plot.addItem(self._column_line)
         self._markers: list[pg.InfiniteLine] = []
-        for i, color in enumerate(_MARKER_COLORS):
+        for i in range(N_MARKERS):
+            color = colors.marker(i)
             line = pg.InfiniteLine(
                 angle=0,
                 movable=True,
-                pen=pg.mkPen(*color, width=1.5),
+                pen=pg.mkPen(color, width=1.5),
                 label=f"M{i + 1}",
                 labelOpts={"position": 0.05, "color": color},
             )
@@ -76,7 +81,7 @@ class BScanView(pg.GraphicsLayoutWidget):
 
         self._profile = self.addPlot(row=1, col=0)
         self._profile.showGrid(x=True, y=True, alpha=0.3)
-        self._profile_curve = self._profile.plot(pen=pg.mkPen(255, 170, 0, width=1.5))
+        self._profile_curve = self._profile.plot(pen=pg.mkPen(colors.accent, width=1.5))
         self.ci.layout.setRowStretchFactor(0, 4)
         self.ci.layout.setRowStretchFactor(1, 2)
         self.ci.layout.setColumnStretchFactor(0, 10)

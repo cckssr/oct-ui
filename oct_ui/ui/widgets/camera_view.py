@@ -8,10 +8,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtWidgets import QMenu, QWidget
 
 from oct_ui.core.models import CAMERA_MAX_GRAY, Roi, StripOrientation
+from oct_ui.ui.plot_colors import plot_colors
 from oct_ui.ui.session_state import strip_bounds
-
-_PEN_STRIP = pg.mkPen(255, 170, 0, width=2)
-_BRUSH_STRIP = pg.mkBrush(255, 170, 0, 50)
 
 
 class CameraView(pg.GraphicsLayoutWidget):
@@ -42,12 +40,13 @@ class CameraView(pg.GraphicsLayoutWidget):
         self._menu: QMenu | None = None
 
         self._vb = self.addViewBox(row=0, col=0, lockAspect=True, invertY=True, enableMenu=False)
-        self._vb.setBackgroundColor((20, 20, 20))
+        colors = plot_colors()
+        self._vb.setBackgroundColor(colors.image_background)
         self._img = pg.ImageItem(axisOrder="row-major")
         self._vb.addItem(self._img)
         self._hist = pg.HistogramLUTItem()
         self._hist.setImageItem(self._img)
-        self._hist.gradient.loadPreset("grey")
+        self._hist.gradient.loadPreset(plot_colors().gradient("camera_view"))
         self._hist.setLevels(0, CAMERA_MAX_GRAY)
         self._hist.setHistogramRange(0, CAMERA_MAX_GRAY, padding=0)
         self.addItem(self._hist, row=0, col=1)
@@ -59,8 +58,8 @@ class CameraView(pg.GraphicsLayoutWidget):
             pos=(0.5, 0.5),
             size=22,
             symbol="crosshair",
-            pen=pg.mkPen(255, 255, 0, width=2),
-            hoverPen=pg.mkPen(255, 255, 255, width=2),
+            pen=pg.mkPen(colors.pixel_marker, width=2),
+            hoverPen=pg.mkPen(colors.pixel_marker_hover, width=2),
             movable=True,
         )
         self._marker.setZValue(8)
@@ -71,18 +70,20 @@ class CameraView(pg.GraphicsLayoutWidget):
         # strip: band + draggable centre line, one pair per orientation
         self._lines: dict[StripOrientation, pg.InfiniteLine] = {}
         self._bands: dict[StripOrientation, pg.LinearRegionItem] = {}
+        strip_pen = pg.mkPen(colors.accent, width=2)
+        strip_brush = pg.mkBrush(*colors.accent, colors.band_alpha)
         for ori, angle, band_orientation in (
             (StripOrientation.HORIZONTAL, 0, "horizontal"),
             (StripOrientation.VERTICAL, 90, "vertical"),
         ):
             band = pg.LinearRegionItem(
-                values=(0, 1), orientation=band_orientation, movable=False, brush=_BRUSH_STRIP
+                values=(0, 1), orientation=band_orientation, movable=False, brush=strip_brush
             )
             band.setZValue(5)
             for line in band.lines:
                 line.setPen(pg.mkPen(None))
                 line.setHoverPen(pg.mkPen(None))
-            line = pg.InfiniteLine(angle=angle, movable=True, pen=_PEN_STRIP)
+            line = pg.InfiniteLine(angle=angle, movable=True, pen=strip_pen)
             line.setZValue(6)
             line.sigPositionChangeFinished.connect(self._on_line_moved)
             self._vb.addItem(band)
@@ -94,7 +95,7 @@ class CameraView(pg.GraphicsLayoutWidget):
         self._roi_item = pg.RectROI(
             (0, 0),
             (100, 100),
-            pen=pg.mkPen(0, 220, 255, width=2),
+            pen=pg.mkPen(colors.trace, width=2),
             snapSize=1.0,
             scaleSnap=True,
             translateSnap=True,

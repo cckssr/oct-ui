@@ -8,9 +8,9 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from oct_ui.core.processing import to_log
+from oct_ui.ui.plot_colors import plot_colors
 
 N_MARKERS = 3
-_MARKER_COLORS = ((0, 200, 255), (120, 255, 120), (255, 120, 220))
 
 
 class AScanPlot(QWidget):
@@ -24,13 +24,14 @@ class AScanPlot(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        colors = plot_colors()
         self._plot = pg.PlotWidget()
         self._plot.showGrid(x=True, y=True, alpha=0.3)
         self._legend = self._plot.addLegend(offset=(10, 10))
-        self._signal = self._plot.plot(pen=pg.mkPen(110, 150, 255, width=1))
-        self._envelope = self._plot.plot(pen=pg.mkPen(255, 170, 0, width=2))
+        self._signal = self._plot.plot(pen=pg.mkPen(colors.signal, width=1))
+        self._envelope = self._plot.plot(pen=pg.mkPen(colors.accent, width=2))
         self._peaks = pg.ScatterPlotItem(
-            symbol="t1", size=11, pen=pg.mkPen(None), brush=pg.mkBrush(255, 70, 70)
+            symbol="t1", size=11, pen=pg.mkPen(None), brush=pg.mkBrush(colors.peak)
         )
         self._plot.addItem(self._peaks)
         self._log = False
@@ -39,9 +40,9 @@ class AScanPlot(QWidget):
             line = pg.InfiniteLine(
                 angle=90,
                 movable=True,
-                pen=pg.mkPen(*_MARKER_COLORS[i], width=1.5),
+                pen=pg.mkPen(colors.marker(i), width=1.5),
                 label=f"M{i + 1}",
-                labelOpts={"position": 0.95 - 0.07 * i, "color": _MARKER_COLORS[i]},
+                labelOpts={"position": 0.95 - 0.07 * i, "color": colors.marker(i)},
             )
             line.setVisible(False)
             line.sigPositionChanged.connect(self.markers_changed)
