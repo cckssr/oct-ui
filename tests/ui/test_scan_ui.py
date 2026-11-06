@@ -117,10 +117,10 @@ def test_plan_summary_follows_the_inputs(qtbot, ready):
     assert "unterabgetastet" in ui.valueMessages.text()
     assert ui.buttonStart.isEnabled()
     # error blocks and says why
-    ui.spinEnd.setValue(11_990.0)
+    ui.spinEnd.setValue(ui.spinStart.value())
     assert not ui.buttonStart.isEnabled()
-    assert "Ende muss hinter dem Start" in ui.valueMessages.text()
-    assert "Ende muss hinter dem Start" in ui.buttonStart.toolTip()
+    assert "nicht dieselbe Position" in ui.valueMessages.text()
+    assert "nicht dieselbe Position" in ui.buttonStart.toolTip()
 
 
 def test_depth_mode_and_current_position(qtbot, ready):

@@ -201,6 +201,28 @@ class ScanSettings:
     source: ScanSource = ScanSource.DEFAULT
     region: Roi | None = None  # the marked ROI (sensor coordinates), used with source ROI
 
+    # ``start_um`` / ``end_um`` are the lower / upper bound of the scanned range; ``direction``
+    # says which end the sweep begins at. The panel works with the sweep (begin -> finish).
+    @property
+    def sweep_start_um(self) -> float:
+        """Position where the sweep begins (the upper bound for a backward scan)."""
+        return self.start_um if self.direction is ScanDirection.FORWARD else self.end_um
+
+    @property
+    def sweep_end_um(self) -> float:
+        """Position where the sweep finishes (the lower bound for a backward scan)."""
+        return self.end_um if self.direction is ScanDirection.FORWARD else self.start_um
+
+    @staticmethod
+    def bounds_for_sweep(
+        sweep_start_um: float, sweep_end_um: float
+    ) -> tuple[float, float, ScanDirection]:
+        """``(start_um, end_um, direction)`` of a sweep from ``sweep_start_um`` to
+        ``sweep_end_um``: it runs backward if the end lies below the start."""
+        if sweep_end_um < sweep_start_um:
+            return sweep_end_um, sweep_start_um, ScanDirection.BACKWARD
+        return sweep_start_um, sweep_end_um, ScanDirection.FORWARD
+
 
 @dataclass(frozen=True)
 class ScanPlan:

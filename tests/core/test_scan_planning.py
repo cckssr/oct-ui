@@ -131,7 +131,7 @@ def test_hw_trigger_step_quantised_warning():
 @pytest.mark.parametrize(
     ("overrides", "key"),
     [
-        ({"end_um": 11_000.0}, "err_end_before_start"),
+        ({"end_um": 11_900.0}, "err_empty_range"),
         ({"start_um": 2.0}, "err_out_of_travel"),
         ({"end_um": 25_000.0}, "err_out_of_travel"),
         ({"step_nm": 10.0}, "err_step_too_small"),
@@ -216,3 +216,11 @@ def test_full_image_source_scans_slowly_at_the_full_frame_rate():
 def test_default_source_ignores_a_marked_region():
     plan = plan_scan(_settings(region=Roi(0, 0, 100, 100)), LIMITS)
     assert plan.region is None and plan.camera_roi.height == 16
+
+
+def test_travel_of_the_connected_stage_sets_the_limit():
+    settings = _settings(start_um=30_000.0, end_um=30_020.0)
+    assert "err_out_of_travel" in plan_scan(settings, LIMITS).errors  # MTS25: 25 mm
+    assert "err_out_of_travel" not in plan_scan(settings, LIMITS, travel_max_um=50_000.0).errors
+    beyond = _settings(start_um=49_990.0, end_um=50_020.0)
+    assert "err_out_of_travel" in plan_scan(beyond, LIMITS, travel_max_um=50_000.0).errors

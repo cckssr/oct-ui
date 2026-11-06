@@ -295,14 +295,16 @@
       "comboMethod@tooltip": "Zuordnung der Bilder zur Stage-Position: Zeitstempel (Kamera- und Stage-Zeit), Hardware-Trigger (KDC101-Pulse lösen die Kamera aus) oder Nominal (wie die Original-Software)",
       "labelStart": "Start",
       "spinStart@suffix": " µm",
-      "spinStart@tooltip": "Untere Grenze des Scanbereichs (Stage-Position); bei Richtung rückwärts fährt der Scan von Ende nach Start",
+      "spinStart@tooltip": "Stage-Position, an der der Scan beginnt. Liegt das Ende unter dem Start, fährt der Scan rückwärts.",
       "buttonStartFromStage": "Aktuelle Position übernehmen",
       "buttonStartFromStage@tooltip": "Aktuelle Stage-Position als Start eintragen",
       "end_mode_items": {
         "end": "Ende",
         "depth": "Tiefe"
       },
-      "comboEndMode@tooltip": "Obere Grenze direkt angeben oder als Tiefe ab Start",
+      "comboEndMode@tooltip": "Ende als Stage-Position angeben oder als Tiefe ab Start (negative Tiefe: rückwärts)",
+      "spinEnd@tooltip": "Stage-Position, an der der Scan endet (oder die Tiefe ab Start)",
+      "valueDirection@tooltip": "Ergibt sich aus Start und Ende: liegt das Ende unter dem Start, fährt der Scan rückwärts",
       "spinEnd@suffix": " µm",
       "labelDirection": "Richtung",
       "direction_items": {
@@ -318,7 +320,7 @@
       "spinWavelength@suffix": " nm",
       "labelPrerun": "Vor-/Nachlauf",
       "spinPrerun@suffix": " µm",
-      "spinPrerun@tooltip": "Zusätzlicher Verfahrweg vor Start und nach Ende (Beschleunigung, Spiel)",
+      "spinPrerun@tooltip": "Zusätzlicher Verfahrweg vor dem Start und nach dem Ende in Scanrichtung (Beschleunigung, Spiel)",
       "labelEnvelope": "Envelope",
       "envelope_items": {
         "lsq": "Least-Squares",
@@ -643,8 +645,8 @@
     "auto_exposure_done": "Automatische Belichtung: {exposure:.2f} ms.",
     "auto_exposure_failed": "Automatische Belichtung nicht konvergiert (zuletzt {exposure:.2f} ms).",
     "data_dir_set": "Datenordner: {path}",
-    "err_end_before_start": "Das Ende muss hinter dem Start liegen.",
-    "err_out_of_travel": "Der Scan (inklusive Vor- und Nachlauf) liegt außerhalb des Verfahrwegs (0 bis 25 000 µm).",
+    "err_empty_range": "Start und Ende dürfen nicht dieselbe Position sein.",
+    "err_out_of_travel": "Der Scan (inklusive Vor- und Nachlauf) liegt außerhalb des Verfahrwegs der Stage.",
     "err_step_too_small": "Die Schrittweite ist kleiner als ein Encoder-Schritt (29,15 nm).",
     "err_exposure_too_short": "Die Belichtungszeit ist kürzer als das Minimum der Kamera.",
     "err_missing_pixel": "Kein Pixel gewählt: im Livebild ein Pixel anklicken.",

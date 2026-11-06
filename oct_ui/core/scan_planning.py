@@ -21,7 +21,7 @@ from oct_ui.core.models import (
 )
 
 TRAVEL_MIN_UM = 0.0
-TRAVEL_MAX_UM = 25_000.0
+TRAVEL_MAX_UM = 25_000.0  # default; the stage type (MTS25 / MTS50) sets the real value
 MAX_VELOCITY_UM_S = 2000.0
 MIN_VELOCITY_UM_S = 2.0  # below this the DC servo moves in visible steps
 LAMBDA_MIN_NM = 495.0  # FGL495 long-pass edge
@@ -36,8 +36,8 @@ STEP_QUANTISATION_WARN_REL = 0.05
 # Message keys in ScanPlan.errors / ScanPlan.warnings. The UI maps them to German texts
 # (config.json "messages").
 ERROR_KEYS = (
-    "err_end_before_start",  # end_um <= start_um
-    "err_out_of_travel",  # start - prerun or end + prerun outside 0..25000 um
+    "err_empty_range",  # start and end are the same position
+    "err_out_of_travel",  # start - prerun or end + prerun outside the stage travel
     "err_step_too_small",  # step below one encoder count
     "err_exposure_too_short",  # exposure below the camera minimum
     "err_missing_pixel",  # A-scan without a picked pixel
@@ -163,14 +163,16 @@ def count_frames(span_um: float, step_nm: float) -> int:
 def _trigger_for(settings: ScanSettings, step_counts: int, n_frames: int) -> TriggerSettings:
     forward = settings.direction is ScanDirection.FORWARD
     return TriggerSettings(
-        start_um=settings.start_um if forward else settings.end_um,
+        start_um=settings.sweep_start_um,
         step_counts=step_counts,
         num_pulses=n_frames,
         forward=forward,
     )
 
 
-def plan_scan(settings: ScanSettings, camera_limits: CameraLimits) -> ScanPlan:
+def plan_scan(
+    settings: ScanSettings, camera_limits: CameraLimits, travel_max_um: float = TRAVEL_MAX_UM
+) -> ScanPlan:
     """Derive ROI, velocity, frame rate and checks for ``settings``.
 
     ``n_frames`` counts the frames between ``start_um`` and ``end_um``; ``duration_s``
@@ -200,8 +202,8 @@ def plan_scan(settings: ScanSettings, camera_limits: CameraLimits) -> ScanPlan:
     span_um = settings.end_um - settings.start_um
     prerun_um = max(settings.prerun_um, 0.0)
     if span_um <= 0:
-        errors.append("err_end_before_start")
-    if settings.start_um - prerun_um < TRAVEL_MIN_UM or settings.end_um + prerun_um > TRAVEL_MAX_UM:
+        errors.append("err_empty_range")
+    if settings.start_um - prerun_um < TRAVEL_MIN_UM or settings.end_um + prerun_um > travel_max_um:
         errors.append("err_out_of_travel")
     if velocity_um_s > MAX_VELOCITY_UM_S:
         errors.append("err_velocity_too_high")

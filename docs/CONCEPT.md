@@ -127,7 +127,7 @@ Full-field TD-OCT: the camera sees the sample, the stage moves the sample (z). E
 | **B-scan**  | horizontal or vertical _strip_ (e.g. 1280×16) through a drawn line, or an ROI / the whole image | strip (ROI, whole image) averaged across its short axis → one line per frame                                                  | x–z image                         |
 | Volume (v2) | user ROI                                                                                        | full image                                                                                                                    | stack (z, y, x) + envelope volume |
 
-Scan parameters (per mode): start position, end position _or_ depth, direction, sampling step (nm, or encoder counts for HW trigger), exposure, correlation method. The app derives velocity and frame rate and shows **estimated frames, duration, data size and Nyquist/phase-step check** before starting:
+Scan parameters (per mode): start position, end position _or_ signed depth relative to the start (the sweep runs from start to end; an end below the start means a backward scan, so there is no separate direction setting), sampling step (nm, or encoder counts for HW trigger), exposure, correlation method. The app derives velocity and frame rate and shows **estimated frames, duration, data size and Nyquist/phase-step check** before starting:
 
 - sampling: step < λ_min/4 (≈ 124 nm for 495 nm) to sample all fringes
 - fringe frequency `f = 2v/λ0`; exposure ≪ 1/f, else the fringe contrast is washed out (sinc factor, manual §11.6, p. 290) → warning

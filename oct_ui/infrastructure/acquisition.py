@@ -417,8 +417,8 @@ class ScanEngine:
 
         forward = s.direction is ScanDirection.FORWARD
         prerun = max(s.prerun_um, 0.0)
-        z_from = s.start_um - prerun if forward else s.end_um + prerun
-        z_to = s.end_um + prerun if forward else s.start_um - prerun
+        z_from = s.sweep_start_um - prerun if forward else s.sweep_start_um + prerun
+        z_to = s.sweep_end_um + prerun if forward else s.sweep_end_um - prerun
         scan_settings = dataclasses.replace(
             state.camera_settings,
             exposure_ms=s.exposure_ms,

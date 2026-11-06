@@ -155,7 +155,7 @@ class AScanAnalysisView(QWidget):
             return self._peaks[0].position_um
         if key == "absolute" or m is None:
             return 0.0
-        return m.settings.start_um
+        return m.settings.sweep_start_um
 
     def _zero_label(self) -> str:
         key = self.ui.comboZero.currentData()

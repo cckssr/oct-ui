@@ -27,13 +27,15 @@ _COLORS = {"error": "#d03030", "warning": "#c08000", "info": ""}
 
 @dataclass(frozen=True)
 class ScanInputs:
-    """Everything the user can edit in the panel (``end_um`` already resolved from a depth)."""
+    """Everything the user can edit in the panel (``end_um`` already resolved from a depth).
+
+    ``start_um`` is where the sweep begins and ``end_um`` where it finishes; the sweep runs
+    backward if ``end_um < start_um`` (see ``ScanSettings.bounds_for_sweep``)."""
 
     mode: ScanMode
     method: CorrelationMethod
     start_um: float
     end_um: float
-    direction: ScanDirection
     step_nm: float
     exposure_ms: float
     wavelength_nm: float
@@ -74,7 +76,6 @@ class ScanPanel(QGroupBox):
             ui.comboMode,
             ui.comboMethod,
             ui.comboEndMode,
-            ui.comboDirection,
             ui.comboEnvelope,
             ui.comboSource,
         ):
@@ -97,6 +98,7 @@ class ScanPanel(QGroupBox):
         ui.buttonStartFromStage.clicked.connect(self.take_position_requested)
         ui.buttonTriggerTest.clicked.connect(self.trigger_test_requested)
         self._end_mode = "end"
+        self._travel = (0.0, 25_000.0)
         self.set_busy(False)
 
     # ---- configuration -------------------------------------------------------------------
@@ -108,6 +110,22 @@ class ScanPanel(QGroupBox):
             combo.addItem(text, key)
         combo.blockSignals(False)
 
+    def set_travel_range(self, min_um: float, max_um: float) -> None:
+        """Limits of the connected stage for the start and end position."""
+        self._travel = (min_um, max_um)
+        self.ui.spinStart.blockSignals(True)
+        self.ui.spinStart.setRange(min_um, max_um)
+        self.ui.spinStart.blockSignals(False)
+        self._update_end_range()
+
+    def _update_end_range(self) -> None:
+        """The end field holds a position, or a signed depth relative to the start."""
+        lo, hi = self._travel
+        limit = (-(hi - lo), hi - lo) if self._end_mode == "depth" else (lo, hi)
+        self.ui.spinEnd.blockSignals(True)
+        self.ui.spinEnd.setRange(*limit)
+        self.ui.spinEnd.blockSignals(False)
+
     def apply_config(self, config: AppConfig) -> None:
         self._config = config
         ui = self.ui
@@ -116,17 +134,13 @@ class ScanPanel(QGroupBox):
         self._fill(ui.comboMode, texts.get("mode_items", {}))
         self._fill(ui.comboMethod, texts.get("method_items", {}))
         self._fill(ui.comboEndMode, texts.get("end_mode_items", {}))
-        self._fill(ui.comboDirection, texts.get("direction_items", {}))
         self._fill(ui.comboEnvelope, texts.get("envelope_items", {}))
         self._fill(ui.comboSource, self._source_items())
         scan = config.section("scan")
         stage = config.section("stage")
         camera = config.section("camera")
         self._exposure_timer.setInterval(int(camera.get("edit_debounce_ms", _EXPOSURE_DEBOUNCE_MS)))
-        for spin in (ui.spinStart, ui.spinEnd):
-            spin.blockSignals(True)
-            spin.setRange(stage.get("min_um", 0.0), stage.get("max_um", 25_000.0))
-            spin.blockSignals(False)
+        self.set_travel_range(stage.get("min_um", 0.0), stage.get("max_um", 25_000.0))
         values = (
             (ui.spinStart, scan.get("default_start_um", 1000.0)),
             (ui.spinEnd, scan.get("default_end_um", 1020.0)),
@@ -140,6 +154,7 @@ class ScanPanel(QGroupBox):
             spin.setValue(value)
             spin.blockSignals(False)
         self._select(ui.comboEnvelope, scan.get("default_envelope", "lsq"))
+        self._update_direction()
         self.show_plan(None, [])
         self.reset_progress()
 
@@ -163,16 +178,26 @@ class ScanPanel(QGroupBox):
             combo.setCurrentIndex(index)
 
     # ---- inputs --------------------------------------------------------------------------
+    def _sweep(self) -> tuple[float, float]:
+        """Where the sweep begins and finishes (a depth is relative to the start, signed)."""
+        start, value = self.ui.spinStart.value(), self.ui.spinEnd.value()
+        return start, start + value if self._end_mode == "depth" else value
+
+    def _update_direction(self) -> None:
+        """Show the direction that follows from the start and end position."""
+        start, end = self._sweep()
+        direction = ScanDirection.BACKWARD if end < start else ScanDirection.FORWARD
+        texts = self._config.section("ui").get("scan_panel", {}) if self._config else {}
+        self.ui.valueDirection.setText(texts.get("direction_items", {}).get(direction.value, ""))
+
     def inputs(self) -> ScanInputs:
         ui = self.ui
-        start = ui.spinStart.value()
-        end = ui.spinEnd.value()
+        start, end = self._sweep()
         return ScanInputs(
             mode=ScanMode(ui.comboMode.currentData()),
             method=CorrelationMethod(ui.comboMethod.currentData()),
             start_um=start,
-            end_um=start + end if self._end_mode == "depth" else end,
-            direction=ScanDirection(ui.comboDirection.currentData()),
+            end_um=end,
             step_nm=ui.spinStep.value(),
             exposure_ms=ui.spinExposure.value(),
             wavelength_nm=ui.spinWavelength.value(),
@@ -190,7 +215,6 @@ class ScanPanel(QGroupBox):
             ui.comboMode,
             ui.comboMethod,
             ui.comboEndMode,
-            ui.comboDirection,
             ui.comboEnvelope,
             ui.comboSource,
             ui.spinStart,
@@ -208,7 +232,7 @@ class ScanPanel(QGroupBox):
         self._select(ui.comboMethod, i.method.value)
         self._select(ui.comboEndMode, "end")
         self._end_mode = "end"
-        self._select(ui.comboDirection, i.direction.value)
+        self._update_end_range()
         self._select(ui.comboEnvelope, i.envelope.value)
         ui.spinStart.setValue(i.start_um)
         ui.spinEnd.setValue(i.end_um)
@@ -221,7 +245,6 @@ class ScanPanel(QGroupBox):
             ui.comboMode,
             ui.comboMethod,
             ui.comboEndMode,
-            ui.comboDirection,
             ui.comboEnvelope,
             ui.comboSource,
             ui.spinStart,
@@ -234,6 +257,7 @@ class ScanPanel(QGroupBox):
         ):
             w.blockSignals(False)
         self.blockSignals(False)
+        self._update_direction()
         self.inputs_changed.emit()
 
     def set_start_um(self, value_um: float) -> None:
@@ -258,6 +282,7 @@ class ScanPanel(QGroupBox):
         spin.blockSignals(False)
 
     def _on_edited(self, *_args: object) -> None:
+        self._update_direction()
         self.inputs_changed.emit()
 
     def _on_end_mode_changed(self, _index: int) -> None:
@@ -269,8 +294,9 @@ class ScanPanel(QGroupBox):
         start, value = ui.spinStart.value(), ui.spinEnd.value()
         converted = value - start if new_mode == "depth" else start + value
         self._end_mode = new_mode
+        self._update_end_range()
         ui.spinEnd.blockSignals(True)
-        ui.spinEnd.setValue(max(converted, 0.0))
+        ui.spinEnd.setValue(converted)
         ui.spinEnd.blockSignals(False)
 
     # ---- display -------------------------------------------------------------------------
@@ -373,7 +399,6 @@ class ScanPanel(QGroupBox):
             ui.buttonStartFromStage,
             ui.comboEndMode,
             ui.spinEnd,
-            ui.comboDirection,
             ui.spinStep,
             ui.spinExposure,
             ui.spinWavelength,

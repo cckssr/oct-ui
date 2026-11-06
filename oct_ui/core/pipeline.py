@@ -143,7 +143,7 @@ def correlate(
             velocity_um_s=plan.velocity_um_s,
         )
     forward = s.direction is ScanDirection.FORWARD
-    start_um = s.start_um if forward else s.end_um
+    start_um = s.sweep_start_um
     sign = 1.0 if forward else -1.0
     step_um = plan.velocity_um_s / plan.frame_rate_fps
     t_cross = (

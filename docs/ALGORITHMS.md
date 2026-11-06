@@ -81,20 +81,20 @@ frame rate silently vary the step.
 
 **Checks.**
 
-| Key                            | Condition                                         | Why                                                        |
-| ------------------------------ | ------------------------------------------------- | ---------------------------------------------------------- |
-| `err_end_before_start`         | `end ≤ start`                                     | empty range                                                |
-| `err_out_of_travel`            | `start − prerun < 0` or `end + prerun > 25 000`   | pre-/post-run must fit into the 25 mm travel               |
-| `err_step_too_small`           | step < 1 encoder count                            | stage cannot resolve it                                    |
-| `err_exposure_too_short`       | below the camera minimum (0.03 ms)                | not settable                                               |
-| `err_missing_pixel` / `_strip` | A-scan without pixel, B-scan without strip        | ROI cannot be derived                                      |
-| `err_velocity_too_high`        | `v > 2000 µm/s`                                   | above the supported maximum (`MAX_VELOCITY_UM_S`)          |
-| `warn_undersampled`            | `step > 495 nm / 4`                               | Nyquist for the shortest wavelength (FGL495 edge)          |
-| `warn_contrast_loss`           | `sinc(2vT/λ0) < 0.8`                              | motion blur of the fringes, PHYSICS §5.3                   |
-| `warn_velocity_too_low`        | `v < 2 µm/s`                                      | DC servo moves in visible steps; matches [M §4.1.1, p. 42] |
-| `warn_large_data`              | raw frames > 4 GB                                 | disk/RAM                                                   |
-| `warn_phase_step_not_quarter`  | HW trigger: phase step ∉ 90° ± 20°                | the five-step method would be biased                       |
-| `warn_step_quantised`          | HW trigger: counts rounding changes step by > 5 % | the user gets another step than requested                  |
+| Key                            | Condition                                         | Why                                                               |
+| ------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------- |
+| `err_empty_range`              | `end = start`                                     | empty range (a lower end means a backward sweep)                  |
+| `err_out_of_travel`            | `start − prerun < 0` or `end + prerun > travel`   | pre-/post-run must fit into the travel (25 mm MTS25, 50 mm MTS50) |
+| `err_step_too_small`           | step < 1 encoder count                            | stage cannot resolve it                                           |
+| `err_exposure_too_short`       | below the camera minimum (0.03 ms)                | not settable                                                      |
+| `err_missing_pixel` / `_strip` | A-scan without pixel, B-scan without strip        | ROI cannot be derived                                             |
+| `err_velocity_too_high`        | `v > 2000 µm/s`                                   | above the supported maximum (`MAX_VELOCITY_UM_S`)                 |
+| `warn_undersampled`            | `step > 495 nm / 4`                               | Nyquist for the shortest wavelength (FGL495 edge)                 |
+| `warn_contrast_loss`           | `sinc(2vT/λ0) < 0.8`                              | motion blur of the fringes, PHYSICS §5.3                          |
+| `warn_velocity_too_low`        | `v < 2 µm/s`                                      | DC servo moves in visible steps; matches [M §4.1.1, p. 42]        |
+| `warn_large_data`              | raw frames > 4 GB                                 | disk/RAM                                                          |
+| `warn_phase_step_not_quarter`  | HW trigger: phase step ∉ 90° ± 20°                | the five-step method would be biased                              |
+| `warn_step_quantised`          | HW trigger: counts rounding changes step by > 5 % | the user gets another step than requested                         |
 
 **Example plans** (default camera limits, LED 600 nm, produced by `plan_scan`):
 

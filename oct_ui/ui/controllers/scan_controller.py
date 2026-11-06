@@ -168,9 +168,8 @@ class ScanController(QObject):
             ScanInputs(
                 mode=settings.mode,
                 method=settings.method,
-                start_um=settings.start_um,
-                end_um=settings.end_um,
-                direction=settings.direction,
+                start_um=settings.sweep_start_um,
+                end_um=settings.sweep_end_um,
                 step_nm=settings.step_nm,
                 exposure_ms=settings.exposure_ms,
                 wavelength_nm=settings.center_wavelength_nm,
@@ -187,15 +186,16 @@ class ScanController(QObject):
         """Scan settings from the panel plus the pixel / strip of the session state."""
         i = self._inputs()
         s, scan = self._session, self._cfg.section("scan")
+        start_um, end_um, direction = ScanSettings.bounds_for_sweep(i.start_um, i.end_um)
         return ScanSettings(
             mode=i.mode,
             method=i.method,
-            start_um=i.start_um,
-            end_um=i.end_um,
+            start_um=start_um,
+            end_um=end_um,
             step_nm=i.step_nm,
             exposure_ms=i.exposure_ms,
             center_wavelength_nm=i.wavelength_nm,
-            direction=i.direction,
+            direction=direction,
             prerun_um=i.prerun_um,
             pixel=s.pixel,
             a_scan_roi_size=scan.get("a_scan_roi_size", 16),
