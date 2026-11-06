@@ -351,6 +351,17 @@ class ScanEngine:
             if pos is not None and abs(pos - target_um) <= tolerance_um and not moving:
                 return
             if time.perf_counter() > deadline:
+                last = self._stage.last_status
+                _log.warning(
+                    "stage timeout after %.1f s: target %.1f um, last position %s, moving=%s, "
+                    "velocity %s, %s",
+                    timeout_s,
+                    target_um,
+                    f"{last.position_um:.1f} um" if last is not None else "unknown",
+                    last.is_moving if last is not None else "unknown",
+                    f"{last.velocity_um_s:.1f} um/s" if last is not None else "unknown",
+                    "position from the sample stream" if tick is not None else "polled status",
+                )
                 raise ScanError("scan_stage_timeout")
             time.sleep(0.01)
 
@@ -360,6 +371,13 @@ class ScanEngine:
         _result(self._stage.move_to(z_um))
         current = self._stage.last_status
         distance = abs(z_um - current.position_um) if current else 25_000.0
+        _log.debug(
+            "position to %.1f um at %.0f um/s (%.1f um away, stage reports %s)",
+            z_um,
+            velocity_um_s,
+            distance,
+            f"{current.velocity_um_s:.0f} um/s" if current else "no status",
+        )
         self._wait_stage_at(
             z_um, cancel, distance / max(velocity_um_s, 1.0) + self._cfg.timeout_margin_s
         )
@@ -799,6 +817,7 @@ class ScanEngine:
             _result(self._stage.set_velocity(velocity_um_s))
             _result(self._stage.move_to(z_to))
             span = max(abs(z_to - z_from), 1e-9)
+            tolerance = min(POSITION_TOLERANCE_UM, 0.25 * span)
 
             def tick() -> float | None:
                 samples.extend(self._stage.take_samples())
@@ -812,9 +831,13 @@ class ScanEngine:
                 cancel,
                 span / max(velocity_um_s, 1.0) * 1.5 + self._cfg.timeout_margin_s,
                 tick=tick,
-                tolerance_um=min(POSITION_TOLERANCE_UM, 0.25 * span),
+                tolerance_um=tolerance,
             )
             time.sleep(2.0 / plan.fps + 0.01)
+            # the sample stream says "arrived" up to a few ms before the controller reports the
+            # move as finished: wait for the polled status (the sampling loop keeps updating
+            # it) so the next velocity/move command never hits a stage that is still moving
+            self._wait_stage_at(z_to, cancel, self._cfg.timeout_margin_s, tolerance_um=tolerance)
         finally:
             self._camera.set_consumer(None)
             samples.extend(self._stage.stop_sampling())
