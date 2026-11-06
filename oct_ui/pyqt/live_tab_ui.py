@@ -34,7 +34,7 @@ class Ui_LiveTab(object):
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(4, 4, 4, 4)
         self.stripLayout = QHBoxLayout()
-        self.stripLayout.setSpacing(9)
+        self.stripLayout.setSpacing(8)
         self.stripLayout.setObjectName(u"stripLayout")
         self.stripLayout.setContentsMargins(0, 0, 0, 0)
         self.labelStrip = QLabel(LiveTab)

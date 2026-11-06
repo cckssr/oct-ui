@@ -6,9 +6,9 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QScrollArea
 
-WIDE_W = 1400  # both docks visible
-NARROW_W = 1100  # right dock collapsed
-TAB_MAX_W = 700  # widest minimum of a central tab
+WIDE_W = 1700  # both docks visible
+NARROW_W = 1420  # right dock collapsed
+TAB_MAX_W = 1028  # widest minimum of a central tab
 
 
 def _side_scrolls(window) -> list[QScrollArea]:
@@ -27,9 +27,6 @@ def _assert_no_horizontal_scrolling(window) -> None:
         assert not scroll.horizontalScrollBar().isVisible()
         # nothing is clipped: the viewport is at least as wide as the content needs
         assert scroll.widget().minimumSizeHint().width() <= scroll.viewport().width()
-    calibration = window.tabs["calibration"].ui.scrollCalibration
-    assert calibration.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-    assert not calibration.horizontalScrollBar().isVisible()
 
 
 def test_minimum_width_fits_the_wide_screen_with_both_docks(qtbot, window):

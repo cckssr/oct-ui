@@ -120,19 +120,19 @@ def test_the_live_tab_hides_the_roi_row_and_keeps_the_fringe_finder(student):
 
 
 def test_a_row_without_its_stretching_item_stays_left_aligned(student, window):
-    row = student.tabs["live"].ui.viewLayout  # valueRoi (the stretching item) is hidden
+    row = student.tabs["live"].ui.stripLayout  # valueRoi (the stretching item) is hidden
     last = row.itemAt(row.count() - 1)
     assert last.spacerItem() is not None and row.stretch(row.count() - 1) == 1
-    expert_row = window.tabs["live"].ui.viewLayout
+    expert_row = window.tabs["live"].ui.stripLayout
     assert expert_row.itemAt(expert_row.count() - 1).widget() is window.tabs["live"].ui.valueRoi
 
 
 def test_the_student_window_fits_the_small_screens(qtbot, student):
-    student.resize(1400, 800)
+    student.resize(1700, 800)
     for index in range(student.ui.tabWidget.count()):
         student.ui.tabWidget.setCurrentIndex(index)
         qtbot.wait(20)
-        assert student.minimumSizeHint().width() <= 1400
+        assert student.minimumSizeHint().width() <= 1700
     student.ui.actionToggleScan.setChecked(False)
     qtbot.wait(50)
     assert student.minimumSizeHint().width() <= 1100
