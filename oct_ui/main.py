@@ -20,7 +20,7 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     )
     parser.add_argument(
         "--window-mode",
-        choices=("fullscreen", "maximized", "normal"),
+        choices=("maximized", "fullscreen", "normal"),
         help="how the window starts (default: application.window_mode in config.json)",
     )
     return parser.parse_known_args(argv)

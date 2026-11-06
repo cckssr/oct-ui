@@ -3,7 +3,7 @@
     "name": "OCT-UI",
     "version": "0.1.0",
     "data_dir": "",
-    "window_mode": "fullscreen",
+    "window_mode": "maximized",
     "profile": "expert"
   },
   "debug": {

@@ -228,7 +228,7 @@ UI rules:
 - Colour/LED status per device; reconnect without restart.
 - Keyboard shortcuts for stage, exposure, scan and windows (Esc always stops the stage and aborts a running job); see `docs/SHORTCUTS.md`, configurable in `config.json`.
 - The exposure of the camera panel and of the scan panel is one value: editing either field drives the camera (debounced), and a burst of edits is sent as the latest value only.
-- The application starts in full screen (`application.window_mode`, F11 toggles it).
+- The application starts maximized (`application.window_mode`, F11 toggles full screen).
 
 ### 8.1 Profiles
 

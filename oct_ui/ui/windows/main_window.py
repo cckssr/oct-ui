@@ -33,7 +33,7 @@ from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 _log = get_logger("main_window")
 _MESSAGE_MS = 6000
-WINDOW_MODES = ("fullscreen", "maximized", "normal")
+WINDOW_MODES = ("maximized", "fullscreen", "normal")  # the first is the fallback
 
 # Tooltips get the key appended: widget / action name -> config entries of the ``shortcuts``
 # section (one hint per entry, joined with " / ") or, for ranges, the id of an overview row.

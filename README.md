@@ -114,8 +114,8 @@ The stage transport is chosen automatically; set `stage.backend` in `oct_ui/conf
 # equivalent: python main.py, or the installed command `oct-ui`
 ```
 
-The window starts in full screen (`F11` toggles it). Set `application.window_mode` in
-`oct_ui/config.json` to `maximized` or `normal`, or pass `--window-mode` once.
+The window starts maximized (`F11` toggles full screen). Set `application.window_mode` in
+`oct_ui/config.json` to `fullscreen` or `normal`, or pass `--window-mode` once.
 
 Logs go to `<user data directory>/oct-ui/logs` (rotating file) and the console;
 the level is set by `debug.level` in the configuration.
