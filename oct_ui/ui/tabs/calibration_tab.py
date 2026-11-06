@@ -14,7 +14,6 @@ from oct_ui.ui.context import AppContext
 from oct_ui.ui.controllers.scan_controller import CALIBRATING
 from oct_ui.ui.i18n import apply_strings
 from oct_ui.ui.tabs.registry import TabBase, TabRegistry
-from oct_ui.ui.widgets.vscroll import lock_vertical_scroll
 
 
 def _fmt_date(iso: str) -> str:
@@ -37,7 +36,6 @@ class CalibrationTab(TabBase):
         cfg, ctrl = context.config, context.calibration
         apply_strings(self, cfg.section("ui").get("calibration_tab", {}))
         ui = self.ui
-        lock_vertical_scroll(ui.scrollCalibration)
         ui.syncPlot.set_labels(
             cfg.text("calibration_tab.sync_plot_title"),
             cfg.text("calibration_tab.position_axis"),

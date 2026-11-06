@@ -72,25 +72,10 @@ class Ui_BScanTab(object):
         self.bottomLayout.setSpacing(4)
         self.bottomLayout.setObjectName(u"bottomLayout")
         self.bottomLayout.setContentsMargins(0, 0, 0, 0)
-        self.buttonExportPng = QPushButton(BScanTab)
-        self.buttonExportPng.setObjectName(u"buttonExportPng")
-
-        self.bottomLayout.addWidget(self.buttonExportPng, 0, 0, 1, 1)
-
-        self.buttonExportTiff = QPushButton(BScanTab)
-        self.buttonExportTiff.setObjectName(u"buttonExportTiff")
-
-        self.bottomLayout.addWidget(self.buttonExportTiff, 0, 1, 1, 1)
-
-        self.buttonExportOme = QPushButton(BScanTab)
-        self.buttonExportOme.setObjectName(u"buttonExportOme")
-
-        self.bottomLayout.addWidget(self.buttonExportOme, 1, 0, 1, 1)
-
         self.buttonOpenAnalysis = QPushButton(BScanTab)
         self.buttonOpenAnalysis.setObjectName(u"buttonOpenAnalysis")
 
-        self.bottomLayout.addWidget(self.buttonOpenAnalysis, 1, 1, 1, 1)
+        self.bottomLayout.addWidget(self.buttonOpenAnalysis, 0, 5, 1, 1)
 
         self.buttonExportRaw = QPushButton(BScanTab)
         self.buttonExportRaw.setObjectName(u"buttonExportRaw")
@@ -101,12 +86,25 @@ class Ui_BScanTab(object):
 
         self.bottomLayout.addItem(self.spacerBottom, 0, 3, 1, 1)
 
+        self.buttonExportOme = QPushButton(BScanTab)
+        self.buttonExportOme.setObjectName(u"buttonExportOme")
+
+        self.bottomLayout.addWidget(self.buttonExportOme, 0, 4, 1, 1)
+
+        self.buttonExportTiff = QPushButton(BScanTab)
+        self.buttonExportTiff.setObjectName(u"buttonExportTiff")
+
+        self.bottomLayout.addWidget(self.buttonExportTiff, 0, 1, 1, 1)
+
+        self.buttonExportPng = QPushButton(BScanTab)
+        self.buttonExportPng.setObjectName(u"buttonExportPng")
+
+        self.bottomLayout.addWidget(self.buttonExportPng, 0, 0, 1, 1)
+
 
         self.verticalLayout.addLayout(self.bottomLayout)
 
-        self.verticalLayout.setStretch(1, 1)
         self.verticalLayout.setStretch(2, 1)
-        self.verticalLayout.setStretch(3, 1)
 
         self.retranslateUi(BScanTab)
 
@@ -119,14 +117,14 @@ class Ui_BScanTab(object):
         self.buttonAutoLevels.setToolTip(QCoreApplication.translate("BScanTab", u"Helligkeitsbereich neu bestimmen (linear: 0 bis 99,5 %-Perzentil, logarithmisch: oberste 60 dB)", None))
 #endif // QT_CONFIG(tooltip)
         self.buttonAutoLevels.setText(QCoreApplication.translate("BScanTab", u"Auto-Skalierung", None))
-        self.buttonExportPng.setText(QCoreApplication.translate("BScanTab", u"PNG \u2026", None))
-        self.buttonExportTiff.setText(QCoreApplication.translate("BScanTab", u"TIFF \u2026", None))
-        self.buttonExportOme.setText(QCoreApplication.translate("BScanTab", u"OME-TIFF \u2026", None))
         self.buttonOpenAnalysis.setText(QCoreApplication.translate("BScanTab", u"In Auswertung \u00f6ffnen", None))
-        self.buttonExportRaw.setText(QCoreApplication.translate("BScanTab", u"Rohdaten (CSV) \u2026", None))
 #if QT_CONFIG(tooltip)
         self.buttonExportRaw.setToolTip(QCoreApplication.translate("BScanTab", u"Exportiert z und die aufgenommenen Grauwerte jeder Spalte (ohne Verarbeitung) der g\u00fcltigen Bilder", None))
 #endif // QT_CONFIG(tooltip)
+        self.buttonExportRaw.setText(QCoreApplication.translate("BScanTab", u"Rohdaten (CSV) \u2026", None))
+        self.buttonExportOme.setText(QCoreApplication.translate("BScanTab", u"OME-TIFF \u2026", None))
+        self.buttonExportTiff.setText(QCoreApplication.translate("BScanTab", u"TIFF \u2026", None))
+        self.buttonExportPng.setText(QCoreApplication.translate("BScanTab", u"PNG \u2026", None))
         pass
     # retranslateUi
 

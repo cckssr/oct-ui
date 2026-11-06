@@ -127,6 +127,9 @@ class Ui_AnalysisTab(object):
         self.sideLayout.setContentsMargins(2, 2, 2, 2)
         self.groupInfo = QGroupBox(self.contentSide)
         self.groupInfo.setObjectName(u"groupInfo")
+        font = QFont()
+        font.setPointSize(13)
+        self.groupInfo.setFont(font)
         self.groupInfo.setCheckable(True)
         self.groupInfo.setChecked(True)
         self.infoLayout = QVBoxLayout(self.groupInfo)
@@ -250,7 +253,7 @@ class Ui_AnalysisTab(object):
 
         self.retranslateUi(AnalysisTab)
 
-        self.stackedResult.setCurrentIndex(1)
+        self.stackedResult.setCurrentIndex(0)
         self.tabsSide.setCurrentIndex(0)
 
 

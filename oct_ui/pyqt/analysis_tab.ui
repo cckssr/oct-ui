@@ -78,7 +78,7 @@
      </property>
      <widget class="QStackedWidget" name="stackedResult">
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="pageEmpty">
        <layout class="QVBoxLayout" name="emptyLayout">
@@ -216,6 +216,11 @@
             </property>
             <item>
              <widget class="QGroupBox" name="groupInfo">
+              <property name="font">
+               <font>
+                <pointsize>13</pointsize>
+               </font>
+              </property>
               <property name="title">
                <string>Messung</string>
               </property>

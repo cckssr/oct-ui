@@ -28,13 +28,13 @@ class Ui_LiveTab(object):
     def setupUi(self, LiveTab):
         if not LiveTab.objectName():
             LiveTab.setObjectName(u"LiveTab")
-        LiveTab.resize(900, 700)
+        LiveTab.resize(1180, 564)
         self.verticalLayout = QVBoxLayout(LiveTab)
         self.verticalLayout.setSpacing(4)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(4, 4, 4, 4)
         self.stripLayout = QHBoxLayout()
-        self.stripLayout.setSpacing(8)
+        self.stripLayout.setSpacing(9)
         self.stripLayout.setObjectName(u"stripLayout")
         self.stripLayout.setContentsMargins(0, 0, 0, 0)
         self.labelStrip = QLabel(LiveTab)
@@ -66,59 +66,51 @@ class Ui_LiveTab(object):
 
         self.stripLayout.addWidget(self.spinStripWidth)
 
-        self.spacerStrip = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.stripLayout.addItem(self.spacerStrip)
-
-
-        self.verticalLayout.addLayout(self.stripLayout)
-
-        self.viewLayout = QHBoxLayout()
-        self.viewLayout.setSpacing(8)
-        self.viewLayout.setObjectName(u"viewLayout")
-        self.viewLayout.setContentsMargins(0, 0, 0, 0)
-        self.checkAutoLevels = QCheckBox(LiveTab)
-        self.checkAutoLevels.setObjectName(u"checkAutoLevels")
-
-        self.viewLayout.addWidget(self.checkAutoLevels)
-
         self.buttonClearPixel = QPushButton(LiveTab)
         self.buttonClearPixel.setObjectName(u"buttonClearPixel")
         self.buttonClearPixel.setEnabled(False)
 
-        self.viewLayout.addWidget(self.buttonClearPixel)
+        self.stripLayout.addWidget(self.buttonClearPixel)
+
+        self.line_2 = QFrame(LiveTab)
+        self.line_2.setObjectName(u"line_2")
+        self.line_2.setFrameShape(QFrame.Shape.VLine)
+        self.line_2.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.stripLayout.addWidget(self.line_2)
+
+        self.checkAutoLevels = QCheckBox(LiveTab)
+        self.checkAutoLevels.setObjectName(u"checkAutoLevels")
+
+        self.stripLayout.addWidget(self.checkAutoLevels)
 
         self.line = QFrame(LiveTab)
         self.line.setObjectName(u"line")
         self.line.setFrameShape(QFrame.Shape.VLine)
         self.line.setFrameShadow(QFrame.Shadow.Sunken)
 
-        self.viewLayout.addWidget(self.line)
-
-        self.spacerView = QSpacerItem(20, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
-
-        self.viewLayout.addItem(self.spacerView)
+        self.stripLayout.addWidget(self.line)
 
         self.labelRoi = QLabel(LiveTab)
         self.labelRoi.setObjectName(u"labelRoi")
 
-        self.viewLayout.addWidget(self.labelRoi)
+        self.stripLayout.addWidget(self.labelRoi)
 
         self.checkSelectRoi = QCheckBox(LiveTab)
         self.checkSelectRoi.setObjectName(u"checkSelectRoi")
 
-        self.viewLayout.addWidget(self.checkSelectRoi)
+        self.stripLayout.addWidget(self.checkSelectRoi)
 
         self.buttonRoiFull = QPushButton(LiveTab)
         self.buttonRoiFull.setObjectName(u"buttonRoiFull")
 
-        self.viewLayout.addWidget(self.buttonRoiFull)
+        self.stripLayout.addWidget(self.buttonRoiFull)
 
         self.buttonRoiClear = QPushButton(LiveTab)
         self.buttonRoiClear.setObjectName(u"buttonRoiClear")
         self.buttonRoiClear.setEnabled(False)
 
-        self.viewLayout.addWidget(self.buttonRoiClear)
+        self.stripLayout.addWidget(self.buttonRoiClear)
 
         self.valueRoi = QLabel(LiveTab)
         self.valueRoi.setObjectName(u"valueRoi")
@@ -128,16 +120,17 @@ class Ui_LiveTab(object):
         sizePolicy.setHeightForWidth(self.valueRoi.sizePolicy().hasHeightForWidth())
         self.valueRoi.setSizePolicy(sizePolicy)
 
-        self.viewLayout.addWidget(self.valueRoi)
+        self.stripLayout.addWidget(self.valueRoi)
 
-        self.viewLayout.setStretch(8, 1)
+        self.stripLayout.setStretch(13, 1)
 
-        self.verticalLayout.addLayout(self.viewLayout)
+        self.verticalLayout.addLayout(self.stripLayout)
 
         self.valuePicked = QLabel(LiveTab)
         self.valuePicked.setObjectName(u"valuePicked")
         sizePolicy.setHeightForWidth(self.valuePicked.sizePolicy().hasHeightForWidth())
         self.valuePicked.setSizePolicy(sizePolicy)
+        self.valuePicked.setMinimumSize(QSize(0, 19))
 
         self.verticalLayout.addWidget(self.valuePicked)
 
@@ -199,13 +192,6 @@ class Ui_LiveTab(object):
 
         self.fringeLayout.addLayout(self.searchLayout)
 
-        self.resultLayout = QHBoxLayout()
-        self.resultLayout.setSpacing(6)
-        self.resultLayout.setObjectName(u"resultLayout")
-        self.resultLayout.setContentsMargins(0, 0, 0, 0)
-
-        self.fringeLayout.addLayout(self.resultLayout)
-
         self.valueSearch = QLabel(self.groupFringe)
         self.valueSearch.setObjectName(u"valueSearch")
         self.valueSearch.setWordWrap(True)
@@ -250,13 +236,13 @@ class Ui_LiveTab(object):
 #endif // QT_CONFIG(tooltip)
         self.spinStripWidth.setSuffix(QCoreApplication.translate("LiveTab", u" px", None))
 #if QT_CONFIG(tooltip)
-        self.checkAutoLevels.setToolTip(QCoreApplication.translate("LiveTab", u"Helligkeitsbereich der Anzeige automatisch anpassen", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkAutoLevels.setText(QCoreApplication.translate("LiveTab", u"Auto-Skalierung", None))
-#if QT_CONFIG(tooltip)
         self.buttonClearPixel.setToolTip(QCoreApplication.translate("LiveTab", u"Gew\u00e4hltes Pixel entfernen: stoppt die Fringe-Verfolgung (ein A-Scan braucht dann wieder ein Pixel)", None))
 #endif // QT_CONFIG(tooltip)
         self.buttonClearPixel.setText(QCoreApplication.translate("LiveTab", u"Pixel l\u00f6schen", None))
+#if QT_CONFIG(tooltip)
+        self.checkAutoLevels.setToolTip(QCoreApplication.translate("LiveTab", u"Helligkeitsbereich der Anzeige automatisch anpassen", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkAutoLevels.setText(QCoreApplication.translate("LiveTab", u"Auto-Skalierung", None))
         self.labelRoi.setText(QCoreApplication.translate("LiveTab", u"ROI:", None))
 #if QT_CONFIG(tooltip)
         self.checkSelectRoi.setToolTip(QCoreApplication.translate("LiveTab", u"Rechteck f\u00fcr die ROI (Region of Interest) im Livebild einblenden; verschieben und an den Ecken aufziehen. Die ROI dient als Signalquelle f\u00fcr A-/B-Scans (Scan-Panel, \u201eSignalquelle\u201c) und kann mit \u201e\u00dcbernehmen\u201c im Kamera-Panel auf die Kamera angewendet werden", None))

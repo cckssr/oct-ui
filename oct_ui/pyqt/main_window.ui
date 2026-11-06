@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1400</width>
-    <height>900</height>
+    <width>1127</width>
+    <height>683</height>
    </rect>
   </property>
   <widget class="QWidget" name="centralwidget">
@@ -59,10 +59,10 @@
   </widget>
   <widget class="QDockWidget" name="dockControls">
    <property name="features">
-    <set>QDockWidget::DockWidgetMovable|QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetClosable</set>
+    <set>QDockWidget::DockWidgetFeature::DockWidgetClosable|QDockWidget::DockWidgetFeature::DockWidgetFloatable|QDockWidget::DockWidgetFeature::DockWidgetMovable</set>
    </property>
    <property name="allowedAreas">
-    <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
+    <set>Qt::DockWidgetArea::LeftDockWidgetArea|Qt::DockWidgetArea::RightDockWidgetArea</set>
    </property>
    <property name="windowTitle">
     <string>Steuerung</string>
@@ -86,13 +86,21 @@
      </property>
      <item>
       <widget class="QScrollArea" name="scrollControls">
+       <property name="frameShape">
+        <enum>QFrame::Shape::NoFrame</enum>
+       </property>
        <property name="widgetResizable">
         <bool>true</bool>
        </property>
-       <property name="frameShape">
-        <enum>QFrame::NoFrame</enum>
-       </property>
        <widget class="QWidget" name="contentControls">
+        <property name="geometry">
+         <rect>
+          <x>0</x>
+          <y>0</y>
+          <width>394</width>
+          <height>610</height>
+         </rect>
+        </property>
         <property name="minimumSize">
          <size>
           <width>340</width>
@@ -100,6 +108,9 @@
          </size>
         </property>
         <layout class="QVBoxLayout" name="controlsLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
          <property name="leftMargin">
           <number>4</number>
          </property>
@@ -111,9 +122,6 @@
          </property>
          <property name="bottomMargin">
           <number>4</number>
-         </property>
-         <property name="spacing">
-          <number>6</number>
          </property>
          <item>
           <widget class="DevicesPanel" name="devicesPanel"/>
@@ -127,7 +135,7 @@
          <item>
           <spacer name="spacerControls">
            <property name="orientation">
-            <enum>Qt::Vertical</enum>
+            <enum>Qt::Orientation::Vertical</enum>
            </property>
            <property name="sizeHint" stdset="0">
             <size>
@@ -146,10 +154,10 @@
   </widget>
   <widget class="QDockWidget" name="dockScan">
    <property name="features">
-    <set>QDockWidget::DockWidgetMovable|QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetClosable</set>
+    <set>QDockWidget::DockWidgetFeature::DockWidgetClosable|QDockWidget::DockWidgetFeature::DockWidgetFloatable|QDockWidget::DockWidgetFeature::DockWidgetMovable</set>
    </property>
    <property name="allowedAreas">
-    <set>Qt::LeftDockWidgetArea|Qt::RightDockWidgetArea</set>
+    <set>Qt::DockWidgetArea::LeftDockWidgetArea|Qt::DockWidgetArea::RightDockWidgetArea</set>
    </property>
    <property name="windowTitle">
     <string>Scan-Einrichtung</string>
@@ -173,13 +181,21 @@
      </property>
      <item>
       <widget class="QScrollArea" name="scrollScan">
+       <property name="frameShape">
+        <enum>QFrame::Shape::NoFrame</enum>
+       </property>
        <property name="widgetResizable">
         <bool>true</bool>
        </property>
-       <property name="frameShape">
-        <enum>QFrame::NoFrame</enum>
-       </property>
        <widget class="QWidget" name="contentScan">
+        <property name="geometry">
+         <rect>
+          <x>0</x>
+          <y>0</y>
+          <width>358</width>
+          <height>610</height>
+         </rect>
+        </property>
         <property name="minimumSize">
          <size>
           <width>330</width>
@@ -187,6 +203,9 @@
          </size>
         </property>
         <layout class="QVBoxLayout" name="scanLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
          <property name="leftMargin">
           <number>4</number>
          </property>
@@ -199,16 +218,13 @@
          <property name="bottomMargin">
           <number>4</number>
          </property>
-         <property name="spacing">
-          <number>6</number>
-         </property>
          <item>
           <widget class="ScanPanel" name="scanPanel"/>
          </item>
          <item>
           <spacer name="spacerScan">
            <property name="orientation">
-            <enum>Qt::Vertical</enum>
+            <enum>Qt::Orientation::Vertical</enum>
            </property>
            <property name="sizeHint" stdset="0">
             <size>
@@ -356,21 +372,25 @@
    <class>DevicesPanel</class>
    <extends>QGroupBox</extends>
    <header>oct_ui.ui.widgets.devices_panel</header>
+   <container>1</container>
   </customwidget>
   <customwidget>
    <class>CameraPanel</class>
    <extends>QGroupBox</extends>
    <header>oct_ui.ui.widgets.camera_panel</header>
+   <container>1</container>
   </customwidget>
   <customwidget>
    <class>StagePanel</class>
    <extends>QGroupBox</extends>
    <header>oct_ui.ui.widgets.stage_panel</header>
+   <container>1</container>
   </customwidget>
   <customwidget>
    <class>ScanPanel</class>
    <extends>QGroupBox</extends>
    <header>oct_ui.ui.widgets.scan_panel</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <resources/>
