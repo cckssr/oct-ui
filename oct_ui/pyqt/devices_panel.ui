@@ -28,19 +28,39 @@
     </widget>
    </item>
    <item row="0" column="2">
+    <widget class="QPushButton" name="buttonCameraConnect">
+     <property name="text">
+      <string>Verbinden</string>
+     </property>
+     <property name="toolTip">
+      <string>Kamera verbinden oder trennen</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="1" colspan="2">
     <widget class="QLabel" name="valueCameraState"/>
    </item>
-   <item row="1" column="0">
+   <item row="2" column="0">
     <widget class="StatusLed" name="ledStage"/>
    </item>
-   <item row="1" column="1">
+   <item row="2" column="1">
     <widget class="QLabel" name="labelStage">
      <property name="text">
       <string>Stage</string>
      </property>
     </widget>
    </item>
-   <item row="1" column="2">
+   <item row="2" column="2">
+    <widget class="QPushButton" name="buttonStageConnect">
+     <property name="text">
+      <string>Verbinden</string>
+     </property>
+     <property name="toolTip">
+      <string>Stage verbinden oder trennen</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1" colspan="2">
     <widget class="QLabel" name="valueStageState"/>
    </item>
   </layout>

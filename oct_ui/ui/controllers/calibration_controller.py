@@ -66,7 +66,7 @@ class CalibrationController(QObject):
         )
 
     def _check(self, settings: ScanSettings) -> bool:
-        plan = plan_scan(settings, self._scan.camera_limits())
+        plan = plan_scan(settings, self._scan.camera_limits(), self._scan.travel_max_um())
         if plan.errors:
             self._session.message.emit("warning", self._cfg.message(plan.errors[0]))
             return False

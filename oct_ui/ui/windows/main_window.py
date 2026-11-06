@@ -19,7 +19,7 @@ from oct_ui.ui.controllers.calibration_controller import CalibrationController
 from oct_ui.ui.controllers.camera_controller import CameraController
 from oct_ui.ui.controllers.connection_controller import ConnectionController, DeviceFactory
 from oct_ui.ui.controllers.live_controller import LiveController
-from oct_ui.ui.controllers.scan_controller import ScanController
+from oct_ui.ui.controllers.scan_controller import IDLE, ScanController
 from oct_ui.ui.controllers.shortcut_controller import ShortcutController
 from oct_ui.ui.controllers.stage_controller import StageController
 from oct_ui.ui.i18n import apply_strings
@@ -110,6 +110,11 @@ class MainWindow(QMainWindow):
         stage.bind_panel(self.ui.stagePanel)
         scan.bind_panel(self.ui.scanPanel)
         connection.device_state_changed.connect(self.ui.devicesPanel.set_device_state)
+        self.ui.devicesPanel.connect_requested.connect(connection.connect_device)
+        self.ui.devicesPanel.disconnect_requested.connect(connection.disconnect_device)
+        scan.state_changed.connect(lambda state: self.ui.devicesPanel.set_locked(state != IDLE))
+        stage.travel_changed.connect(self.ui.stagePanel.set_travel_range)
+        stage.travel_changed.connect(self.ui.scanPanel.set_travel_range)
         connection.state_changed.connect(self._on_connection_state)
         connection.message.connect(self._show_message)
         stage.message.connect(self._show_message)
@@ -364,10 +369,10 @@ class MainWindow(QMainWindow):
         self.context.connection.connect_devices(self.ui.actionSimulation.isChecked())
 
     def _on_connection_state(self, state: str) -> None:
-        connected = state in ("connecting", "connected")
-        self.ui.actionConnect.setEnabled(not connected)
-        self.ui.actionDisconnect.setEnabled(state in ("connected", "error"))
-        self.ui.actionSimulation.setEnabled(not connected)
+        states = self.context.connection.device_states.values()
+        self.ui.actionConnect.setEnabled(any(s in ("disconnected", "error") for s in states))
+        self.ui.actionDisconnect.setEnabled(any(s in ("connected", "error") for s in states))
+        self.ui.actionSimulation.setEnabled(state not in ("connecting", "connected"))
 
     def _show_message(self, level: str, text: str) -> None:
         self.statusBar().showMessage(text, _MESSAGE_MS)

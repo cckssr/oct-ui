@@ -83,6 +83,7 @@ class ScanController(QObject):
         session.strip_changed.connect(self._update_plan)
         session.roi_selected.connect(self._update_plan)
         stage.status_updated.connect(self._on_stage_status)
+        stage.travel_changed.connect(self._update_plan)
         stage.attached_changed.connect(self._on_attached_changed)
         camera.attached_changed.connect(self._on_attached_changed)
         stage.stop_requested.connect(self._on_stage_stop)
@@ -263,11 +264,16 @@ class ScanController(QObject):
             return cfg.message(plan.errors[0])
         return None
 
+    def travel_max_um(self) -> float:
+        """End of the travel of the connected stage (the configured one if none is)."""
+        status = self._stage.status
+        return status.max_um if status is not None else self._cfg.get("stage.max_um", 25_000.0)
+
     def _update_plan(self, *_args: object) -> None:
         panel = self._panel
         if panel is None:
             return
-        plan = plan_scan(self.settings(), self.camera_limits())
+        plan = plan_scan(self.settings(), self.camera_limits(), self.travel_max_um())
         self._plan = plan
         self._blocker = self._compute_blocker(plan)
         messages = [("error", self._cfg.message(k)) for k in plan.errors]
@@ -303,13 +309,15 @@ class ScanController(QObject):
         devices: dict[str, str] = {}
         ds = self._connection.devices
         if ds is not None:
-            info = ds.camera.info
-            devices = {
-                "camera_model": info.model,
-                "camera_serial": info.serial,
-                "stage_serial": str(getattr(ds.stage, "serial", "") or ""),
-                "simulated": str(ds.simulated),
-            }
+            devices = {"simulated": str(ds.simulated)}
+            if ds.camera.is_open:
+                info = ds.camera.info
+                devices |= {"camera_model": info.model, "camera_serial": info.serial}
+            if ds.stage.is_open:
+                devices |= {
+                    "stage_serial": str(getattr(ds.stage, "serial", "") or ""),
+                    "stage_model": str(ds.stage.model or ""),
+                }
         return EngineConfig(
             positioning_velocity_um_s=min(
                 scan.get("positioning_velocity_um_s", 2000.0),

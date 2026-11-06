@@ -26,6 +26,7 @@
   },
   "stage": {
     "backend": "auto",
+    "model": "auto",
     "min_um": 0.0,
     "max_um": 25000.0,
     "default_velocity_um_s": 1000.0,
@@ -156,7 +157,13 @@
     "devices_panel": {
       "self": "Geräte",
       "labelCamera": "Kamera",
-      "labelStage": "Stage"
+      "labelStage": "Stage",
+      "buttonCameraConnect": "Verbinden",
+      "buttonCameraConnect@tooltip": "Kamera verbinden oder trennen",
+      "buttonStageConnect": "Verbinden",
+      "buttonStageConnect@tooltip": "Stage verbinden oder trennen",
+      "text_connect": "Verbinden",
+      "text_disconnect": "Trennen"
     },
     "camera_panel": {
       "self": "Kamera",

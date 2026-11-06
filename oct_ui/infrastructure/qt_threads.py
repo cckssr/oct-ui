@@ -460,19 +460,25 @@ class StageWorker(_WorkerThread):
 
 @dataclass
 class ConnectResult:
+    """``attempted`` names the devices the worker tried to open (``"camera"``, ``"stage"``)."""
+
+    attempted: tuple[str, ...] = ()
     camera_error: str | None = None
     stage_error: str | None = None
 
 
 class ConnectWorker(_WorkerThread):
-    """Opens camera and stage (possibly slow USB/FTDI access) off the GUI thread.
+    """Opens camera and/or stage (possibly slow USB/FTDI access) off the GUI thread.
 
-    Signals: finished_connecting(ConnectResult) with one error text per failed device.
+    A device passed as None is skipped. Signals: finished_connecting(ConnectResult) with one
+    error text per failed device.
     """
 
     finished_connecting = Signal(object)
 
-    def __init__(self, camera: CameraDevice, stage: StageDevice, parent: Any = None) -> None:
+    def __init__(
+        self, camera: CameraDevice | None, stage: StageDevice | None, parent: Any = None
+    ) -> None:
         super().__init__(parent)
         self._camera = camera
         self._stage = stage
@@ -480,6 +486,9 @@ class ConnectWorker(_WorkerThread):
     def run(self) -> None:
         result = ConnectResult()
         for name, device in (("camera", self._camera), ("stage", self._stage)):
+            if device is None:
+                continue
+            result.attempted += (name,)
             try:
                 device.open()
             except Exception as exc:

@@ -74,6 +74,11 @@ class StageDevice(Protocol):
     """Linear stage adapter, positions in micrometres. Thread-safe."""
 
     @property
+    def model(self) -> str | None:
+        """Product name of the connected stage (known after ``open``), None if unknown."""
+        ...
+
+    @property
     def is_open(self) -> bool: ...
 
     def open(self) -> None: ...

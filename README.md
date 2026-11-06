@@ -13,7 +13,7 @@ timing data are stored, so a measurement can be re-evaluated later with another 
 - **ROI and signal source:** mark a rectangle (ROI) or the whole image in the live view and use it as the source of an A-scan (mean) or B-scan (lateral line), or keep the picked pixel / strip.
 - **Live view** with exposure, gain and ROI control, saturation indicator, pixel picker,
   line profile, B-scan strip, fringe-contrast tracker and an **automatic white-light fringe search**.
-- **Stage control** (MTS25-Z8 on a KDC101): homing, go-to, jog steps, continuous move while a key is
+- **Stage control** (MTS25/M-Z8 or MTS50/M-Z8 on a KDC101, detected on connect): homing, go-to, jog steps, continuous move while a key is
   held, immediate stop, named marks; fast positioning moves independent of the scan velocity.
 - **A-scan and B-scan** acquisition with three position-correlation methods
   (timestamp, hardware trigger, nominal), pre-run/post-run, plan check before the start
@@ -37,12 +37,12 @@ Not yet implemented: volume scans (C-scan) and the spectral-domain / swept-sourc
 
 ## Hardware
 
-| Part       | Model                                                   |
-| ---------- | ------------------------------------------------------- |
-| Camera     | Thorlabs Kiralux **CS135MU**, 1280×1024, 10 bit, USB 3  |
-| Stage      | **MTS25-Z8**, 25 mm travel, 34 304 counts/mm (29.15 nm) |
-| Controller | **KDC101** K-Cube (DC servo, TRIG ports)                |
-| Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 633 nm  |
+| Part       | Model                                                                     |
+| ---------- | ------------------------------------------------------------------------- |
+| Camera     | Thorlabs Kiralux **CS135MU**, 1280×1024, 10 bit, USB 3                    |
+| Stage      | **MTS25-Z8** (25 mm) or **MTS50-Z8** (50 mm), 34 304 counts/mm (29.15 nm) |
+| Controller | **KDC101** K-Cube (DC servo, TRIG ports)                                  |
+| Source     | MWHL4 LED + FGL495 (+ filters), alignment laser 633 nm                    |
 
 The camera runs on the own pure-Python driver `tsi_camera` or, on Windows, on the official Thorlabs
 Python SDK (`thorlabs_tsi_sdk`, the DLLs of ThorCam), the stage on `pylablib-lightweight`.
@@ -97,6 +97,10 @@ installed, otherwise `tsi_camera`. Force one with `thorlabs_sdk` or `tsi_camera`
 found, set `camera.sdk_dll_dir` to the directory that contains `thorlabs_tsi_camera_sdk.dll`. Close
 ThorCam before connecting (a camera can be open in one program only). The camera timestamps of the two
 backends may differ by a constant: repeat the sync-offset calibration after changing the backend.
+
+Each device has its own connect / disconnect button in the devices panel. The stage type is read
+from the KDC101; if the controller does not store it, set `stage.model` in `oct_ui/config.json` to
+`MTS25-Z8` or `MTS50-Z8`.
 
 The stage transport is chosen automatically; set `stage.backend` in `oct_ui/config.json` to
 `pyftdi` or `ft232` to force one. Details: [docs/CONCEPT.md](docs/CONCEPT.md), section 9, and

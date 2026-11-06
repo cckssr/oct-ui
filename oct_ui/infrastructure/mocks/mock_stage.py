@@ -24,6 +24,10 @@ class MockStage:
         return "SIM-KDC101"
 
     @property
+    def model(self) -> str | None:
+        return "MTS25/M-Z8"
+
+    @property
     def is_open(self) -> bool:
         return self._open
 

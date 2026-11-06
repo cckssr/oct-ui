@@ -111,6 +111,7 @@ def create_devices(config: AppConfig, simulate: bool) -> DeviceSet:
             max_um=config.get("stage.max_um", 25_000.0),
             default_velocity_um_s=config.get("stage.default_velocity_um_s", 1000.0),
             backend=config.get("stage.backend", "auto"),
+            model=config.get("stage.model", "auto"),
         ),
         False,
     )

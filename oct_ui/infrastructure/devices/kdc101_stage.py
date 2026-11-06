@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 import time
+from dataclasses import dataclass
 from typing import Any
 
 from oct_ui.core.models import StageSample, StageStatus, TriggerSettings
@@ -20,6 +21,21 @@ _M_TO_UM = 1e6
 _STAGE_SCALE = "MTS25-Z8"
 _LIMIT_MARGIN_UM = 1.0
 _CALL_ATTEMPTS = 3  # tries per motor call when unsolicited controller messages get in the way
+
+
+@dataclass(frozen=True)
+class StageModel:
+    """A stage type the KDC101 can drive with the same encoder scale (34 304 counts/mm)."""
+
+    label: str  # product name shown to the user
+    travel_um: float
+
+
+# Keyed by the stage name pylablib reports for the stage ID stored in the controller.
+STAGE_MODELS: dict[str, StageModel] = {
+    "MTS25-Z8": StageModel("MTS25/M-Z8", 25_000.0),
+    "MTS50-Z8": StageModel("MTS50/M-Z8", 50_000.0),
+}
 
 
 def _import_thorlabs() -> Any:
@@ -40,11 +56,19 @@ class Kdc101Stage:
         max_um: float = 25_000.0,
         default_velocity_um_s: float = 1000.0,
         backend: str = "auto",
+        model: str | None = None,
     ) -> None:
+        """``model``: key of :data:`STAGE_MODELS` that replaces the detection from the stage ID
+        stored in the controller (for controllers that do not know their stage); ``min_um`` /
+        ``max_um`` apply as long as the model is unknown."""
         self._serial = serial
         self._backend = backend
+        self._model_override = model if model in STAGE_MODELS else None
+        if model not in (None, "auto") and self._model_override is None:
+            _log.warning("unknown stage model %r, detecting it from the controller", model)
+        self._model: StageModel | None = None
         self._min_um = min_um
-        self._max_um = max_um
+        self._max_um = self._default_max_um = max_um
         self._default_velocity_um_s = default_velocity_um_s
         self._motor: Any = None
         self._velocity_um_s: float | None = None  # cached: saves one USB round trip per poll
@@ -56,8 +80,32 @@ class Kdc101Stage:
         return self._serial
 
     @property
+    def model(self) -> str | None:
+        """Product name of the connected stage (e.g. ``"MTS50/M-Z8"``), None if not recognised."""
+        return None if self._model is None else self._model.label
+
+    @property
     def is_open(self) -> bool:
         return self._motor is not None
+
+    def _detect_model(self, motor: Any) -> StageModel | None:
+        """Stage type from the override or from the stage ID the controller stores (set by
+        Kinesis). Uses pylablib's autodetection, which has no public accessor."""
+        name = self._model_override
+        if name is None:
+            try:
+                name = motor._autodetect_stage()
+            except Exception as exc:
+                _log.warning("cannot read the stage type from the KDC101: %s", exc)
+                return None
+        model = STAGE_MODELS.get(name or "")
+        if model is None:
+            _log.warning(
+                "stage type %r not recognised: using the configured travel; "
+                "set stage.model in config.json to choose it",
+                name,
+            )
+        return model
 
     def open(self) -> None:
         thorlabs = _import_thorlabs()
@@ -71,6 +119,8 @@ class Kdc101Stage:
             conn = kinesis_link.connection_for(port, self._backend)
             motor = thorlabs.KinesisMotor(conn, scale=_STAGE_SCALE)
             motor.flush_comm()
+            self._model = self._detect_model(motor)
+            self._max_um = self._default_max_um if self._model is None else self._model.travel_um
             self._motor = motor
             self._serial = serial = port.serial
             self.set_velocity(self._default_velocity_um_s)
@@ -79,7 +129,9 @@ class Kdc101Stage:
         except Exception as exc:
             self._motor = None
             raise DeviceError(f"cannot open KDC101: {exc}") from exc
-        _log.info("KDC101 opened (%s)", serial)
+        _log.info(
+            "KDC101 opened (%s, stage %s, travel to %.0f um)", serial, self.model, self._max_um
+        )
 
     def close(self) -> None:
         with self._lock:

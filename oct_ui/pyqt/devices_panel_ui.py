@@ -16,7 +16,7 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QGridLayout, QGroupBox, QLabel,
-    QSizePolicy, QWidget)
+    QPushButton, QSizePolicy, QWidget)
 
 from oct_ui.ui.widgets.status_led import StatusLed
 
@@ -38,25 +38,35 @@ class Ui_DevicesPanel(object):
 
         self.gridLayout.addWidget(self.labelCamera, 0, 1, 1, 1)
 
+        self.buttonCameraConnect = QPushButton(DevicesPanel)
+        self.buttonCameraConnect.setObjectName(u"buttonCameraConnect")
+
+        self.gridLayout.addWidget(self.buttonCameraConnect, 0, 2, 1, 1)
+
         self.valueCameraState = QLabel(DevicesPanel)
         self.valueCameraState.setObjectName(u"valueCameraState")
 
-        self.gridLayout.addWidget(self.valueCameraState, 0, 2, 1, 1)
+        self.gridLayout.addWidget(self.valueCameraState, 1, 1, 1, 2)
 
         self.ledStage = StatusLed(DevicesPanel)
         self.ledStage.setObjectName(u"ledStage")
 
-        self.gridLayout.addWidget(self.ledStage, 1, 0, 1, 1)
+        self.gridLayout.addWidget(self.ledStage, 2, 0, 1, 1)
 
         self.labelStage = QLabel(DevicesPanel)
         self.labelStage.setObjectName(u"labelStage")
 
-        self.gridLayout.addWidget(self.labelStage, 1, 1, 1, 1)
+        self.gridLayout.addWidget(self.labelStage, 2, 1, 1, 1)
+
+        self.buttonStageConnect = QPushButton(DevicesPanel)
+        self.buttonStageConnect.setObjectName(u"buttonStageConnect")
+
+        self.gridLayout.addWidget(self.buttonStageConnect, 2, 2, 1, 1)
 
         self.valueStageState = QLabel(DevicesPanel)
         self.valueStageState.setObjectName(u"valueStageState")
 
-        self.gridLayout.addWidget(self.valueStageState, 1, 2, 1, 1)
+        self.gridLayout.addWidget(self.valueStageState, 3, 1, 1, 2)
 
 
         self.retranslateUi(DevicesPanel)
@@ -67,6 +77,14 @@ class Ui_DevicesPanel(object):
     def retranslateUi(self, DevicesPanel):
         DevicesPanel.setTitle(QCoreApplication.translate("DevicesPanel", u"Ger\u00e4te", None))
         self.labelCamera.setText(QCoreApplication.translate("DevicesPanel", u"Kamera", None))
+        self.buttonCameraConnect.setText(QCoreApplication.translate("DevicesPanel", u"Verbinden", None))
+#if QT_CONFIG(tooltip)
+        self.buttonCameraConnect.setToolTip(QCoreApplication.translate("DevicesPanel", u"Kamera verbinden oder trennen", None))
+#endif // QT_CONFIG(tooltip)
         self.labelStage.setText(QCoreApplication.translate("DevicesPanel", u"Stage", None))
+        self.buttonStageConnect.setText(QCoreApplication.translate("DevicesPanel", u"Verbinden", None))
+#if QT_CONFIG(tooltip)
+        self.buttonStageConnect.setToolTip(QCoreApplication.translate("DevicesPanel", u"Stage verbinden oder trennen", None))
+#endif // QT_CONFIG(tooltip)
     # retranslateUi
 

@@ -65,6 +65,12 @@ class StagePanel(QGroupBox):
         self._locked = False
         self.set_active(False)
 
+    def set_travel_range(self, min_um: float, max_um: float) -> None:
+        """Limits of the connected stage for the target position."""
+        self.ui.spinTarget.blockSignals(True)
+        self.ui.spinTarget.setRange(min_um, max_um)
+        self.ui.spinTarget.blockSignals(False)
+
     def apply_config(self, config: AppConfig) -> None:
         self._config = config
         apply_strings(self, config.section("ui").get("stage_panel", {}))

@@ -98,7 +98,7 @@ worker calls, and holds the policy for its device.
 
 | Controller              | Owns / bridges                                | Policy                                                                                     |
 | ----------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `ConnectionController`  | `ConnectWorker`, camera and stage controllers | states `disconnected / connecting / connected / error`; simulation switch; LED states      |
+| `ConnectionController`  | `ConnectWorker`, camera and stage controllers | per-device states `disconnected / connecting / connected / error`; simulation switch; LEDs |
 | `CameraController`      | `CameraWorker` ↔ camera panel                 | exposure/gain/ROI, debounce, auto exposure, locked during scans                            |
 | `StageController`       | `StageWorker` ↔ stage panel                   | home before moving; fast go-to vs. scan velocity; stop; marks                              |
 | `LiveController`        | fringe tracker, fringe search                 | monitor callback on the camera thread; coalesced GUI updates                               |
@@ -232,8 +232,12 @@ same object from a file and can re-evaluate it with other methods.
 
 ## 9. Resilience and diagnostics
 
-- **Connection state machine** in `ConnectionController` (one owner); a device that fails at
-  runtime leaves the other usable; reconnect without restart; `StatusLed` indicators per device.
+- **Connection state machine** in `ConnectionController` (one owner); each device has its own
+  state, LED and connect / disconnect button in the devices panel; a device that fails at runtime
+  leaves the other usable; reconnect without restart. The stage adapter reads the stage type
+  (MTS25/M-Z8 or MTS50/M-Z8) from the KDC101, shows it next to "Verbunden" and sets the travel
+  (25 / 50 mm), which the position inputs and the scan plan follow; `stage.model` in config.json
+  overrides the detection.
 - **Unsolicited controller messages** and transient poll errors are absorbed in the stage adapter
   and worker (ALGORITHMS.md §8).
 - **Crash-safe data.** HDF5 appended and flushed during a scan; aborted scans are readable; the

@@ -22,6 +22,7 @@ _TARGET_GRACE_S = 0.5  # a "not moving" status this soon after a move command ma
 class StageController(QObject):
     status_updated = Signal(object)  # StageStatus
     attached_changed = Signal(bool)
+    travel_changed = Signal(float, float)  # min_um, max_um of the connected stage
     message = Signal(str, str)  # level ("info" | "warning" | "error"), text
     failed = Signal(str)  # worker died (connection lost)
     stop_requested = Signal()  # the user pressed Stop (a running scan listens and aborts)
@@ -32,6 +33,7 @@ class StageController(QObject):
         self._session = session
         self._worker: StageWorker | None = None
         self._status: StageStatus | None = None
+        self._travel: tuple[float, float] | None = None
         self._panel: StagePanel | None = None
         self._locked = False
         # Last commanded target while a move is under way: rapid relative steps (key repeat)
@@ -97,6 +99,7 @@ class StageController(QObject):
     def detach(self) -> None:
         worker, self._worker = self._worker, None
         self._status = None
+        self._travel = None
         if worker is not None:
             worker.abort()
             worker.wait(5000)
@@ -217,6 +220,9 @@ class StageController(QObject):
         if self._velocity_pending:
             status = dataclasses.replace(status, velocity_um_s=user)
         self._status = status
+        if self._travel != (status.min_um, status.max_um):  # another stage type was connected
+            self._travel = (status.min_um, status.max_um)
+            self.travel_changed.emit(*self._travel)
         self.status_updated.emit(status)
 
     def _on_command_failed(self, text: str) -> None:
