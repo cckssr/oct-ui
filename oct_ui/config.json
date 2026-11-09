@@ -672,6 +672,7 @@
     "scan_no_hw_trigger": "Die Kamera unterstützt keinen Hardware-Trigger.",
     "scan_stage_timeout": "Die Stage hat die Zielposition nicht rechtzeitig erreicht.",
     "scan_device_timeout": "Zeitüberschreitung bei der Kommunikation mit Kamera oder Stage.",
+    "scan_roi_mismatch": "Die Kamera hat den Bildausschnitt anders gesetzt als geplant ({detail}); Scan abgebrochen.",
     "scan_no_frames": "Während des Scans wurden keine Bilder empfangen.",
     "scan_write_failed": "Schreiben der Messdatei fehlgeschlagen: {detail}",
     "scan_failed": "Scan fehlgeschlagen: {detail}",

@@ -444,6 +444,22 @@ def test_vertical_roi_b_scan_runs_along_y(rig, tmp_path):
     assert m.lateral_start_px == region.y0
 
 
+def test_vertical_roi_b_scan_with_odd_edges_keeps_every_row(rig, tmp_path):
+    # the camera moves odd ROI edges (height multiple of 2); the planned ROI has to cover the region
+    region = Roi(327, 111, 966, 622)
+    m = rig.scan(
+        tmp_path,
+        mode=ScanMode.B_SCAN,
+        exposure_ms=1.0,
+        source=ScanSource.ROI,
+        region=region,
+        strip_orientation=StripOrientation.VERTICAL,
+        strip_center=None,
+    )
+    assert m.signals["lines"].shape == (m.n_frames, 512)
+    assert m.plan.camera_roi.y0 % 2 == 0 and m.plan.camera_roi.height % 2 == 0
+
+
 def test_a_scan_from_a_roi_is_the_mean_over_the_roi(rig, tmp_path):
     region = Roi(630, 500, 661, 523)
     m = rig.scan(tmp_path, source=ScanSource.ROI, region=region, pixel=None)

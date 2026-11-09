@@ -41,7 +41,7 @@ def test_camera_limits_frame_rate_model():
 def test_snap_roi_constraints():
     roi = snap_roi(Roi(651, 20, 666, 30), LIMITS)
     assert (roi.x0, roi.x1) == (640, 671) and roi.width % 16 == 0
-    assert roi.height == 11
+    assert (roi.y0, roi.y1) == (20, 31) and roi.height % 2 == 0  # rows come in pairs
     edge = snap_roi(Roi(1271, 0, 1290, 3), LIMITS)
     assert edge.x1 == 1279 and edge.x0 % 16 == 0 and edge.width % 16 == 0
     assert snap_roi(Roi(-5, -5, 3000, 3000), LIMITS) == Roi(0, 0, 1279, 1023)
@@ -83,7 +83,7 @@ def test_volume_roi_default_and_user():
     user = plan_scan(
         _settings(mode=ScanMode.VOLUME, pixel=None, camera_roi=Roi(100, 100, 400, 300)), LIMITS
     )
-    assert user.camera_roi == Roi(96, 100, 415, 300)
+    assert user.camera_roi == Roi(96, 100, 415, 301)  # width in steps of 16, height of 2
 
 
 def test_timestamp_plan_values():
@@ -224,3 +224,11 @@ def test_travel_of_the_connected_stage_sets_the_limit():
     assert "err_out_of_travel" not in plan_scan(settings, LIMITS, travel_max_um=50_000.0).errors
     beyond = _settings(start_um=49_990.0, end_um=50_020.0)
     assert "err_out_of_travel" in plan_scan(beyond, LIMITS, travel_max_um=50_000.0).errors
+
+
+def test_camera_roi_height_is_snapped_to_an_even_number_of_rows():
+    # CS135MU: the camera moves odd ROI edges, so the plan has to ask for a legal ROI
+    limits = CameraLimits()
+    roi = snap_roi(Roi(327, 111, 966, 622), limits)
+    assert roi.y0 % 2 == 0 and roi.height % 2 == 0
+    assert roi.y0 <= 111 and roi.y1 >= 622

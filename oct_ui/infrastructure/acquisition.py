@@ -278,6 +278,17 @@ class _Collector:
         )
 
 
+def _b_scan_line_length(plan: ScanPlan, roi: Roi) -> int:
+    """Samples per B-scan line the collector produces when the camera delivers ``roi``."""
+    horizontal = plan.settings.strip_orientation is StripOrientation.HORIZONTAL
+    region = plan.region
+    if region is None:
+        return roi.width if horizontal else roi.height
+    if horizontal:
+        return min(region.x1, roi.x1) - max(region.x0, roi.x0) + 1
+    return min(region.y1, roi.y1) - max(region.y0, roi.y0) + 1
+
+
 def _signal_tails(plan: ScanPlan) -> dict[str, tuple[int, ...]]:
     s, roi = plan.settings, plan.camera_roi
     if s.mode is ScanMode.A_SCAN:
@@ -492,6 +503,11 @@ class ScanEngine:
             _result(self._camera.set_streaming(False))
             actual = _result(self._camera.apply_settings(scan_settings))
             collector.expected_roi = actual.roi
+            if s.mode is ScanMode.B_SCAN:
+                expected_n, got_n = tails["lines"][0], _b_scan_line_length(plan, actual.roi)
+                if got_n != expected_n:  # the camera quantised the ROI differently than planned
+                    detail = f"planned {plan.camera_roi}, camera {actual.roi}"
+                    raise ScanError("scan_roi_mismatch", detail=detail)
             if hw:
                 assert plan.trigger is not None
                 trigger = plan.trigger

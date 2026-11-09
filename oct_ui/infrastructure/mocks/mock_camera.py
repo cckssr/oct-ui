@@ -28,6 +28,7 @@ _READOUT_OVERHEAD_S = 50e-6
 _EXPOSURE_RANGE_MS = (0.02, 1000.0)
 _EXPOSURE_STEP_MS = 0.01
 _WIDTH_QUANTUM = 16
+_HEIGHT_QUANTUM = 2
 _MIN_ROWS = 4
 _BUFFER_FRAMES = 4
 _MIN_BUFFER_S = 0.05  # USB/driver buffering tolerance before frames are lost
@@ -115,9 +116,10 @@ class MockCamera:
         x0 = max(0, min(roi.x0, _SENSOR_W - _WIDTH_QUANTUM)) // _WIDTH_QUANTUM * _WIDTH_QUANTUM
         width = max(_WIDTH_QUANTUM, math.ceil((roi.x1 - x0 + 1) / _WIDTH_QUANTUM) * _WIDTH_QUANTUM)
         width = min(width, _SENSOR_W - x0)
-        y0 = max(0, min(roi.y0, _SENSOR_H - _MIN_ROWS))
-        y1 = min(_SENSOR_H - 1, max(roi.y1, y0 + _MIN_ROWS - 1))
-        return Roi(x0, y0, x0 + width - 1, y1)
+        y0 = max(0, min(roi.y0, _SENSOR_H - _MIN_ROWS)) // _HEIGHT_QUANTUM * _HEIGHT_QUANTUM
+        height = max(_MIN_ROWS, math.ceil((roi.y1 - y0 + 1) / _HEIGHT_QUANTUM) * _HEIGHT_QUANTUM)
+        height = min(height, _SENSOR_H - y0)
+        return Roi(x0, y0, x0 + width - 1, y0 + height - 1)
 
     @staticmethod
     def _readout_s(roi: Roi) -> float:

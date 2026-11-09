@@ -99,7 +99,7 @@ class CameraLimits:
     sensor_width: int = 1280
     sensor_height: int = 1024
     roi_width_multiple: int = 16
-    roi_height_multiple: int = 1
+    roi_height_multiple: int = 2  # CS135MU: ROI width in steps of 16, height in steps of 2
     fps_cap: float = 2000.0
     row_time_us: float = 5.82
     overhead_rows: int = 16
