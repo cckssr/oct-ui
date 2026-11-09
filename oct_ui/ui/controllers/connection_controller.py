@@ -215,11 +215,11 @@ class ConnectionController(QObject):
 
     def _on_camera_failed(self, text: str) -> None:
         self._set_device("camera", "error", "connection_lost")
-        self.message.emit("error", self._cfg.message("camera_lost", detail=text))
+        self.message.emit("error", self._cfg.message("camera_lost"))
 
     def _on_stage_failed(self, text: str) -> None:
         self._set_device("stage", "error", "connection_lost")
-        self.message.emit("error", self._cfg.message("stage_lost", detail=text))
+        self.message.emit("error", self._cfg.message("stage_lost"))
 
     def shutdown(self) -> None:
         """Called on application exit."""

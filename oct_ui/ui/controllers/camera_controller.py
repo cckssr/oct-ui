@@ -11,12 +11,10 @@ from oct_ui.core.models import CameraFrame, CameraInfo, CameraSettings, Roi
 from oct_ui.infrastructure.auto_exposure import auto_exposure_step
 from oct_ui.infrastructure.config import AppConfig
 from oct_ui.infrastructure.devices.base import CameraDevice
-from oct_ui.infrastructure.logging import get_logger
 from oct_ui.infrastructure.qt_threads import CameraWorker
 from oct_ui.ui.session_state import SessionState
 from oct_ui.ui.widgets.camera_panel import CameraPanel
 
-_log = get_logger("camera_ctrl")
 _AE_MAX_ITERATIONS = 8
 
 
@@ -238,7 +236,6 @@ class CameraController(QObject):
         self.error.emit(self._cfg.message("camera_settings_failed", detail=message))
 
     def _on_failed(self, message: str) -> None:
-        _log.error("camera worker failed: %s", message)
         self.failed.emit(message)
 
     @property

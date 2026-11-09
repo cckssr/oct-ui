@@ -10,12 +10,10 @@ from PySide6.QtCore import QObject, Signal
 from oct_ui.core.models import StageStatus
 from oct_ui.infrastructure.config import AppConfig
 from oct_ui.infrastructure.devices.base import StageDevice
-from oct_ui.infrastructure.logging import get_logger
 from oct_ui.infrastructure.qt_threads import StageWorker
 from oct_ui.ui.session_state import SessionState
 from oct_ui.ui.widgets.stage_panel import StagePanel
 
-_log = get_logger("stage_ctrl")
 _TARGET_GRACE_S = 0.5  # a "not moving" status this soon after a move command may be stale
 
 
@@ -229,7 +227,6 @@ class StageController(QObject):
         self.message.emit("error", self._cfg.message("stage_command_failed", detail=text))
 
     def _on_failed(self, text: str) -> None:
-        _log.error("stage worker failed: %s", text)
         self.failed.emit(text)
 
     # ---- panel binding -------------------------------------------------------------------

@@ -34,7 +34,7 @@ from oct_ui.core.models import (
     StageStatus,
 )
 from oct_ui.infrastructure.acquisition import ProgressFn, ScanError
-from oct_ui.infrastructure.devices.base import CameraDevice, StageDevice
+from oct_ui.infrastructure.devices.base import CameraDevice, DeviceError, StageDevice
 from oct_ui.infrastructure.logging import get_logger
 
 _log = get_logger("threads")
@@ -253,7 +253,7 @@ class CameraWorker(_WorkerThread):
                     self.stats_updated.emit(stats)
                     last_stats, window_start, window_frames = now, now, 0
         except Exception as exc:
-            _log.exception("camera worker failed")
+            _log.error("camera worker failed: %s", exc, exc_info=not isinstance(exc, DeviceError))
             self.failed.emit(str(exc))
         finally:
             try:
@@ -454,7 +454,8 @@ class StageWorker(_WorkerThread):
                         moving = status.is_moving or status.is_homing
                 self._abort.wait(0.005)
         except Exception as exc:
-            _log.exception("stage worker failed")
+            # a DeviceError already says what went wrong (e.g. unplugged); no traceback for it
+            _log.error("stage worker failed: %s", exc, exc_info=not isinstance(exc, DeviceError))
             self.failed.emit(str(exc))
 
 

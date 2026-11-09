@@ -273,3 +273,17 @@ def test_kdc101_retries_while_the_controller_keeps_sending_unsolicited_messages(
     st._motor = motor = _Chatty()
     assert st.status().is_homed
     assert sum(c == ("flush_comm",) for c in motor.calls) == 2
+
+
+def test_lost_stage_is_logged_without_a_traceback(qtbot, stage, monkeypatch, caplog):
+    def unplugged():
+        raise DeviceError("KDC101 get_status failed: UsbError: [Errno 19] No such device")
+
+    monkeypatch.setattr(stage, "status", unplugged)
+    w = StageWorker(stage, poll_idle_s=0.01)
+    with qtbot.waitSignal(w.failed, timeout=2000):
+        w.start()
+    assert w.wait(3000)
+    records = [r for r in caplog.records if "stage worker failed" in r.getMessage()]
+    assert len(records) == 1 and not records[0].exc_info
+    assert "No such device" in records[0].getMessage()

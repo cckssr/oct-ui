@@ -113,3 +113,15 @@ def test_scan_plan_uses_the_travel_of_the_stage(qtbot, connected):
     )
     assert scan.travel_max_um() == 50_000.0
     assert connected.ui.stagePanel.ui.spinTarget.maximum() == 50_000.0
+
+
+def test_lost_stage_connection_shows_a_clean_message(qtbot, connected):
+    ctx, ui = connected.context, connected.ui.devicesPanel.ui
+    messages = []
+    ctx.connection.message.connect(lambda level, text: messages.append((level, text)))
+    raw = "KDC101 get_status failed: UsbError: [Errno 19] No such device"
+    ctx.stage.failed.emit(raw)
+    assert ui.ledStage.state == "error"
+    errors = [text for level, text in messages if level == "error"]
+    assert errors and "Verbindung zur Stage ist abgebrochen" in errors[-1]
+    assert "Errno" not in errors[-1] and "UsbError" not in errors[-1]  # raw detail goes to the log
