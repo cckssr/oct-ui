@@ -148,6 +148,13 @@
         <item>
          <widget class="BScanView" name="bscanView" native="true"/>
         </item>
+        <item>
+         <widget class="QLabel" name="valueMarkers">
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
        </layout>
       </widget>
      </widget>

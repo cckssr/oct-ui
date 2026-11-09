@@ -439,6 +439,11 @@ def test_analysis_tab_shows_b_scan_and_handles_broken_files(qtbot, window, tmp_p
     messages = []
     window.context.session.message.connect(lambda lvl, txt: messages.append((lvl, txt)))
     assert tab.open_file(path) and tab.ui.stackedResult.currentIndex() == 2
+    # the thickness between the markers M1 and M2 is shown as in the B-scan tab
+    z1, z2 = tab.ui.bscanView.marker_positions()
+    assert f"Δz = {abs(z2 - z1):.2f} µm" in tab.ui.valueMarkers.text()
+    tab.ui.bscanView._markers[1].setPos(z2 + 5.0)
+    assert f"Δz = {abs(z2 + 5.0 - z1):.2f} µm" in tab.ui.valueMarkers.text()
     assert tab.export("png", tmp_path / "b.png").exists()
     assert tab.export("tiff", tmp_path / "b.tif").exists()
     assert tab.export("ome", tmp_path / "b.ome.tif").exists()

@@ -102,6 +102,12 @@ class Ui_AnalysisTab(object):
 
         self.bscanLayout.addWidget(self.bscanView)
 
+        self.valueMarkers = QLabel(self.pageBScan)
+        self.valueMarkers.setObjectName(u"valueMarkers")
+        self.valueMarkers.setWordWrap(True)
+
+        self.bscanLayout.addWidget(self.valueMarkers)
+
         self.stackedResult.addWidget(self.pageBScan)
         self.splitterMain.addWidget(self.stackedResult)
         self.tabsSide = QTabWidget(self.splitterMain)

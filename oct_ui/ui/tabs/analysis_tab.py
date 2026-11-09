@@ -55,6 +55,8 @@ class AnalysisTab(TabBase):
             cfg.text("b_scan_tab.profile_x"),
             cfg.text("b_scan_tab.profile_y"),
         )
+        ui.valueMarkers.setText(cfg.text("b_scan_tab.marker_none"))
+        ui.bscanView.markers_changed.connect(self._on_markers)
         for combo, key in (
             (ui.comboCorrelation, "correlation_items"),
             (ui.comboEnvelope, "envelope_items"),
@@ -223,6 +225,12 @@ class AnalysisTab(TabBase):
                 ui.stackedResult.setCurrentIndex(_PAGE_BSCAN)
         except ValueError:  # nothing valid to show (e.g. a wrong correlation method)
             ui.stackedResult.setCurrentIndex(_PAGE_EMPTY)
+
+    def _on_markers(self, z1: float, z2: float) -> None:
+        """Thickness readout between the B-scan markers M1 and M2."""
+        self.ui.valueMarkers.setText(
+            self.context.config.text("b_scan_tab.marker_format", dz=abs(z2 - z1), z1=z1, z2=z2)
+        )
 
     def _info_text(self, m: Measurement) -> str:
         cfg = self.context.config
