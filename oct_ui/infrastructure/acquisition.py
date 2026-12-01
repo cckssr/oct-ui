@@ -58,6 +58,7 @@ from oct_ui.core.processing import reduce_a_scan, reduce_b_scan
 from oct_ui.core.scan_planning import (
     MIN_VELOCITY_UM_S,
     TRIGGER_MARGIN,
+    TRIGGER_ROI_MARGIN,
     camera_roi_for_scan,
     frame_period_s,
 )
@@ -730,7 +731,7 @@ class ScanEngine:
         limits = CameraLimits.from_info(state.camera_info)
         roi = Roi(0, 0, limits.roi_width_multiple - 1, 15)
         step_um = step_counts * 1e-3 * (1e6 / 34_304)
-        period_s = frame_period_s(exposure_ms, roi, limits, TRIGGER_MARGIN)
+        period_s = frame_period_s(exposure_ms, roi, limits, TRIGGER_MARGIN, TRIGGER_ROI_MARGIN)
         velocity = step_um / period_s
         pos0 = state.stage_status.position_um
         length = n_pulses * step_um + 2 * lead_um

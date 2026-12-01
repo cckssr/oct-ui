@@ -182,7 +182,7 @@ class TriggerSettings:
     start_um: float
     step_counts: int
     num_pulses: int
-    pulse_width_us: float = 10.0
+    pulse_width_us: float = 150.0  # the camera needs at least 100 us (CS165 manual 3.7.1)
     forward: bool = True
 
     @property

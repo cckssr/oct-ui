@@ -245,7 +245,12 @@ class Kdc101Stage:
         return StageSample(t_req, t_rep, position * _M_TO_UM)
 
     def configure_trigger(self, settings: TriggerSettings | None) -> None:
-        """TRIG1 as position-step pulse output (``out_pulse_fw`` / ``out_pulse_bk``)."""
+        """TRIG1 as position-step pulse output (``out_pulse_fw`` / ``out_pulse_bk``).
+
+        The order matters (measured on a KDC101, fw 2.2.6): writing the position parameters
+        after the pulse mode switches the pulse output off again, so they go first and the
+        mode last. ``ncycles`` must be at least 1, with 0 the controller sends no pulse.
+        """
         if settings is None:
             self._call("setup_kcube_trigio", trig1_mode="off")
             return
@@ -254,23 +259,25 @@ class Kdc101Stage:
         step_m = settings.step_nm * 1e-9
         with self._lock:
             if settings.forward:
-                self._call("setup_kcube_trigio", trig1_mode="out_pulse_fw", trig1_pol=True)
                 self._call(
                     "setup_kcube_trigpos",
                     start_fw=start_m,
                     step_fw=step_m,
                     num_fw=settings.num_pulses,
                     width=width_s,
+                    ncycles=1,
                 )
+                self._call("setup_kcube_trigio", trig1_mode="out_pulse_fw", trig1_pol=True)
             else:
-                self._call("setup_kcube_trigio", trig1_mode="out_pulse_bk", trig1_pol=True)
                 self._call(
                     "setup_kcube_trigpos",
                     start_bk=start_m,
                     step_bk=step_m,
                     num_bk=settings.num_pulses,
                     width=width_s,
+                    ncycles=1,
                 )
+                self._call("setup_kcube_trigio", trig1_mode="out_pulse_bk", trig1_pol=True)
 
     def wait_until_stopped(self, timeout_s: float = 60.0) -> bool:
         deadline = time.perf_counter() + timeout_s

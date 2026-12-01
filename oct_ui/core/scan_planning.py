@@ -29,6 +29,10 @@ CONTRAST_MIN = 0.8
 LARGE_DATA_BYTES = 4 * 1024**3
 BYTES_PER_PIXEL = 2
 TRIGGER_MARGIN = 1.1  # pulse interval >= margin * (exposure + readout)
+# Triggered, the frame period of the ROI is only reached with a steady pulse train. The stage
+# velocity ripples, and pulses that come closer than the camera needs are dropped (measured on
+# a CS165CU1: losses from about 500 Hz at 1.5 ms minimum period).
+TRIGGER_ROI_MARGIN = 1.5
 PHASE_TARGET_DEG = 90.0
 PHASE_TOLERANCE_DEG = 20.0
 STEP_QUANTISATION_WARN_REL = 0.05
@@ -132,12 +136,17 @@ def quantise_step_counts(step_nm: float) -> int:
 
 
 def frame_period_s(
-    exposure_ms: float, roi: Roi, limits: CameraLimits, margin: float = 1.0
+    exposure_ms: float,
+    roi: Roi,
+    limits: CameraLimits,
+    margin: float = 1.0,
+    roi_margin: float = 1.0,
 ) -> float:
-    """Shortest frame period: ROI frame-time limit or ``margin * (exposure + readout)``."""
+    """Shortest frame period: ``roi_margin`` times the ROI frame-time limit or
+    ``margin * (exposure + readout)``."""
     exposure_s = max(exposure_ms, limits.min_exposure_ms) * 1e-3
     exposure_limit_s = margin * (exposure_s + limits.readout_overhead_us * 1e-6)
-    return max(exposure_limit_s, 1.0 / limits.max_fps(roi.height))
+    return max(exposure_limit_s, roi_margin / limits.max_fps(roi.height))
 
 
 def contrast_factor(velocity_um_s: float, exposure_ms: float, wavelength_nm: float) -> float:
@@ -195,7 +204,13 @@ def plan_scan(
     step_nm_req = max(settings.step_nm, STAGE_NM_PER_COUNT)
     step_counts = quantise_step_counts(step_nm_req)
     step_nm = step_counts * STAGE_NM_PER_COUNT if hw else step_nm_req
-    period_s = frame_period_s(exposure_ms, roi, limits, TRIGGER_MARGIN if hw else 1.0)
+    period_s = frame_period_s(
+        exposure_ms,
+        roi,
+        limits,
+        TRIGGER_MARGIN if hw else 1.0,
+        TRIGGER_ROI_MARGIN if hw else 1.0,
+    )
     fps = 1.0 / period_s
     velocity_um_s = step_nm * 1e-3 * fps
 
