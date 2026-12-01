@@ -9,6 +9,12 @@
   "debug": {
     "level": "info"
   },
+  "log_panel": {
+    "level": "info",
+    "max_lines": 2000,
+    "warning_color": "#c98a00",
+    "error_color": "#d64545"
+  },
   "camera": {
     "backend": "auto",
     "sdk_dll_dir": "",
@@ -122,6 +128,9 @@
       "status_disk": "Freier Speicher: {v:.1f} GB",
       "status_disk_none": "Freier Speicher: –",
       "dockScan@title": "Scan-Einrichtung",
+      "dockLog@title": "Protokoll",
+      "actionToggleLog": "Protokoll",
+      "actionToggleLog@tooltip": "Protokoll mit Meldungen und Fehlern unten ein- oder ausblenden",
       "choose_export_file": "Exportieren",
       "choose_open_file": "Messung öffnen",
       "file_filter_h5": "OCT-Messung (*.h5)",

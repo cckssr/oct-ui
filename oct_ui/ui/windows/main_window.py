@@ -23,6 +23,7 @@ from oct_ui.ui.controllers.scan_controller import IDLE, ScanController
 from oct_ui.ui.controllers.shortcut_controller import ShortcutController
 from oct_ui.ui.controllers.stage_controller import StageController
 from oct_ui.ui.i18n import apply_strings
+from oct_ui.ui.log_panel import LogPanel
 from oct_ui.ui.plot_colors import PlotColors, set_plot_colors
 from oct_ui.ui.profile import apply_profile, next_profile
 from oct_ui.ui.session_state import SessionState
@@ -126,6 +127,7 @@ class MainWindow(QMainWindow):
         camera.auto_exposure_finished.connect(self._on_auto_exposure_finished)
 
         self._setup_docks()
+        self._setup_log_panel()
         self._build_tabs()
         apply_profile(self)
         self._build_status_bar()
@@ -175,6 +177,21 @@ class MainWindow(QMainWindow):
             [max(370, ui.dockControls.minimumWidth()), max(340, ui.dockScan.minimumWidth())],
             Qt.Orientation.Horizontal,
         )
+
+    def _setup_log_panel(self) -> None:
+        """Bottom dock that mirrors the application log, toggled from the toolbar."""
+        ui, cfg = self.ui, self.config.section("log_panel")
+        self._log_panel = LogPanel(
+            ui.editLog,
+            level=cfg.get("level", "info"),
+            max_lines=int(cfg.get("max_lines", 2000)),
+            warning_color=cfg.get("warning_color", "#c98a00"),
+            error_color=cfg.get("error_color", "#d64545"),
+            parent=self,
+        )
+        ui.actionToggleLog.toggled.connect(ui.dockLog.setVisible)
+        ui.dockLog.visibilityChanged.connect(ui.actionToggleLog.setChecked)
+        self.resizeDocks([ui.dockLog], [110], Qt.Orientation.Vertical)
 
     def _layout_key(self, name: str) -> str:
         """Each profile keeps its own layout; the default profile uses the original keys."""
@@ -492,6 +509,7 @@ class MainWindow(QMainWindow):
 
     # ---- shutdown ------------------------------------------------------------------------
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        self._log_panel.detach()
         self.shortcuts.uninstall()
         self._disk_timer.stop()
         if self._persist:

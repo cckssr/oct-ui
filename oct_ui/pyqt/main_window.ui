@@ -51,6 +51,7 @@
    <addaction name="separator"/>
    <addaction name="actionToggleControls"/>
    <addaction name="actionToggleScan"/>
+   <addaction name="actionToggleLog"/>
    <addaction name="actionFullScreen"/>
    <addaction name="separator"/>
    <addaction name="actionShortcutHelp"/>
@@ -241,6 +242,52 @@
     </layout>
    </widget>
   </widget>
+  <widget class="QDockWidget" name="dockLog">
+   <property name="features">
+    <set>QDockWidget::DockWidgetFeature::DockWidgetClosable</set>
+   </property>
+   <property name="allowedAreas">
+    <set>Qt::DockWidgetArea::BottomDockWidgetArea</set>
+   </property>
+   <property name="windowTitle">
+    <string>Protokoll</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>8</number>
+   </attribute>
+   <widget class="QWidget" name="dockLogContents">
+    <layout class="QVBoxLayout" name="dockLogLayout">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QPlainTextEdit" name="editLog">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>60</height>
+        </size>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="lineWrapMode">
+        <enum>QPlainTextEdit::LineWrapMode::NoWrap</enum>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionConnect">
    <property name="checkable">
@@ -323,6 +370,20 @@
    </property>
    <property name="toolTip">
     <string>Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz für das Bild zu haben</string>
+   </property>
+  </action>
+  <action name="actionToggleLog">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Protokoll</string>
+   </property>
+   <property name="toolTip">
+    <string>Protokoll mit Meldungen und Fehlern unten ein- oder ausblenden</string>
    </property>
   </action>
   <action name="actionSwitchProfile">

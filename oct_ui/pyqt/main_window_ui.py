@@ -17,8 +17,9 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFrame, QMainWindow,
-    QScrollArea, QSizePolicy, QSpacerItem, QStatusBar,
-    QTabWidget, QToolBar, QVBoxLayout, QWidget)
+    QPlainTextEdit, QScrollArea, QSizePolicy, QSpacerItem,
+    QStatusBar, QTabWidget, QToolBar, QVBoxLayout,
+    QWidget)
 
 from oct_ui.ui.widgets.camera_panel import CameraPanel
 from oct_ui.ui.widgets.devices_panel import DevicesPanel
@@ -53,6 +54,10 @@ class Ui_MainWindow(object):
         self.actionToggleScan.setObjectName(u"actionToggleScan")
         self.actionToggleScan.setCheckable(True)
         self.actionToggleScan.setChecked(True)
+        self.actionToggleLog = QAction(MainWindow)
+        self.actionToggleLog.setObjectName(u"actionToggleLog")
+        self.actionToggleLog.setCheckable(True)
+        self.actionToggleLog.setChecked(True)
         self.actionSwitchProfile = QAction(MainWindow)
         self.actionSwitchProfile.setObjectName(u"actionSwitchProfile")
         self.actionFullScreen = QAction(MainWindow)
@@ -161,6 +166,25 @@ class Ui_MainWindow(object):
 
         self.dockScan.setWidget(self.dockScanContents)
         MainWindow.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dockScan)
+        self.dockLog = QDockWidget(MainWindow)
+        self.dockLog.setObjectName(u"dockLog")
+        self.dockLog.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
+        self.dockLog.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
+        self.dockLogContents = QWidget()
+        self.dockLogContents.setObjectName(u"dockLogContents")
+        self.dockLogLayout = QVBoxLayout(self.dockLogContents)
+        self.dockLogLayout.setObjectName(u"dockLogLayout")
+        self.dockLogLayout.setContentsMargins(0, 0, 0, 0)
+        self.editLog = QPlainTextEdit(self.dockLogContents)
+        self.editLog.setObjectName(u"editLog")
+        self.editLog.setMinimumSize(QSize(0, 60))
+        self.editLog.setReadOnly(True)
+        self.editLog.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+
+        self.dockLogLayout.addWidget(self.editLog)
+
+        self.dockLog.setWidget(self.dockLogContents)
+        MainWindow.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.dockLog)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
@@ -177,6 +201,7 @@ class Ui_MainWindow(object):
         self.toolBar.addSeparator()
         self.toolBar.addAction(self.actionToggleControls)
         self.toolBar.addAction(self.actionToggleScan)
+        self.toolBar.addAction(self.actionToggleLog)
         self.toolBar.addAction(self.actionFullScreen)
         self.toolBar.addSeparator()
         self.toolBar.addAction(self.actionShortcutHelp)
@@ -217,6 +242,10 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.actionToggleScan.setToolTip(QCoreApplication.translate("MainWindow", u"Scan-Einrichtung ein- oder ausblenden, z. B. um mehr Platz f\u00fcr das Bild zu haben", None))
 #endif // QT_CONFIG(tooltip)
+        self.actionToggleLog.setText(QCoreApplication.translate("MainWindow", u"Protokoll", None))
+#if QT_CONFIG(tooltip)
+        self.actionToggleLog.setToolTip(QCoreApplication.translate("MainWindow", u"Protokoll mit Meldungen und Fehlern unten ein- oder ausblenden", None))
+#endif // QT_CONFIG(tooltip)
         self.actionSwitchProfile.setText(QCoreApplication.translate("MainWindow", u"Modus wechseln", None))
 #if QT_CONFIG(tooltip)
         self.actionSwitchProfile.setToolTip(QCoreApplication.translate("MainWindow", u"Zwischen Praktikumsmodus und Expertenmodus wechseln (die Ger\u00e4te werden neu verbunden)", None))
@@ -235,6 +264,7 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.dockControls.setWindowTitle(QCoreApplication.translate("MainWindow", u"Steuerung", None))
         self.dockScan.setWindowTitle(QCoreApplication.translate("MainWindow", u"Scan-Einrichtung", None))
+        self.dockLog.setWindowTitle(QCoreApplication.translate("MainWindow", u"Protokoll", None))
         pass
     # retranslateUi
 
