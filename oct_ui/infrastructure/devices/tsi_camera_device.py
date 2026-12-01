@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import threading
 import time
 from typing import Any
+
+import numpy as np
 
 from oct_ui.core.models import CameraFrame, CameraInfo, CameraSettings, Roi
 from oct_ui.core.processing import mosaic_to_mono
@@ -69,6 +72,11 @@ class TsiCameraDevice:
             self._is_color = bool(cam.is_color)
         except Exception:
             self._is_color = False
+        if self._is_color:
+            # newer drivers demosaic to RGB by default; ask for the raw mosaic (older drivers
+            # only ever send it)
+            with contextlib.suppress(Exception):
+                cam.color_settings = driver.ColorSettings(mode="raw")
         width, height = cam.sensor_width_pixels, cam.sensor_height_pixels
         self._info = CameraInfo(
             model=str(cam.model),
@@ -209,13 +217,20 @@ class TsiCameraDevice:
         if frame is None:
             return None
         return CameraFrame(
-            image=mosaic_to_mono(frame.image) if self._is_color else frame.image,
+            image=self._to_mono(frame.image),
             frame_count=frame.frame_count,
             cam_timestamp_ns=frame.timestamp_ns,
             host_time_ns=host_ns,
             roi=self._roi,
             exposure_ms=self._settings.exposure_ms,
         )
+
+    def _to_mono(self, image: np.ndarray) -> np.ndarray:
+        """Mono image of a frame: a Bayer mosaic (colour sensor) is averaged, an RGB image that
+        a driver set to demosaic delivers is averaged over its channels."""
+        if image.ndim == 3:
+            return image.mean(axis=2).round().astype(image.dtype)
+        return mosaic_to_mono(image) if self._is_color else image
 
     @property
     def stream_stats(self) -> dict[str, Any]:

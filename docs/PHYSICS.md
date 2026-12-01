@@ -9,6 +9,40 @@ interference.
 How the formulas are turned into measurement procedures is described in
 [ALGORITHMS.md](ALGORITHMS.md); the software structure is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+- [Physics of time-domain OCT in OCT-UI](#physics-of-time-domain-oct-in-oct-ui)
+  - [0. Conventions and manual references](#0-conventions-and-manual-references)
+  - [1. Light, phase and group velocity](#1-light-phase-and-group-velocity)
+  - [2. Michelson interferometer, monochromatic light](#2-michelson-interferometer-monochromatic-light)
+  - [3. Low-coherence interferometry](#3-low-coherence-interferometry)
+    - [3.1 Coherence](#31-coherence)
+    - [3.2 Intensity for a source spectrum and a layered sample](#32-intensity-for-a-source-spectrum-and-a-layered-sample)
+    - [3.3 Time-domain detection](#33-time-domain-detection)
+  - [4. Coherence length and axial resolution](#4-coherence-length-and-axial-resolution)
+  - [5. Sampling a fringe burst](#5-sampling-a-fringe-burst)
+    - [5.1 Fringe period, phase step, fringe frequency](#51-fringe-period-phase-step-fringe-frequency)
+    - [5.2 Nyquist and phase steps](#52-nyquist-and-phase-steps)
+    - [5.3 Exposure integration (motion blur of the fringes)](#53-exposure-integration-motion-blur-of-the-fringes)
+  - [6. Envelope extraction](#6-envelope-extraction)
+    - [6.1 Quadrature demodulation (lock-in)](#61-quadrature-demodulation-lock-in)
+    - [6.2 Five-step formula (EDU-OCT compatibility)](#62-five-step-formula-edu-oct-compatibility)
+    - [6.3 Position-aware least squares (default)](#63-position-aware-least-squares-default)
+    - [6.4 Hilbert / analytic signal](#64-hilbert--analytic-signal)
+    - [6.5 Logarithmic display](#65-logarithmic-display)
+  - [7. Measurable quantities](#7-measurable-quantities)
+    - [7.1 Distances and thickness](#71-distances-and-thickness)
+    - [7.2 Wavelength from fringe counting](#72-wavelength-from-fringe-counting)
+    - [7.3 Dispersion](#73-dispersion)
+    - [7.4 Source spectrum from an interferogram](#74-source-spectrum-from-an-interferogram)
+  - [8. Linking time, position and frame](#8-linking-time-position-and-frame)
+    - [8.1 Timestamp method](#81-timestamp-method)
+    - [8.2 Hardware-trigger method](#82-hardware-trigger-method)
+    - [8.3 Nominal method](#83-nominal-method)
+  - [9. Calibration physics](#9-calibration-physics)
+  - [10. Imaging terminology](#10-imaging-terminology)
+  - [11. Cross-reference](#11-cross-reference)
+  - [12. Differences to the manual's software](#12-differences-to-the-manuals-software)
+
+
 ## 0. Conventions and manual references
 
 **Manual.** _Thorlabs EDU-OCT1(/M) Optical Coherence Tomography Kit – User Guide_, Rev. A,
