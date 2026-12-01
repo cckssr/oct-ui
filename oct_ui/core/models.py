@@ -113,6 +113,19 @@ class CameraLimits:
 
     @classmethod
     def from_info(cls, info: CameraInfo) -> CameraLimits:
+        if info.model.upper().startswith("CS165"):
+            # Zelux-family sensor: the camera under-sends (or hangs) at narrow sub-ROIs, so
+            # only full-width strips are used. Measured on a CS165CU1: height in steps of 4,
+            # ~35 fps for the full frame and ~670 fps for 16 rows.
+            return cls(
+                sensor_width=info.sensor_width,
+                sensor_height=info.sensor_height,
+                roi_width_multiple=info.sensor_width,
+                roi_height_multiple=4,
+                row_time_us=25.6,
+                overhead_rows=40,
+                fps_cap=673.0,  # the camera clamps small ROIs to this rate
+            )
         return cls(sensor_width=info.sensor_width, sensor_height=info.sensor_height)
 
 

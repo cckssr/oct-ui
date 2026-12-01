@@ -5,6 +5,7 @@ import pytest
 
 from oct_ui.core.models import (
     STAGE_NM_PER_COUNT,
+    CameraInfo,
     CameraLimits,
     CorrelationMethod,
     Roi,
@@ -232,3 +233,11 @@ def test_camera_roi_height_is_snapped_to_an_even_number_of_rows():
     roi = snap_roi(Roi(327, 111, 966, 622), limits)
     assert roi.y0 % 2 == 0 and roi.height % 2 == 0
     assert roi.y0 <= 111 and roi.y1 >= 622
+
+
+def test_a_cs165_camera_is_planned_with_full_width_strips_only():
+    info = CameraInfo("CS165CU1", "1", 1440, 1080, 10, True)
+    limits = CameraLimits.from_info(info)
+    assert snap_roi(Roi(700, 513, 715, 528), limits) == Roi(0, 512, 1439, 531)
+    assert limits.max_fps(16) == pytest.approx(670, rel=0.1)
+    assert limits.max_fps(1080) == pytest.approx(34.8, rel=0.05)
