@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import dataclasses
 import threading
 import time
@@ -39,6 +38,7 @@ class TsiCameraDevice:
         self._settings = CameraSettings(exposure_ms=3.0)
         self._roi = Roi(0, 0, 1279, 1023)
         self._is_color = False
+        self._driver_mono = False  # the driver itself delivers the brightness image
 
     # ---- lifecycle --------------------------------------------------------------------
     @property
@@ -72,11 +72,9 @@ class TsiCameraDevice:
             self._is_color = bool(cam.is_color)
         except Exception:
             self._is_color = False
+        self._driver_mono = False
         if self._is_color:
-            # newer drivers demosaic to RGB by default; ask for the raw mosaic (older drivers
-            # only ever send it)
-            with contextlib.suppress(Exception):
-                cam.color_settings = driver.ColorSettings(mode="raw")
+            self._driver_mono = self._request_mono(driver, cam)
         width, height = cam.sensor_width_pixels, cam.sensor_height_pixels
         self._info = CameraInfo(
             model=str(cam.model),
@@ -89,7 +87,8 @@ class TsiCameraDevice:
         self._roi = Roi(*(int(v) for v in cam.roi))
         _log.info("camera opened: %s", self._info)
         if self._is_color:
-            _log.info("colour sensor: Bayer frames are converted to mono")
+            how = "by the driver" if self._driver_mono else "by the adapter (2x2 mean)"
+            _log.info("colour sensor: frames are converted to mono %s", how)
 
     def close(self) -> None:
         with self._lock:
@@ -225,12 +224,27 @@ class TsiCameraDevice:
             exposure_ms=self._settings.exposure_ms,
         )
 
+    @staticmethod
+    def _request_mono(driver: Any, cam: Any) -> bool:
+        """Let the driver turn a colour sensor's frames into one brightness channel. Falls back
+        to the raw mosaic (converted here) on drivers without ``ColorSettings``."""
+        for mode in ("mono", "raw"):
+            try:
+                cam.color_settings = driver.ColorSettings(mode=mode)
+            except Exception:  # older driver: it only ever sends the raw mosaic
+                return False
+            if mode == "mono" and cam.color_format == "mono":
+                return True
+        return False
+
     def _to_mono(self, image: np.ndarray) -> np.ndarray:
         """Mono image of a frame: a Bayer mosaic (colour sensor) is averaged, an RGB image that
         a driver set to demosaic delivers is averaged over its channels."""
         if image.ndim == 3:
             return image.mean(axis=2).round().astype(image.dtype)
-        return mosaic_to_mono(image) if self._is_color else image
+        if self._is_color and not self._driver_mono:
+            return mosaic_to_mono(image)
+        return image
 
     @property
     def stream_stats(self) -> dict[str, Any]:

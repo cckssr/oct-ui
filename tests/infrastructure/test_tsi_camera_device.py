@@ -29,3 +29,10 @@ def test_an_rgb_frame_from_a_demosaicing_driver_is_averaged_to_mono():
     rgb[..., 0], rgb[..., 1], rgb[..., 2] = 100, 300, 500
     mono = _device(True)._to_mono(rgb)
     assert mono.shape == (4, 5) and mono.dtype == np.uint16 and np.all(mono == 300)
+
+
+def test_frames_the_driver_already_made_mono_are_left_alone():
+    device = _device(True)
+    device._driver_mono = True
+    image = np.arange(12, dtype=np.uint16).reshape(3, 4)
+    assert device._to_mono(image) is image
