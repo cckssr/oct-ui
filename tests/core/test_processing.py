@@ -11,6 +11,7 @@ from oct_ui.core.processing import (
     envelope_five_step,
     envelope_hilbert,
     envelope_lsq,
+    mosaic_to_mono,
     reduce_a_scan,
     reduce_b_scan,
     remove_background,
@@ -162,3 +163,16 @@ def test_reductions():
 
 def test_a_scan_fixture_geometry():
     assert ROI.shape == (16, 16) and PIXEL_IN_ROI == (8, 8)
+
+
+def test_mosaic_to_mono_removes_the_bayer_checkerboard_for_every_phase():
+    for dy in (0, 1):
+        for dx in (0, 1):
+            mosaic = np.zeros((8, 10), dtype=np.uint16)
+            mosaic[dy::2, dx::2] = 100
+            mosaic[1 - dy :: 2, 1 - dx :: 2] = 500
+            mosaic[dy::2, 1 - dx :: 2] = 300
+            mosaic[1 - dy :: 2, dx::2] = 300
+            mono = mosaic_to_mono(mosaic)
+            assert mono.shape == mosaic.shape and mono.dtype == mosaic.dtype
+            assert np.all(mono[:-1, :-1] == 300)

@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 
 from oct_ui.core.models import CameraFrame, CameraInfo, CameraSettings, Roi
+from oct_ui.core.processing import mosaic_to_mono
 from oct_ui.infrastructure.devices.base import DeviceError, DeviceNotAvailableError
 from oct_ui.infrastructure.logging import get_logger
 
@@ -121,6 +122,7 @@ class ThorlabsSdkCameraDevice:
         self._armed = False
         self._settings = CameraSettings(exposure_ms=3.0)
         self._roi = Roi(0, 0, 1279, 1023)
+        self._is_color = False
         self._poll_timeout_ms: int | None = None
         self._last_frame_count: int | None = None
         self._warned_timestamps = False
@@ -169,6 +171,10 @@ class ThorlabsSdkCameraDevice:
             )
         except Exception:
             supports_trigger = False
+        try:
+            self._is_color = cam.camera_sensor_type == enums.SENSOR_TYPE.BAYER
+        except Exception:
+            self._is_color = False
         self._info = CameraInfo(
             model=str(cam.model),
             serial=str(cam.serial_number),
@@ -182,6 +188,8 @@ class ThorlabsSdkCameraDevice:
         self._warned_timestamps = False
         self._reset_counters()
         _log.info("camera opened (Thorlabs SDK): %s", self._info)
+        if self._is_color:
+            _log.info("colour sensor: Bayer frames are converted to mono")
 
     def close(self) -> None:
         with self._lock:
@@ -336,7 +344,10 @@ class ThorlabsSdkCameraDevice:
                 self._warned_timestamps = True
             stamp = host_ns
         return CameraFrame(
-            image=np.copy(frame.image_buffer),  # the SDK reuses its buffer on the next poll
+            # the SDK reuses its buffer on the next poll: always hand out a copy
+            image=mosaic_to_mono(frame.image_buffer)
+            if self._is_color
+            else np.copy(frame.image_buffer),
             frame_count=count,
             cam_timestamp_ns=int(stamp),
             host_time_ns=host_ns,

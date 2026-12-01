@@ -8,6 +8,7 @@ import time
 from typing import Any
 
 from oct_ui.core.models import CameraFrame, CameraInfo, CameraSettings, Roi
+from oct_ui.core.processing import mosaic_to_mono
 from oct_ui.infrastructure.devices.base import DeviceError, DeviceNotAvailableError
 from oct_ui.infrastructure.logging import get_logger
 
@@ -34,6 +35,7 @@ class TsiCameraDevice:
         self._armed = False
         self._settings = CameraSettings(exposure_ms=3.0)
         self._roi = Roi(0, 0, 1279, 1023)
+        self._is_color = False
 
     # ---- lifecycle --------------------------------------------------------------------
     @property
@@ -63,6 +65,10 @@ class TsiCameraDevice:
             supports_trigger = bool(cam.is_operation_mode_supported)
         except Exception:
             supports_trigger = False
+        try:
+            self._is_color = bool(cam.is_color)
+        except Exception:
+            self._is_color = False
         width, height = cam.sensor_width_pixels, cam.sensor_height_pixels
         self._info = CameraInfo(
             model=str(cam.model),
@@ -74,6 +80,8 @@ class TsiCameraDevice:
         )
         self._roi = Roi(*(int(v) for v in cam.roi))
         _log.info("camera opened: %s", self._info)
+        if self._is_color:
+            _log.info("colour sensor: Bayer frames are converted to mono")
 
     def close(self) -> None:
         with self._lock:
@@ -201,7 +209,7 @@ class TsiCameraDevice:
         if frame is None:
             return None
         return CameraFrame(
-            image=frame.image,
+            image=mosaic_to_mono(frame.image) if self._is_color else frame.image,
             frame_count=frame.frame_count,
             cam_timestamp_ns=frame.timestamp_ns,
             host_time_ns=host_ns,

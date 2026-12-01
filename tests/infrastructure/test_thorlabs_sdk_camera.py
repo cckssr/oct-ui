@@ -34,6 +34,11 @@ class TriggerPolarity(enum.IntEnum):
     ACTIVE_LOW = 1
 
 
+class SensorType(enum.IntEnum):
+    MONOCHROME = 0
+    BAYER = 1
+
+
 class FakeFrame:
     def __init__(self, image, count, stamp_ns):
         self.image_buffer = image
@@ -156,6 +161,7 @@ def fake_sdk(monkeypatch):
     enums = types.ModuleType("thorlabs_tsi_sdk.tl_camera_enums")
     enums.OPERATION_MODE = OperationMode
     enums.TRIGGER_POLARITY = TriggerPolarity
+    enums.SENSOR_TYPE = SensorType
     package.tl_camera, package.tl_camera_enums = tl_camera, enums
     for name, module in (
         ("thorlabs_tsi_sdk", package),
@@ -407,3 +413,18 @@ def test_list_cameras_asks_the_sdk_for_its_backend(fake_sdk):
     config = load_config(overrides={"camera": {"backend": "thorlabs_sdk"}})
     found = discovery.list_cameras(config)
     assert [d.serial for d in found] == ["SN1"]
+
+
+def test_a_colour_sensor_delivers_a_mono_frame_without_the_bayer_checkerboard(camera):
+    _cam(camera).camera_sensor_type = SensorType.BAYER
+    camera.close()
+    camera.open()
+    camera.start()
+    cam = _cam(camera)
+    mosaic = np.zeros((1024, 1280), dtype=np.uint16)
+    mosaic[0::2, 0::2], mosaic[0::2, 1::2] = 100, 300  # R and G
+    mosaic[1::2, 0::2], mosaic[1::2, 1::2] = 300, 500  # G and B
+    cam.queue.append(FakeFrame(mosaic, 1, 1))
+    frame = camera.read_frame(0.25)
+    assert frame is not None and frame.image.shape == mosaic.shape
+    assert np.all(frame.image[:-1, :-1] == 300)

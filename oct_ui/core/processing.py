@@ -16,6 +16,20 @@ from oct_ui.core.models import StripOrientation
 _LSQ_CHUNK_COLUMNS = 256
 
 
+def mosaic_to_mono(mosaic: np.ndarray) -> np.ndarray:
+    """Turn a raw Bayer mosaic into a mono image of the same shape and dtype.
+
+    A colour sensor (e.g. CS135CU) delivers one filtered sample per pixel; in the near
+    infrared the three filters transmit differently, so the raw frame shows a fine
+    checkerboard. A sliding 2x2 mean always covers exactly one R, one B and two G cells,
+    whatever the filter phase (ROI offset, flips), so no phase is needed. The last row
+    and column are replicated to keep the shape.
+    """
+    wide = np.pad(mosaic, ((0, 1), (0, 1)), mode="edge").astype(np.uint32)
+    total = wide[:-1, :-1] + wide[1:, :-1] + wide[:-1, 1:] + wide[1:, 1:]
+    return ((total + 2) // 4).astype(mosaic.dtype)
+
+
 def remove_background(
     signal: np.ndarray,
     z_um: np.ndarray,
